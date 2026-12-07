@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<!--
+  Prize Wheel — a Perspective Behavioral Health family tool.
+  Created by Greg Snyder, Ph.D. · Perspective Behavioral Health, Omaha NE.
+  © 2026 Greg Snyder, Ph.D. All rights reserved.
+  Everything is stored on this device only (localStorage). No sync, no network calls
+  other than the Google Fonts stylesheet.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Prize Wheel" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#FCE4EF" />
+<meta name="author" content="Greg Snyder, Ph.D.">
+<meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
+<title>Prize Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg1:#FCE4EF; --bg2:#FFF5F9; --bg3:#F3E8FF;
+    --ink:#4B2E63; --ink-soft:#8C74A3; --line:#EEDCE8;
+    --card:#FFFFFF;
+    --pink:#E8487E; --pink-deep:#C42E63;
+    --grass:#3FC97A; --grass-deep:#2BA862;
+    --gold:#FFCB45; --gold-deep:#F2991B;
+    --berry:#FF5C8A;
+    --shadow:0 12px 30px rgba(110,50,90,.16);
+    --shadow-sm:0 5px 14px rgba(110,50,90,.13);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    font-family:"Nunito", system-ui, -apple-system, sans-serif; color:var(--ink);
+    background-color:var(--bg2);
+    background-image:
+      radial-gradient(90% 55% at 50% -8%, #FFF0F6 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 46%, var(--bg3) 100%);
+    background-attachment:fixed; min-height:100dvh; overflow-x:hidden;
+  }
+  .app{max-width:520px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)); min-height:100dvh; display:flex; flex-direction:column;}
+
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+  .title{font-family:"Baloo 2"; font-weight:700; font-size:1.25rem; display:flex; align-items:center; gap:8px; min-width:0;}
+  .title span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .gear{background:var(--card); border:2px solid var(--line); color:var(--ink-soft); width:46px; height:46px; border-radius:16px; font-size:1.25rem; flex:0 0 auto; display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow-sm);}
+  .gear:active{transform:scale(.92) rotate(-18deg);}
+
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto; border:2px solid var(--line); background:var(--card); color:var(--ink); font-family:"Baloo 2"; font-weight:700; font-size:.95rem; padding:7px 15px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:6px;}
+  .chip .dot{width:12px; height:12px; border-radius:50%;}
+  .chip.active{border-color:var(--pink); background:#FFEAF2;}
+
+  /* ===== wheel ===== */
+  .stage{position:relative; width:100%; max-width:400px; margin:6px auto 0; aspect-ratio:1/1;}
+  #wheelSvg{width:100%; height:100%; display:block; overflow:visible;}
+  .pointer{position:absolute; top:-10px; left:50%; width:44px; height:54px; transform:translateX(-50%); transform-origin:50% 22%; z-index:3; filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));}
+  .pointer.tick{animation:tick .12s ease-out;}
+  @keyframes tick{0%{transform:translateX(-50%) rotate(0)}40%{transform:translateX(-50%) rotate(-16deg)}100%{transform:translateX(-50%) rotate(0)}}
+  .slicetxt{font-family:"Baloo 2"; font-weight:700; pointer-events:none; user-select:none;}
+  .emo{pointer-events:none; user-select:none;}
+  .hub{cursor:default;}
+  #wheelG.landed .win{animation:glow 1s ease-in-out 3;}
+  @keyframes glow{50%{filter:brightness(1.25) saturate(1.2);}}
+
+  .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Baloo 2"; font-weight:800; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,#F56B9C,var(--pink)); box-shadow:0 6px 0 var(--pink-deep), var(--shadow); cursor:pointer;}
+  .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--pink-deep), var(--shadow-sm);}
+  .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
+  .spinsleft{text-align:center; font-family:"Baloo 2"; font-weight:700; color:var(--ink-soft); min-height:1.6em;}
+  .spinsleft b{color:var(--pink-deep); font-size:1.15rem;}
+  .last{text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:4px; min-height:1.4em;}
+
+  /* ===== sheets ===== */
+  .scrim{position:fixed; inset:0; background:rgba(75,46,99,.32); backdrop-filter:blur(3px); display:none; align-items:flex-end; justify-content:center; z-index:100;}
+  .scrim.open{display:flex;}
+  .scrim.center{align-items:center;}
+  .sheet{width:100%; max-width:520px; background:var(--bg2); border-radius:28px 28px 0 0; padding:22px 18px calc(20px + env(safe-area-inset-bottom)); max-height:90dvh; overflow-y:auto; animation:rise .24s ease-out; box-shadow:0 -10px 40px rgba(75,46,99,.2);}
+  .scrim.center .sheet{border-radius:28px; width:calc(100% - 32px); max-width:420px; text-align:center;}
+  @keyframes rise{from{transform:translateY(32px); opacity:.5} to{transform:none; opacity:1}}
+  .sheet h2{font-family:"Baloo 2"; margin:2px 0 4px; font-size:1.4rem; font-weight:700;}
+  .sheet .sub{color:var(--ink-soft); font-size:.92rem; margin:0 0 14px; font-weight:600;}
+  .row{display:flex; gap:10px;}
+  .btn{border:none; border-radius:16px; padding:14px; font-family:"Baloo 2"; font-weight:700; font-size:1.05rem; cursor:pointer; flex:1; color:#fff;}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--pink); box-shadow:0 4px 0 var(--pink-deep);}
+  .btn.green{background:var(--grass); box-shadow:0 4px 0 var(--grass-deep);}
+  .btn.ghost{background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:var(--shadow-sm);}
+  .btn.small{padding:9px 12px; font-size:.92rem; flex:0 0 auto;}
+  .btn.danger{background:var(--card); color:var(--pink-deep); border:2px solid #F7C6D7;}
+
+  .win-emoji{font-size:4.6rem; line-height:1; margin:6px 0 8px; animation:pop .5s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .win-cap{font-family:"Baloo 2"; font-weight:600; color:var(--ink-soft); font-size:1rem; letter-spacing:1px; text-transform:uppercase;}
+  .win-name{font-family:"Baloo 2"; font-weight:800; font-size:1.75rem; line-height:1.15; margin:2px 0 18px;}
+
+  .tabbar{display:flex; gap:5px; margin:2px 0 16px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line);}
+  .tab{flex:1; text-align:center; padding:9px 4px; border-radius:11px; font-family:"Baloo 2"; font-weight:700; font-size:.9rem; color:var(--ink-soft); cursor:pointer; border:none; background:none;}
+  .tab.active{background:var(--pink); color:#fff;}
+  .lab-h{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin:10px 4px 8px; font-weight:800;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; font-weight:800;}
+  input[type=text],input[type=number],input[type=password]{width:100%; background:var(--card); border:2px solid var(--line); color:var(--ink); font-family:inherit; font-weight:700; font-size:1rem; padding:11px 12px; border-radius:13px;}
+  input:focus{outline:none; border-color:var(--pink);}
+  .note{font-size:.84rem; color:var(--ink-soft); font-weight:600; margin:0 4px 12px; line-height:1.45;}
+
+  .slice-row{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:9px; margin-bottom:9px;}
+  .slice-row .top{display:flex; gap:7px; align-items:center;}
+  .slice-row .em{width:46px; flex:0 0 46px; text-align:center; font-size:1.35rem; padding:8px 2px;}
+  .slice-row .nm{flex:1; min-width:0;}
+  .slice-row .del{background:transparent; border:none; color:var(--pink-deep); font-size:1.4rem; cursor:pointer; width:32px; flex:0 0 32px;}
+  .slice-row .bot{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  .colorwrap{position:relative; width:40px; height:40px; flex:0 0 40px; border-radius:12px; border:2px solid var(--line); overflow:hidden;}
+  .colorwrap input{position:absolute; inset:-8px; width:60px; height:60px; border:none; padding:0; cursor:pointer; background:none;}
+  .stepper{display:flex; align-items:center; gap:4px;}
+  .stepper button{width:36px; height:36px; border-radius:11px; border:2px solid var(--line); background:var(--bg2); color:var(--ink); font-size:1.2rem; font-weight:800; cursor:pointer;}
+  .stepper input{width:58px; text-align:center; padding:7px 4px;}
+  .chance{margin-left:auto; text-align:right; font-family:"Baloo 2"; font-weight:700; line-height:1.1;}
+  .chance b{font-size:1.15rem; color:var(--pink-deep);}
+  .chance small{display:block; color:var(--ink-soft); font-size:.76rem; font-family:"Nunito";}
+  .add{width:100%; background:var(--card); border:2px dashed var(--line); color:var(--ink-soft); padding:13px; border-radius:15px; font-family:"Baloo 2"; font-weight:700; font-size:1rem; cursor:pointer; margin-top:2px;}
+  .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:13px; margin-bottom:10px;}
+  .toggle b{font-family:"Baloo 2"; font-size:1rem;}
+  .toggle .tinfo{font-size:.8rem; color:var(--ink-soft); margin-top:2px; font-weight:600; line-height:1.35;}
+  .sw{width:54px; height:31px; border-radius:999px; background:#E7D5E2; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s; border:none;}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .sw.on{background:var(--grass);} .sw.on::after{left:26px;}
+  .spinsbox{display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:10px 13px; margin:-2px 0 12px;}
+  .spinsbox .n{font-family:"Baloo 2"; font-weight:800; font-size:1.5rem; min-width:2ch; text-align:center;}
+
+  .wheel-row{display:flex; gap:8px; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:9px; margin-bottom:9px;}
+  .wheel-row .dot{width:16px; height:16px; border-radius:50%; flex:0 0 16px; margin-left:4px;}
+  .wheel-row input{flex:1; min-width:0;}
+
+  .stat{display:flex; align-items:center; gap:8px; padding:9px 4px; border-bottom:2px solid var(--line); font-weight:700; font-size:.92rem;}
+  .stat .lbl{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .stat .nums{font-family:"Baloo 2"; text-align:right; white-space:nowrap;}
+  .stat .nums small{color:var(--ink-soft); font-family:"Nunito"; font-weight:600;}
+  .logrow{display:flex; justify-content:space-between; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line); font-size:.9rem; font-weight:700;}
+  .logrow .when{color:var(--ink-soft); font-size:.78rem; font-weight:600; white-space:nowrap;}
+
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:13px 20px; border-radius:16px; font-family:"Baloo 2"; font-weight:700; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.22s; z-index:300; text-align:center; max-width:88%;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .confetti{position:fixed; top:-12px; width:10px; height:14px; z-index:150; pointer-events:none; border-radius:2px; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.9;}}
+
+  .about{text-align:center; margin:18px 0 4px; padding:16px; border-radius:16px; background:#fff; border:1px solid var(--line);}
+  .about .n{font-weight:800; font-size:1rem;}
+  .about .b{font-size:.9rem; color:var(--ink-soft); margin-top:3px;}
+  .about .c{font-size:.75rem; color:var(--ink-soft); margin-top:6px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .confetti{display:none;}
+    .pointer.tick{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title"><span aria-hidden="true">🎡</span><span id="wheelTitle">Prize Wheel</span></div>
+    <button class="gear" id="gear" aria-label="Parent settings">⚙️</button>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <div class="stage" id="stage">
+    <svg class="pointer" id="pointer" viewBox="0 0 44 54" aria-hidden="true">
+      <path d="M22 52 L4 14 A18 18 0 1 1 40 14 Z" fill="#4B2E63" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="22" cy="17" r="6" fill="#fff"/>
+    </svg>
+    <svg id="wheelSvg" viewBox="-170 -170 340 340" role="img" aria-label="Prize wheel">
+      <circle r="166" fill="#fff" />
+      <circle r="163" fill="none" stroke="#4B2E63" stroke-width="6"/>
+      <g id="wheelG"></g>
+      <g id="pegs"></g>
+      <circle class="hub" r="26" fill="#fff" stroke="#4B2E63" stroke-width="5"/>
+      <text class="emo" y="1" text-anchor="middle" dominant-baseline="central" font-size="24">⭐</text>
+    </svg>
+  </div>
+
+  <button class="spinbtn" id="spinBtn">SPIN!</button>
+  <div class="spinsleft" id="spinsLeft"></div>
+  <div class="last" id="lastResult" aria-live="polite"></div>
+</div>
+
+<!-- RESULT -->
+<div class="scrim center" id="winScrim">
+  <div class="sheet">
+    <div class="win-cap">You got…</div>
+    <div class="win-emoji" id="winEmoji">🎉</div>
+    <div class="win-name" id="winName"></div>
+    <button class="btn primary" id="winOk" style="width:100%">Yay!</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="scrim" id="setScrim">
+  <div class="sheet">
+    <h2>Parent settings</h2>
+    <p class="sub" id="setSub">Editing: </p>
+    <div class="tabbar" role="tablist">
+      <button class="tab active" data-tab="slices">Slices</button>
+      <button class="tab" data-tab="wheels">Wheels</button>
+      <button class="tab" data-tab="history">History</button>
+      <button class="tab" data-tab="more">More</button>
+    </div>
+    <div id="tab-slices"></div>
+    <div id="tab-wheels" style="display:none"></div>
+    <div id="tab-history" style="display:none"></div>
+    <div id="tab-more" style="display:none"></div>
+    <div class="about">
+      <div class="n">Perspective Behavioral Health</div>
+      <div class="b">Created by <b>Greg Snyder, Ph.D.</b></div>
+      <div class="c">© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="setClose">Done</button></div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div class="scrim" id="pinScrim">
+  <div class="sheet">
+    <h2>Enter parent PIN</h2>
+    <p class="sub">Keeps the settings out of little hands.</p>
+    <div class="field"><input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="8" /></div>
+    <div class="row">
+      <button class="btn ghost" id="pinCancel">Cancel</button>
+      <button class="btn primary" id="pinOk">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= storage ================= */
+const KEY="prize-wheel-state-v1";
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+const PALETTE=["#FF6B6B","#FFB443","#FFE066","#6BCB77","#4DABF7","#9775FA","#F783AC","#38D9A9","#FF922B","#748FFC","#A9E34B","#E599F7"];
+const WHEEL_DOTS=["#E8487E","#4DABF7","#6BCB77","#FFB443","#9775FA","#38D9A9"];
+
+/* Starter menu: mostly low-cost social/activity reinforcers, with a couple of
+   bigger, rarer ones weighted lower. Parents are expected to replace these with
+   things their own child actually works for. */
+function starterSlices(){
+  const s=[
+    ["📖","Extra bedtime story",3],
+    ["🎲","Pick a family game",3],
+    ["🍳","Choose what's for dinner",2],
+    ["🏰","Build a blanket fort",2],
+    ["🚲","Bike ride with a parent",2],
+    ["🎨","Art time together",2],
+    ["🌙","15 min later bedtime",1],
+    ["🍦","Ice cream outing",1],
+  ];
+  return s.map(([emoji,name,weight],i)=>({id:uid(),emoji,name,weight,color:PALETTE[i%PALETTE.length]}));
+}
+function newWheel(name,idx){
+  return {id:uid(), name:name||"My wheel", dot:WHEEL_DOTS[(idx||0)%WHEEL_DOTS.length],
+    slices:starterSlices(), sizeByOdds:true, useSpins:false, spins:0, history:[], rot:0};
+}
+const DEFAULT=()=>({pin:"", sound:true, current:"", wheels:[newWheel("My wheel",0)]});
+
+function num(x,d){ const n=Number(x); return Number.isFinite(n)?n:d; }
+function cleanSlice(s,i){
+  if(!isObj(s)) return null;
+  return {id:typeof s.id==="string"?s.id:uid(), emoji:String(s.emoji??"🎁").slice(0,8), name:String(s.name??"").slice(0,60),
+    weight:Math.max(0,Math.min(1000,num(s.weight,1))), color:/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color:PALETTE[i%PALETTE.length]};
+}
+function cleanWheel(w,i){
+  if(!isObj(w)) return null;
+  return {id:typeof w.id==="string"?w.id:uid(), name:String(w.name??"Wheel").slice(0,40), dot:/^#[0-9a-fA-F]{6}$/.test(w.dot)?w.dot:WHEEL_DOTS[i%WHEEL_DOTS.length],
+    slices:Array.isArray(w.slices)?w.slices.map(cleanSlice).filter(Boolean):[],
+    sizeByOdds:w.sizeByOdds!==false, useSpins:!!w.useSpins, spins:Math.max(0,Math.floor(num(w.spins,0))),
+    history:Array.isArray(w.history)?w.history.filter(h=>isObj(h)&&typeof h.name==="string").slice(-500):[], rot:num(w.rot,0)%360};
+}
+function cleanState(s){
+  if(!isObj(s)) return DEFAULT();
+  const wheels=Array.isArray(s.wheels)?s.wheels.map(cleanWheel).filter(Boolean):[];
+  if(!wheels.length) return DEFAULT();
+  return {pin:typeof s.pin==="string"?s.pin:"", sound:s.sound!==false, current:typeof s.current==="string"?s.current:"", wheels};
+}
+let state;
+try{ state=cleanState(JSON.parse(localStorage.getItem(KEY)||"null")); }catch(e){ state=DEFAULT(); }
+let storageOk=true;
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ if(storageOk){ storageOk=false; toast("Couldn't save on this device (private browsing?)"); } } }
+function cur(){ return state.wheels.find(w=>w.id===state.current)||state.wheels[0]; }
+
+/* ================= randomness ================= */
+/* Uniform float in [0,1) from the browser's cryptographic RNG (falls back to Math.random). */
+function rand(){
+  if(window.crypto&&crypto.getRandomValues){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  return Math.random();
+}
+/* Pick an index with probability weight/sum(weights). Zero-weight slices can never win. */
+function weightedPick(slices){
+  const total=slices.reduce((t,s)=>t+s.weight,0);
+  if(!(total>0)) return -1;
+  let r=rand()*total;
+  for(let i=0;i<slices.length;i++){ if(slices[i].weight<=0) continue; r-=slices[i].weight; if(r<0) return i; }
+  for(let i=slices.length-1;i>=0;i--) if(slices[i].weight>0) return i; // float edge case
+  return -1;
+}
+/* Only slices with a weight above zero appear on the wheel. */
+function activeSlices(w){ return w.slices.filter(s=>s.weight>0); }
+/* Angular layout (degrees, clockwise from 12 o'clock). */
+function layout(w){
+  const act=activeSlices(w), total=act.reduce((t,s)=>t+s.weight,0);
+  let a=0;
+  return act.map(s=>{ const span=w.sizeByOdds?(s.weight/total)*360:360/act.length; const o={s,start:a,span}; a+=span; return o; });
+}
+
+/* ================= wheel drawing ================= */
+const R=160, SVGNS="http://www.w3.org/2000/svg";
+function polar(r,deg){ const t=(deg-90)*Math.PI/180; return [r*Math.cos(t), r*Math.sin(t)]; }
+function textColor(hex){
+  const n=parseInt(hex.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255;
+  return (0.299*r+0.587*g+0.114*b)>160?"#3A2350":"#FFFFFF";
+}
+function shorten(t,max){ t=t.trim(); return t.length>max?t.slice(0,max-1).trimEnd()+"…":t; }
+function el(tag,attrs,parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+let segs=[];
+function drawWheel(){
+  const w=cur(), g=$("#wheelG"), pegs=$("#pegs");
+  g.innerHTML=""; pegs.innerHTML=""; g.classList.remove("landed");
+  segs=layout(w);
+  if(!segs.length){
+    el("circle",{r:R,fill:"#F3E8FF"},g);
+    const t=el("text",{"text-anchor":"middle",y:-60,class:"slicetxt","font-size":15,fill:"#8C74A3"},g); t.textContent="Add slices in ⚙️ settings";
+  }
+  segs.forEach((sg,i)=>{
+    const {s,start,span}=sg, col=s.color, tc=textColor(col);
+    let shape;
+    if(span>=359.999) shape=el("circle",{r:R,fill:col},g);
+    else{
+      const [x1,y1]=polar(R,start), [x2,y2]=polar(R,start+span);
+      shape=el("path",{d:`M0 0 L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 ${span>180?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`, fill:col, stroke:"#fff","stroke-width":2.5,"stroke-linejoin":"round"},g);
+    }
+    shape.dataset.idx=i;
+    const mid=start+span/2, rad=span*Math.PI/180;
+    const lg=el("g",{transform:`rotate(${mid.toFixed(3)})`},g);
+    if(span>=7){
+      const es=Math.max(13,Math.min(30,R*0.86*rad*0.8));
+      const e=el("text",{x:0,y:-R*0.83,"text-anchor":"middle","dominant-baseline":"central","font-size":es.toFixed(1),class:"emo"},lg);
+      e.textContent=s.emoji||"🎁";
+    }
+    if(span>=13&&s.name){
+      // largest font that fits the slice's width; shrink further (to a floor) so longer names fit before truncating
+      const room=R*0.52, cw=0.5, cap=Math.min(15,R*0.48*rad*0.55), name=s.name.trim();
+      const fs=Math.max(8.5,Math.min(cap,room/(Math.max(1,name.length)*cw)));
+      const maxChars=Math.max(4,Math.floor(room/(fs*cw)));
+      const t=el("text",{transform:`translate(0 ${-(R*0.22).toFixed(1)}) rotate(-90)`,"text-anchor":"start","dominant-baseline":"central","font-size":fs.toFixed(1),fill:tc,class:"slicetxt"},lg);
+      t.textContent=shorten(s.name,maxChars);
+    }
+    const [px,py]=polar(R-3,start);
+    if(segs.length>1) el("circle",{cx:px.toFixed(2),cy:py.toFixed(2),r:3.4,fill:"#fff",stroke:"#4B2E63","stroke-width":1.5},pegs);
+  });
+  setRot(w.rot);
+}
+let rotNow=0;
+function setRot(deg){ rotNow=deg; $("#wheelG").setAttribute("transform",`rotate(${deg})`); $("#pegs").setAttribute("transform",`rotate(${deg})`); }
+/* Which segment sits under the pointer at a given wheel rotation. */
+function segAt(rot){
+  const a=((-rot)%360+360)%360;
+  for(let i=0;i<segs.length;i++){ const s=segs[i]; if(a>=s.start&&a<s.start+s.span) return i; }
+  return segs.length-1;
+}
+
+/* ================= sound ================= */
+let actx=null;
+function audio(){ if(!state.sound) return null; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }catch(e){ return null; } }
+function click(){
+  const a=audio(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+  o.type="square"; o.frequency.setValueAtTime(1300,t); o.frequency.exponentialRampToValueAtTime(500,t+0.03);
+  g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.05);
+}
+function fanfare(){
+  const a=audio(); if(!a) return;
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+    const o=a.createOscillator(), g=a.createGain(), t=a.currentTime+i*0.11;
+    o.type="triangle"; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.4);
+  });
+}
+
+/* ================= spin ================= */
+let spinning=false;
+const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function spin(){
+  const w=cur();
+  if(spinning) return;
+  if(segs.length<2){ toast("Add at least 2 slices first (⚙️)"); return; }
+  if(w.useSpins&&w.spins<=0){ toast("No spins left — ask a grown-up!"); return; }
+  audio(); // unlock audio inside the tap gesture (iOS)
+
+  // 1) Decide the outcome from the weights. 2) Animate the wheel to land on it.
+  const act=segs.map(sg=>sg.s);
+  const idx=weightedPick(act);
+  const sg=segs[idx];
+  // land somewhere inside the winning slice, away from its edges
+  const landAt=sg.start+sg.span*(0.12+0.76*rand());
+  const startRot=rotNow;
+  const want=((360-landAt)%360+360)%360;
+  const delta=((want-((startRot%360)+360)%360)+360)%360;
+  const turns=reduceMotion?1:(5+Math.floor(rand()*3));
+  const endRot=startRot+turns*360+delta;
+  const dur=reduceMotion?1500:(4800+rand()*1200);
+
+  if(w.useSpins){ w.spins--; }
+  spinning=true; $("#spinBtn").disabled=true; $("#gear").disabled=true; $("#lastResult").textContent="";
+  $("#wheelG").classList.remove("landed");
+  const t0=performance.now();
+  let lastSeg=segAt(startRot);
+  const ease=t=>1-Math.pow(1-t,4); // quartic ease-out: fast start, long slow finish
+  function frame(now){
+    const t=Math.min(1,(now-t0)/dur), r=startRot+(endRot-startRot)*ease(t);
+    setRot(r);
+    const si=segAt(r);
+    if(si!==lastSeg){ lastSeg=si; click(); const p=$("#pointer"); p.classList.remove("tick"); void p.getBoundingClientRect(); p.classList.add("tick"); }
+    if(t<1) requestAnimationFrame(frame); else land(w,idx,endRot);
+  }
+  requestAnimationFrame(frame);
+}
+function land(w,idx,endRot){
+  setRot(endRot);
+  w.rot=endRot%360;
+  const sg=segs[idx], s=sg.s;
+  // sanity check: the slice under the pointer must be the one that was drawn
+  if(segAt(endRot)!==idx) console.warn("Wheel landed on a different slice than picked", segAt(endRot), idx);
+  w.history.push({at:Date.now(), id:s.id, name:s.name, emoji:s.emoji});
+  if(w.history.length>500) w.history=w.history.slice(-500);
+  save();
+  const shape=$(`#wheelG [data-idx="${idx}"]`); if(shape) shape.classList.add("win");
+  $("#wheelG").classList.add("landed");
+  if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){}
+  fanfare(); confetti();
+  setTimeout(()=>{
+    $("#winEmoji").textContent=s.emoji||"🎁";
+    $("#winName").textContent=s.name||"A surprise!";
+    $("#winScrim").classList.add("open");
+    spinning=false; $("#gear").disabled=false;
+    renderControls();
+    $("#lastResult").textContent=`Last spin: ${s.emoji||""} ${s.name}`;
+  },650);
+}
+function confetti(){
+  if(reduceMotion) return;
+  for(let i=0;i<46;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.style.left=(rand()*100)+"vw"; c.style.background=PALETTE[i%PALETTE.length];
+    c.style.animationDuration=(1.6+rand()*1.6)+"s"; c.style.animationDelay=(rand()*0.4)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3800);
+  }
+}
+
+/* ================= main screen ================= */
+function renderChips(){
+  const box=$("#chips"); box.innerHTML="";
+  box.style.display=state.wheels.length>1?"flex":"none";
+  state.wheels.forEach(w=>{
+    const b=document.createElement("button"); b.className="chip"+(w.id===cur().id?" active":"");
+    b.innerHTML=`<span class="dot" style="background:${w.dot}"></span>${escapeHtml(w.name)}`;
+    b.onclick=()=>{ if(spinning) return; state.current=w.id; save(); renderAll(); };
+    box.appendChild(b);
+  });
+}
+function renderControls(){
+  const w=cur();
+  $("#wheelTitle").textContent=w.name;
+  const btn=$("#spinBtn");
+  btn.disabled=spinning||segs.length<2||(w.useSpins&&w.spins<=0);
+  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"No spins left — earn another one!"):"";
+}
+function renderAll(){ renderChips(); drawWheel(); renderControls(); const h=cur().history; const l=h[h.length-1]; $("#lastResult").textContent=l?`Last spin: ${l.emoji||""} ${l.name}`:""; }
+
+/* ================= PIN ================= */
+let pinResolver=null;
+function requirePin(){ return new Promise(res=>{ if(!state.pin){res(true);return;} pinResolver=res; $("#pinInput").value=""; $("#pinScrim").classList.add("open"); setTimeout(()=>$("#pinInput").focus(),60); }); }
+$("#pinOk").onclick=()=>{ if($("#pinInput").value===state.pin){ $("#pinScrim").classList.remove("open"); pinResolver&&pinResolver(true); pinResolver=null; } else toast("Wrong PIN"); };
+$("#pinInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#pinOk").click(); });
+$("#pinCancel").onclick=()=>{ $("#pinScrim").classList.remove("open"); pinResolver&&pinResolver(false); pinResolver=null; };
+
+/* ================= settings ================= */
+let tab="slices";
+function openSettings(){ requirePin().then(ok=>{ if(!ok) return; renderSettings(); $("#setScrim").classList.add("open"); }); }
+function closeSettings(){ $("#setScrim").classList.remove("open"); renderAll(); }
+$("#gear").onclick=()=>{ if(!spinning) openSettings(); };
+$("#setClose").onclick=closeSettings;
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ tab=t.dataset.tab; renderSettings(); });
+
+function renderSettings(){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+  ["slices","wheels","history","more"].forEach(k=>$("#tab-"+k).style.display=k===tab?"block":"none");
+  $("#setSub").textContent="Editing: "+cur().name;
+  ({slices:renderSlicesTab,wheels:renderWheelsTab,history:renderHistoryTab,more:renderMoreTab})[tab]();
+}
+function toggleRow(title,info,on,onChange){
+  const d=document.createElement("div"); d.className="toggle";
+  d.innerHTML=`<div><b>${title}</b><div class="tinfo">${info}</div></div><button class="sw${on?" on":""}" role="switch" aria-checked="${on}" aria-label="${escapeHtml(title)}"></button>`;
+  d.querySelector(".sw").onclick=e=>{ const v=!e.currentTarget.classList.contains("on"); e.currentTarget.classList.toggle("on",v); e.currentTarget.setAttribute("aria-checked",v); onChange(v); };
+  return d;
+}
+function pct(w,s){ const t=activeSlices(w).reduce((a,x)=>a+x.weight,0); return t>0&&s.weight>0?s.weight/t*100:0; }
+function fmtPct(p){ return p===0?"0%":p<1?p.toFixed(1)+"%":Math.round(p)+"%"; }
+function oneIn(p){ return p>0?`about 1 in ${Math.max(1,Math.round(100/p))}`:"off the wheel"; }
+
+function renderSlicesTab(){
+  const w=cur(), c=$("#tab-slices"); c.innerHTML="";
+  c.appendChild(toggleRow("Slice size shows the odds",
+    "On: bigger chance = bigger slice. Off: every slice looks the same size, but the chances below still apply.",
+    w.sizeByOdds, v=>{ w.sizeByOdds=v; save(); drawWheel(); }));
+  const h=document.createElement("span"); h.className="lab-h"; h.textContent="Slices · chance weight"; c.appendChild(h);
+  const n=document.createElement("p"); n.className="note";
+  n.textContent="Weight is relative: a slice with weight 2 comes up twice as often as a slice with weight 1. Set a weight to 0 to take it off the wheel without deleting it.";
+  c.appendChild(n);
+  const list=document.createElement("div"); c.appendChild(list);
+  function refreshChances(){ list.querySelectorAll(".slice-row").forEach(r=>{ const s=w.slices.find(x=>x.id===r.dataset.id); if(!s) return; const p=pct(w,s); r.querySelector(".chance").innerHTML=`<b>${fmtPct(p)}</b><small>${oneIn(p)}</small>`; }); }
+  w.slices.forEach((s,i)=>{
+    const r=document.createElement("div"); r.className="slice-row"; r.dataset.id=s.id;
+    r.innerHTML=`<div class="top">
+        <input type="text" class="em" value="${escapeHtml(s.emoji)}" aria-label="Emoji" maxlength="8"/>
+        <input type="text" class="nm" value="${escapeHtml(s.name)}" placeholder="Reward name" aria-label="Reward name" maxlength="60"/>
+        <button class="del" aria-label="Delete slice">✕</button></div>
+      <div class="bot">
+        <label class="colorwrap" style="background:${s.color}" title="Slice colour"><input type="color" value="${s.color}" aria-label="Slice colour"/></label>
+        <div class="stepper"><button class="mn" aria-label="Less likely">−</button><input type="number" class="wt" min="0" max="1000" step="1" inputmode="decimal" value="${s.weight}" aria-label="Chance weight"/><button class="pl" aria-label="More likely">+</button></div>
+        <div class="chance"></div></div>`;
+    const em=r.querySelector(".em"), nm=r.querySelector(".nm"), wt=r.querySelector(".wt"), col=r.querySelector("input[type=color]");
+    em.oninput=()=>{ s.emoji=em.value.trim(); save(); };
+    nm.oninput=()=>{ s.name=nm.value; save(); };
+    col.oninput=()=>{ s.color=col.value; r.querySelector(".colorwrap").style.background=col.value; save(); };
+    const setW=v=>{ v=Math.max(0,Math.min(1000,Math.round(num(v,0)*100)/100)); s.weight=v; wt.value=v; save(); refreshChances(); };
+    wt.onchange=()=>setW(wt.value);
+    wt.oninput=()=>{ const v=num(wt.value,NaN); if(Number.isFinite(v)&&v>=0){ s.weight=Math.min(1000,v); save(); refreshChances(); } };
+    r.querySelector(".mn").onclick=()=>setW(s.weight-1);
+    r.querySelector(".pl").onclick=()=>setW(s.weight+1);
+    r.querySelector(".del").onclick=()=>{ if(!confirm(`Delete "${s.name||"this slice"}"?`)) return; w.slices=w.slices.filter(x=>x.id!==s.id); save(); renderSlicesTab(); };
+    list.appendChild(r);
+  });
+  refreshChances();
+  const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a slice";
+  add.onclick=()=>{ w.slices.push({id:uid(),emoji:"🎁",name:"",weight:1,color:PALETTE[w.slices.length%PALETTE.length]}); save(); renderSlicesTab(); const last=$("#tab-slices").querySelectorAll(".nm"); last[last.length-1]&&last[last.length-1].focus(); };
+  c.appendChild(add);
+
+  const h2=document.createElement("span"); h2.className="lab-h"; h2.style.marginTop="18px"; h2.textContent="Earned spins"; c.appendChild(h2);
+  c.appendChild(toggleRow("Spins must be earned",
+    "Off: the child can spin any time. On: each spin uses one earned spin that you add below.",
+    w.useSpins, v=>{ w.useSpins=v; save(); renderSlicesTab(); }));
+  if(w.useSpins){
+    const b=document.createElement("div"); b.className="spinsbox";
+    b.innerHTML=`<span style="flex:1;font-weight:700">Spins available</span><button class="btn ghost small" id="spMinus">−1</button><span class="n" id="spN">${w.spins}</span><button class="btn green small" id="spPlus">+1</button>`;
+    b.querySelector("#spMinus").onclick=()=>{ w.spins=Math.max(0,w.spins-1); save(); b.querySelector("#spN").textContent=w.spins; };
+    b.querySelector("#spPlus").onclick=()=>{ w.spins=Math.min(99,w.spins+1); save(); b.querySelector("#spN").textContent=w.spins; };
+    c.appendChild(b);
+  }
+}
+
+function renderWheelsTab(){
+  const c=$("#tab-wheels"); c.innerHTML="";
+  const n=document.createElement("p"); n.className="note"; n.textContent="One wheel per child (or per situation). Tap a name to switch to it; the child can also switch with the buttons above the wheel.";
+  c.appendChild(n);
+  state.wheels.forEach((w,i)=>{
+    const r=document.createElement("div"); r.className="wheel-row";
+    r.innerHTML=`<span class="dot" style="background:${w.dot}"></span><input type="text" value="${escapeHtml(w.name)}" maxlength="40" aria-label="Wheel name"/>
+      <button class="btn ${w.id===cur().id?"green":"ghost"} small sel">${w.id===cur().id?"Editing":"Edit"}</button>
+      <button class="btn ghost small dup" title="Copy this wheel" aria-label="Copy wheel">⧉</button>
+      <button class="btn danger small del" aria-label="Delete wheel">✕</button>`;
+    const inp=r.querySelector("input");
+    inp.oninput=()=>{ w.name=inp.value.slice(0,40)||"Wheel"; save(); $("#setSub").textContent="Editing: "+cur().name; };
+    r.querySelector(".sel").onclick=()=>{ state.current=w.id; save(); renderAll(); tab="slices"; renderSettings(); };
+    r.querySelector(".dup").onclick=()=>{ const copy=cleanWheel(JSON.parse(JSON.stringify(w)),state.wheels.length); copy.id=uid(); copy.name=(w.name+" (copy)").slice(0,40); copy.history=[]; copy.spins=0; copy.dot=WHEEL_DOTS[state.wheels.length%WHEEL_DOTS.length]; copy.slices.forEach(s=>s.id=uid()); state.wheels.push(copy); save(); renderAll(); renderWheelsTab(); };
+    r.querySelector(".del").onclick=()=>{
+      if(state.wheels.length<=1){ toast("Keep at least one wheel"); return; }
+      if(!confirm(`Delete the wheel "${w.name}" and its history?`)) return;
+      state.wheels=state.wheels.filter(x=>x.id!==w.id); if(state.current===w.id) state.current=state.wheels[0].id; save(); renderAll(); renderWheelsTab();
+    };
+    c.appendChild(r);
+  });
+  const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a wheel (e.g. for another child)";
+  add.onclick=()=>{
+    const name=prompt("Name for the new wheel (e.g. your child's name):","");
+    if(name===null) return;
+    const w=newWheel((name.trim()||"New wheel").slice(0,40),state.wheels.length); state.wheels.push(w); state.current=w.id; save(); renderAll(); tab="slices"; renderSettings();
+  };
+  c.appendChild(add);
+}
+
+function renderHistoryTab(){
+  const w=cur(), c=$("#tab-history"); c.innerHTML="";
+  const h=w.history;
+  if(!h.length){ c.innerHTML=`<p class="note">No spins yet on this wheel.</p>`; return; }
+  const n=document.createElement("p"); n.className="note";
+  n.textContent=`Last ${h.length} spin${h.length===1?"":"s"}. "Expected" is what the current weights predict. Small numbers wobble a lot by chance; they only line up closely after many spins. (If you changed weights along the way, expected counts are approximate.)`;
+  c.appendChild(n);
+  const lh=document.createElement("span"); lh.className="lab-h"; lh.textContent="How often each came up"; c.appendChild(lh);
+  const counts={}; h.forEach(x=>counts[x.id]=(counts[x.id]||0)+1);
+  const rows=w.slices.map(s=>({s,n:counts[s.id]||0,exp:h.length*pct(w,s)/100})).sort((a,b)=>b.n-a.n);
+  rows.forEach(({s,n:k,exp})=>{
+    const d=document.createElement("div"); d.className="stat";
+    d.innerHTML=`<span>${escapeHtml(s.emoji)}</span><span class="lbl">${escapeHtml(s.name||"(no name)")}</span><span class="nums">${k} <small>· expected ≈ ${exp<10?exp.toFixed(1):Math.round(exp)}</small></span>`;
+    c.appendChild(d);
+  });
+  const lh2=document.createElement("span"); lh2.className="lab-h"; lh2.style.marginTop="16px"; lh2.textContent="Recent spins"; c.appendChild(lh2);
+  h.slice(-30).reverse().forEach(x=>{
+    const d=document.createElement("div"); d.className="logrow";
+    const dt=new Date(x.at);
+    d.innerHTML=`<span>${escapeHtml(x.emoji||"")} ${escapeHtml(x.name)}</span><span class="when">${dt.toLocaleDateString(undefined,{month:"short",day:"numeric"})} ${dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</span>`;
+    c.appendChild(d);
+  });
+  const clr=document.createElement("button"); clr.className="add"; clr.style.marginTop="12px"; clr.textContent="Clear this wheel's history";
+  clr.onclick=()=>{ if(!confirm("Clear all spin history for this wheel?")) return; w.history=[]; save(); renderAll(); renderHistoryTab(); };
+  c.appendChild(clr);
+}
+
+function renderMoreTab(){
+  const c=$("#tab-more"); c.innerHTML="";
+  c.appendChild(toggleRow("Sounds","Clicks while spinning and a short tune when it lands.",state.sound,v=>{ state.sound=v; save(); }));
+  const pf=document.createElement("div"); pf.className="field"; pf.style.marginTop="14px";
+  pf.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="text" id="pinSet" inputmode="numeric" maxlength="8" placeholder="e.g. 1234" value="${escapeHtml(state.pin)}"/>`;
+  pf.querySelector("input").oninput=e=>{ state.pin=e.target.value.trim(); save(); };
+  c.appendChild(pf);
+  const n=document.createElement("p"); n.className="note";
+  n.textContent="Everything is saved on this phone only. To move to a new phone, or keep a copy, save a backup file and open it on the other device.";
+  c.appendChild(n);
+  const r=document.createElement("div"); r.className="row";
+  r.innerHTML=`<button class="btn ghost" id="exp">Save backup</button><button class="btn ghost" id="imp">Restore backup</button>`;
+  c.appendChild(r);
+  r.querySelector("#exp").onclick=()=>{
+    const blob=new Blob([JSON.stringify({app:"pbh-prize-wheel",v:1,savedAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`prize-wheel-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+  };
+  r.querySelector("#imp").onclick=()=>$("#importFile").click();
+  const rs=document.createElement("button"); rs.className="add"; rs.style.marginTop="14px"; rs.textContent="Start over (erase all wheels)";
+  rs.onclick=()=>{ if(!confirm("Erase every wheel, slice and history on this phone?")) return; state=DEFAULT(); save(); renderAll(); tab="slices"; renderSettings(); };
+  c.appendChild(rs);
+}
+$("#importFile").onchange=e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const j=JSON.parse(rd.result); const s=j&&j.app==="pbh-prize-wheel"?j.state:j;
+      if(!isObj(s)||!Array.isArray(s.wheels)) throw 0;
+      if(!confirm("Replace everything on this phone with the backup?")) return;
+      state=cleanState(s); save(); renderAll(); renderSettings(); toast("Backup restored");
+    }catch(err){ toast("That file isn't a Prize Wheel backup"); }
+  };
+  rd.readAsText(f);
+};
+
+/* ================= misc ================= */
+let toastT;
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2300); }
+$("#spinBtn").onclick=spin;
+$("#winOk").onclick=()=>$("#winScrim").classList.remove("open");
+document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{ if(e.target!==s) return; if(s.id==="setScrim") closeSettings(); else if(s.id==="pinScrim") $("#pinCancel").click(); else s.classList.remove("open"); }));
+
+if(!state.current||!state.wheels.some(w=>w.id===state.current)){ state.current=state.wheels[0].id; }
+save();
+renderAll();
+/* test hook: lets automated checks confirm the picker and the landing agree */
+window.__prizeWheel={weightedPick,layout,segAt,cur,get rot(){return rotNow;}};
+</script>
+</body>
+</html>
