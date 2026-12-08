@@ -128,6 +128,7 @@
   .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--navy-deep), var(--shadow-sm);}
   .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
   .spinsleft{text-align:center; font-family:"Figtree"; font-weight:700; color:var(--ink-soft); min-height:1.6em;}
+  .spinsleft .gh{display:block; font-size:.85em; opacity:.8; margin-top:2px;}
   .spinsleft b{color:var(--accent); font-size:1.15rem;}
   .last{text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:4px; min-height:1.4em;}
 
@@ -442,18 +443,29 @@ function drawWheel(){
     const mid=start+span/2, rad=span*Math.PI/180;
     const outer=el("g",{},g); outer.dataset.idx=i; // outer group takes the landing pop; inner keeps its rotation
     const lg=el("g",{transform:`rotate(${mid.toFixed(3)})`},outer);
+    let es=0;
     if(span>=7){
-      const es=Math.max(13,Math.min(30,R*0.86*rad*0.8));
+      es=Math.max(13,Math.min(30,R*0.86*rad*0.8));
       const e=el("text",{x:0,y:-R*0.83,"text-anchor":"middle","dominant-baseline":"central","font-size":es.toFixed(1),class:"emo"},lg);
       e.textContent=s.emoji||"🎁";
     }
     if(span>=13&&s.name){
       // largest font that fits the slice's width; shrink further (to a floor) so longer names fit before truncating
-      const room=R*0.52, cw=0.5, cap=Math.min(15,R*0.48*rad*0.55), name=s.name.trim();
-      const fs=Math.max(8.5,Math.min(cap,room/(Math.max(1,name.length)*cw)));
-      const maxChars=Math.max(4,Math.floor(room/(fs*cw)));
-      const t=el("text",{transform:`translate(0 ${-(R*0.22).toFixed(1)}) rotate(-90)`,"text-anchor":"start","dominant-baseline":"central","font-size":fs.toFixed(1),fill:tc,class:"slicetxt"},lg);
-      t.textContent=shorten(s.name,maxChars);
+      // label runs outward from 0.22R and must stop short of the emoji's inner edge
+      const inner=R*0.22, outerLim=es?R*0.83-es/2-5:R*0.93, room=outerLim-inner;
+      const cw=0.58, cap=Math.min(15,R*0.48*rad*0.55), floor=7.5, name=s.name.trim();
+      let fs=Math.max(8.5,Math.min(cap,room/(Math.max(1,name.length)*cw)));   // first guess
+      const t=el("text",{transform:`translate(0 ${-inner.toFixed(1)}) rotate(-90)`,"text-anchor":"start","dominant-baseline":"central","font-size":fs.toFixed(1),fill:tc,class:"slicetxt"},lg);
+      t.textContent=name;
+      let len=0; try{ len=t.getComputedTextLength(); }catch(e){}
+      if(len>0){
+        // measured: scale to fill the room (never above the slice-width cap), then trim only if the floor still overflows
+        fs=Math.max(floor,Math.min(cap,Math.floor(fs*room*0.98/len*10)/10)); t.setAttribute("font-size",fs.toFixed(1));
+        let n=name.length;
+        while(n>4&&t.getComputedTextLength()>room){ n--; t.textContent=shorten(name,n); }
+      }else{
+        t.textContent=shorten(name,Math.max(4,Math.floor(room/(fs*cw))));   // wheel hidden: fall back to the estimate
+      }
     }
     const [px,py]=polar(R-3,start);
     if(segs.length>1) el("circle",{cx:px.toFixed(2),cy:py.toFixed(2),r:3.4,fill:"#fff",stroke:"#1E2640","stroke-width":1.5},pegs);
@@ -800,7 +812,7 @@ function renderControls(){
   document.querySelectorAll("#vizSeg button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===w.style); b.disabled=spinning; b.setAttribute("aria-pressed",b.dataset.v===w.style); });
   btn.disabled=spinning||activeSlices(w).length<2||(w.useSpins&&w.spins<=0);
   lever.classList.toggle("off",btn.disabled);
-  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"No spins left — earn another one!"):"";
+  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:(w.history.length?"No spins left — earn another one!":"Earn your first spin! <span class=\"gh\">Grown-ups: add spins in ⚙️ settings.</span>")):"";
 }
 function renderAll(){
   const slots=cur().style==="slots";
@@ -1010,6 +1022,7 @@ document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{ i
 
 if(!state.current||!state.wheels.some(w=>w.id===state.current)){ state.current=state.wheels[0].id; }
 save();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!spinning) drawWheel(); });
 renderAll();
 /* test hook: lets automated checks confirm the picker and the landing agree */
 window.__prizeWheel={weightedPick,layout,segAt,cur,makeGrid,get rot(){return rotNow;},get grid(){return slotGrid;},get row(){return slotRow;}};
