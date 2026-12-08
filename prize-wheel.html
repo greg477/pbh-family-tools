@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Prize Wheel" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#FFE9C7" />
+<meta name="theme-color" content="#F5F8FC" />
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
 <title>Prize Wheel</title>
@@ -23,16 +23,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
-    /* Perspective Behavioral Health family palette (shared with the Points app) */
-    --bg1:#FFE6BE; --bg2:#FFF4E4; --bg3:#FFEAD9;
-    --ink:#4B2E63; --ink-soft:#9177A6; --line:#F0DFC4;
-    --card:#FFFFFF; --panel:#FFF7EA;
-    --brand:#6E3BA0; --brand-light:#9B6AD1; --brand-deep:#4B2E63; --brand-wash:#F1E8F8;
-    --grass:#3FC97A; --grass-deep:#2BA862;
+    /* Perspective Behavioral Health palette (matches the Points app and the hub):
+       navy ink and actions, teal as this tool's accent, cool light-gray grounds, gold for prizes */
+    --bg1:#E4ECF7; --bg2:#F5F8FC; --bg3:#EDF2F9;
+    --ink:#1E2640; --ink-soft:#4A5570; --line:#D9E2EF;
+    --card:#FFFFFF; --panel:#EEF3FA;
+    --brand:#3AA7A3; --brand-light:#5CC2BD; --brand-dark:#19706C; --brand-deep:#1E2640; --brand-wash:#E3F4F1;
+    --accent:#2F5FA8;
+    --grass:#1E2640; --grass-deep:#0F1426;
     --gold:#FFCB45; --gold-deep:#F2991B; --gold-light:#FFE9A8;
     --berry:#FF5C8A; --berry-deep:#E23A6E;
-    --shadow:0 12px 30px rgba(120,80,40,.16);
-    --shadow-sm:0 5px 14px rgba(120,80,40,.14);
+    --shadow:0 12px 30px rgba(30,38,64,.12);
+    --shadow-sm:0 5px 14px rgba(30,38,64,.09);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;}
@@ -40,7 +42,7 @@
     font-family:"Nunito", system-ui, -apple-system, sans-serif; color:var(--ink);
     background-color:var(--bg2);
     background-image:
-      radial-gradient(90% 55% at 50% -8%, #FFF6D6 0%, transparent 60%),
+      radial-gradient(90% 55% at 50% -8%, #FFFFFF 0%, transparent 60%),
       linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 46%, var(--bg3) 100%);
     background-attachment:fixed; min-height:100dvh; overflow-x:hidden;
   }
@@ -70,10 +72,10 @@
   #wheelG.landed .win{animation:glow 1s ease-in-out 3;}
   @keyframes glow{50%{filter:brightness(1.25) saturate(1.2);}}
 
-  /* ===== slot machine ===== */
+  /* ===== reward machine (reels + lever) ===== */
   .slotstage{position:relative; width:100%; max-width:400px; margin:8px auto 0; padding-right:46px;}
-  .machine{position:relative; background:linear-gradient(180deg,var(--brand-light) 0%,var(--brand) 55%,#5C2F8C 100%); border:3px solid var(--gold); border-radius:30px 30px 22px 22px; padding:12px 12px 14px; box-shadow:0 6px 0 var(--brand-deep), var(--shadow);}
-  .marquee{display:flex; align-items:center; justify-content:center; gap:9px; background:var(--brand-deep); border-radius:15px; padding:6px 10px; margin-bottom:11px; color:var(--gold); font-family:"Baloo 2"; font-weight:800; letter-spacing:2px; font-size:1.02rem; white-space:nowrap;}
+  .machine{position:relative; background:linear-gradient(180deg,var(--brand-light) 0%,var(--brand) 55%,var(--brand-dark) 100%); border:3px solid var(--gold); border-radius:30px 30px 22px 22px; padding:12px 12px 14px; box-shadow:0 6px 0 var(--brand-deep), var(--shadow);}
+  .marquee{display:flex; align-items:center; justify-content:center; gap:clamp(5px,2vw,9px); background:var(--brand-deep); border-radius:15px; padding:6px 8px; margin-bottom:11px; color:var(--gold); font-family:"Baloo 2"; font-weight:800; letter-spacing:clamp(.5px,.4vw,2px); font-size:clamp(.7rem,3.4vw,1.02rem); white-space:nowrap; overflow:hidden;}
   .bulbs{display:flex; gap:6px;}
   .bulb{width:8px; height:8px; border-radius:50%; background:var(--gold-light); box-shadow:0 0 6px var(--gold);}
   .slotstage.running .bulb{animation:blink .5s steps(1) infinite;}
@@ -82,8 +84,8 @@
   .window{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--brand-deep); padding:6px; border-radius:16px; box-shadow:inset 0 3px 8px rgba(0,0,0,.45);}
   .reel{position:relative; height:240px; overflow:hidden; border-radius:10px; background:#fff;}
   .reel::before,.reel::after{content:""; position:absolute; left:0; right:0; height:18%; z-index:2; pointer-events:none;}
-  .reel::before{top:0; background:linear-gradient(180deg,rgba(75,46,99,.30),transparent);}
-  .reel::after{bottom:0; background:linear-gradient(0deg,rgba(75,46,99,.30),transparent);}
+  .reel::before{top:0; background:linear-gradient(180deg,rgba(30,38,64,.22),transparent);}
+  .reel::after{bottom:0; background:linear-gradient(0deg,rgba(30,38,64,.22),transparent);}
   .strip{position:absolute; left:0; right:0; top:0; will-change:transform;}
   .cell{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px 3px; border-bottom:2px solid var(--line); overflow:hidden; transition:background .2s;}
   .cell .ce{width:62%; aspect-ratio:1/1; border-radius:50%; display:grid; place-items:center; font-size:clamp(1.3rem,8vw,2.1rem); line-height:1;}
@@ -96,28 +98,28 @@
   .tray{height:14px; margin:11px 20% 0; border-radius:0 0 12px 12px; background:var(--brand-deep);}
   .lever{position:absolute; right:0; top:0; bottom:0; width:46px; cursor:grab; touch-action:none; outline:none;}
   .lever.off{cursor:default; opacity:.7;}
-  .lever .housing{position:absolute; left:0; top:50%; width:24px; height:50px; margin-top:-25px; background:linear-gradient(90deg,#5C2F8C,var(--brand)); border:3px solid var(--gold); border-left:none; border-radius:0 13px 13px 0;}
+  .lever .housing{position:absolute; left:0; top:50%; width:24px; height:50px; margin-top:-25px; background:linear-gradient(90deg,var(--brand-dark),var(--brand)); border:3px solid var(--gold); border-left:none; border-radius:0 13px 13px 0;}
   .lever .arm{position:absolute; left:13px; bottom:50%; width:10px; height:34%; transform-origin:50% 100%; transform:perspective(500px) rotateX(var(--a,0deg)); background:linear-gradient(90deg,#C9C6D6,#FFFFFF 45%,#AFAAC2); border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,.2);}
-  .lever .knob{position:absolute; top:-30px; left:50%; width:38px; height:38px; margin-left:-19px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#FFC4D4,var(--berry) 52%,var(--berry-deep)); box-shadow:0 3px 7px rgba(0,0,0,.25);}
+  .lever .knob{position:absolute; top:-30px; left:50%; width:38px; height:38px; margin-left:-19px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#FFF4CC,var(--gold) 52%,var(--gold-deep)); box-shadow:0 3px 7px rgba(0,0,0,.25);}
   .lever:focus-visible .knob{outline:3px solid var(--gold); outline-offset:2px;}
-  .lever .hint{position:absolute; right:2px; top:calc(16% - 52px); font-family:"Baloo 2"; font-weight:800; font-size:.72rem; color:var(--brand); letter-spacing:.5px;}
+  .lever .hint{position:absolute; right:2px; top:calc(16% - 52px); font-family:"Baloo 2"; font-weight:800; font-size:.72rem; color:var(--brand-dark); letter-spacing:.5px;}
 
   .seg{display:flex; gap:5px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line); margin-bottom:10px;}
   .seg button{flex:1; border:none; background:none; border-radius:11px; padding:10px 6px; font-family:"Baloo 2"; font-weight:700; font-size:.98rem; color:var(--ink-soft); cursor:pointer;}
-  .seg button.on{background:var(--brand); color:#fff;}
+  .seg button.on{background:var(--brand-deep); color:#fff;}
 
-  .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Baloo 2"; font-weight:800; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,var(--brand-light),var(--brand)); box-shadow:0 6px 0 var(--brand-deep), var(--shadow); cursor:pointer;}
-  .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--brand-deep), var(--shadow-sm);}
+  .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Baloo 2"; font-weight:800; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,var(--brand-light),var(--brand)); box-shadow:0 6px 0 var(--brand-dark), var(--shadow); cursor:pointer;}
+  .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--brand-dark), var(--shadow-sm);}
   .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
   .spinsleft{text-align:center; font-family:"Baloo 2"; font-weight:700; color:var(--ink-soft); min-height:1.6em;}
-  .spinsleft b{color:var(--brand); font-size:1.15rem;}
+  .spinsleft b{color:var(--brand-dark); font-size:1.15rem;}
   .last{text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:4px; min-height:1.4em;}
 
   /* ===== sheets ===== */
-  .scrim{position:fixed; inset:0; background:rgba(75,46,99,.32); backdrop-filter:blur(3px); display:none; align-items:flex-end; justify-content:center; z-index:100;}
+  .scrim{position:fixed; inset:0; background:rgba(30,38,64,.32); backdrop-filter:blur(3px); display:none; align-items:flex-end; justify-content:center; z-index:100;}
   .scrim.open{display:flex;}
   .scrim.center{align-items:center;}
-  .sheet{width:100%; max-width:520px; background:var(--bg2); border-radius:28px 28px 0 0; padding:22px 18px calc(20px + env(safe-area-inset-bottom)); max-height:90dvh; overflow-y:auto; animation:rise .24s ease-out; box-shadow:0 -10px 40px rgba(75,46,99,.2);}
+  .sheet{width:100%; max-width:520px; background:var(--bg2); border-radius:28px 28px 0 0; padding:22px 18px calc(20px + env(safe-area-inset-bottom)); max-height:90dvh; overflow-y:auto; animation:rise .24s ease-out; box-shadow:0 -10px 40px rgba(30,38,64,.18);}
   .scrim.center .sheet{border-radius:28px; width:calc(100% - 32px); max-width:420px; text-align:center;}
   @keyframes rise{from{transform:translateY(32px); opacity:.5} to{transform:none; opacity:1}}
   .sheet h2{font-family:"Baloo 2"; margin:2px 0 4px; font-size:1.4rem; font-weight:700;}
@@ -139,12 +141,12 @@
 
   .tabbar{display:flex; gap:5px; margin:2px 0 16px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line);}
   .tab{flex:1; text-align:center; padding:9px 4px; border-radius:11px; font-family:"Baloo 2"; font-weight:700; font-size:.9rem; color:var(--ink-soft); cursor:pointer; border:none; background:none;}
-  .tab.active{background:var(--gold); color:var(--ink);}
+  .tab.active{background:var(--brand-deep); color:#fff;}
   .lab-h{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin:10px 4px 8px; font-weight:800;}
   .field{margin-bottom:14px;}
   .field label{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; font-weight:800;}
   input[type=text],input[type=number],input[type=password]{width:100%; background:var(--card); border:2px solid var(--line); color:var(--ink); font-family:inherit; font-weight:700; font-size:1rem; padding:11px 12px; border-radius:13px;}
-  input:focus{outline:none; border-color:var(--gold);}
+  input:focus{outline:none; border-color:var(--brand);}
   .note{font-size:.84rem; color:var(--ink-soft); font-weight:600; margin:0 4px 12px; line-height:1.45;}
 
   .slice-row{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:9px; margin-bottom:9px;}
@@ -159,15 +161,15 @@
   .stepper button{width:36px; height:36px; border-radius:11px; border:2px solid var(--line); background:var(--bg2); color:var(--ink); font-size:1.2rem; font-weight:800; cursor:pointer;}
   .stepper input{width:58px; text-align:center; padding:7px 4px;}
   .chance{margin-left:auto; text-align:right; font-family:"Baloo 2"; font-weight:700; line-height:1.1;}
-  .chance b{font-size:1.15rem; color:var(--brand);}
+  .chance b{font-size:1.15rem; color:var(--accent);}
   .chance small{display:block; color:var(--ink-soft); font-size:.76rem; font-family:"Nunito";}
   .add{width:100%; background:var(--card); border:2px dashed var(--line); color:var(--ink-soft); padding:13px; border-radius:15px; font-family:"Baloo 2"; font-weight:700; font-size:1rem; cursor:pointer; margin-top:2px;}
   .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:13px; margin-bottom:10px;}
   .toggle b{font-family:"Baloo 2"; font-size:1rem;}
   .toggle .tinfo{font-size:.8rem; color:var(--ink-soft); margin-top:2px; font-weight:600; line-height:1.35;}
-  .sw{width:54px; height:31px; border-radius:999px; background:#E2D3C0; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s; border:none;}
+  .sw{width:54px; height:31px; border-radius:999px; background:#C9D3E3; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s; border:none;}
   .sw::after{content:""; position:absolute; top:3px; left:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
-  .sw.on{background:var(--grass);} .sw.on::after{left:26px;}
+  .sw.on{background:var(--brand);} .sw.on::after{left:26px;}
   .spinsbox{display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:10px 13px; margin:-2px 0 12px;}
   .spinsbox .n{font-family:"Baloo 2"; font-weight:800; font-size:1.5rem; min-width:2ch; text-align:center;}
 
@@ -211,23 +213,23 @@
 
   <div class="stage" id="stage">
     <svg class="pointer" id="pointer" viewBox="0 0 44 54" aria-hidden="true">
-      <path d="M22 52 L4 14 A18 18 0 1 1 40 14 Z" fill="#4B2E63" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M22 52 L4 14 A18 18 0 1 1 40 14 Z" fill="#1E2640" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
       <circle cx="22" cy="17" r="6" fill="#fff"/>
     </svg>
     <svg id="wheelSvg" viewBox="-170 -170 340 340" role="img" aria-label="Prize wheel">
       <circle r="166" fill="#fff" />
-      <circle r="163" fill="none" stroke="#4B2E63" stroke-width="6"/>
+      <circle r="163" fill="none" stroke="#1E2640" stroke-width="6"/>
       <g id="wheelG"></g>
       <g id="pegs"></g>
-      <circle class="hub" r="26" fill="#fff" stroke="#4B2E63" stroke-width="5"/>
+      <circle class="hub" r="26" fill="#fff" stroke="#1E2640" stroke-width="5"/>
       <text class="emo" y="1" text-anchor="middle" dominant-baseline="central" font-size="24">⭐</text>
     </svg>
   </div>
 
   <div class="slotstage" id="slotStage" style="display:none">
     <div class="machine">
-      <div class="marquee"><span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span>PRIZE SLOTS<span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span></div>
-      <div class="window" id="slotWin" role="img" aria-label="Slot machine with three reels">
+      <div class="marquee"><span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span>REWARD MACHINE<span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span></div>
+      <div class="window" id="slotWin" role="img" aria-label="Reward machine with three reels">
         <div class="reel"><div class="strip"></div></div>
         <div class="reel"><div class="strip"></div></div>
         <div class="reel"><div class="strip"></div></div>
@@ -308,8 +310,8 @@ const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 /* Slice colours: the Points app's child colours (mid and deep shades), so the family tools look alike. */
-const PALETTE=["#FFCB45","#FF7FA3","#6CC4FF","#4FD68A","#B488F0","#FF9466","#F2991B","#E23A6E","#2E8FD8","#23A35C","#7E4CC9","#E0602F"];
-const WHEEL_DOTS=["#F2991B","#E23A6E","#2E8FD8","#23A35C","#7E4CC9","#E0602F"];
+const PALETTE=["#2F5FA8","#FFCB45","#3AA7A3","#7DB4F5","#1E2640","#AEE1D2","#5B8AD6","#F2991B","#19706C","#C3D4EE","#5A6890","#FF7FA3"];
+const WHEEL_DOTS=["#2F5FA8","#3AA7A3","#F2991B","#1E2640","#5B8AD6","#E23A6E"];
 
 /* Starter menu: every slice passes the guide's two tests (the parent controls
    access AND it is easy to give within minutes, several times a day). Quick,
@@ -386,7 +388,7 @@ const R=160, SVGNS="http://www.w3.org/2000/svg";
 function polar(r,deg){ const t=(deg-90)*Math.PI/180; return [r*Math.cos(t), r*Math.sin(t)]; }
 function textColor(hex){
   const n=parseInt(hex.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255;
-  return (0.299*r+0.587*g+0.114*b)>160?"#3A2350":"#FFFFFF";
+  return (0.299*r+0.587*g+0.114*b)>160?"#1E2640":"#FFFFFF";
 }
 function shorten(t,max){ t=t.trim(); return t.length>max?t.slice(0,max-1).trimEnd()+"…":t; }
 function el(tag,attrs,parent){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
@@ -397,8 +399,8 @@ function drawWheel(){
   g.innerHTML=""; pegs.innerHTML=""; g.classList.remove("landed");
   segs=layout(w);
   if(!segs.length){
-    el("circle",{r:R,fill:"#FFF7EA"},g);
-    const t=el("text",{"text-anchor":"middle",y:-60,class:"slicetxt","font-size":15,fill:"#8C74A3"},g); t.textContent="Add slices in ⚙️ settings";
+    el("circle",{r:R,fill:"#EEF3FA"},g);
+    const t=el("text",{"text-anchor":"middle",y:-60,class:"slicetxt","font-size":15,fill:"#4A5570"},g); t.textContent="Add slices in ⚙️ settings";
   }
   segs.forEach((sg,i)=>{
     const {s,start,span}=sg, col=s.color, tc=textColor(col);
@@ -425,7 +427,7 @@ function drawWheel(){
       t.textContent=shorten(s.name,maxChars);
     }
     const [px,py]=polar(R-3,start);
-    if(segs.length>1) el("circle",{cx:px.toFixed(2),cy:py.toFixed(2),r:3.4,fill:"#fff",stroke:"#4B2E63","stroke-width":1.5},pegs);
+    if(segs.length>1) el("circle",{cx:px.toFixed(2),cy:py.toFixed(2),r:3.4,fill:"#fff",stroke:"#1E2640","stroke-width":1.5},pegs);
   });
   setRot(w.rot);
 }
@@ -542,7 +544,7 @@ function landWheel(w,idx,endRot){
   finish(w,s);
 }
 
-/* ================= slot machine ================= */
+/* ================= reward machine ================= */
 /* The 3x3 window shows three reels (columns) of three prizes each.
    On a pull the winning prize fills one random row; the other two rows are
    random prizes, redrawn until they are NOT three of a kind, so exactly one
@@ -676,7 +678,7 @@ function renderChips(){
 function renderControls(){
   const w=cur(), slots=w.style==="slots";
   $("#wheelTitle").textContent=w.name;
-  $("#titleEmoji").textContent=slots?"🎰":"🎡";
+  $("#titleEmoji").textContent=slots?"🎁":"🎡";
   const btn=$("#spinBtn");
   btn.textContent=slots?"PULL!":"SPIN!";
   btn.disabled=spinning||activeSlices(w).length<2||(w.useSpins&&w.spins<=0);
@@ -724,12 +726,12 @@ function renderSlicesTab(){
   const w=cur(), c=$("#tab-slices"); c.innerHTML="";
   const sh=document.createElement("span"); sh.className="lab-h"; sh.style.marginTop="0"; sh.textContent="Show prizes as"; c.appendChild(sh);
   const seg=document.createElement("div"); seg.className="seg";
-  seg.innerHTML=`<button data-v="wheel" class="${w.style==="wheel"?"on":""}">🎡 Wheel</button><button data-v="slots" class="${w.style==="slots"?"on":""}">🎰 Slot machine</button>`;
+  seg.innerHTML=`<button data-v="wheel" class="${w.style==="wheel"?"on":""}">🎡 Wheel</button><button data-v="slots" class="${w.style==="slots"?"on":""}">🎁 Reward machine</button>`;
   seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ w.style=b.dataset.v; slotGrid=null; slotRow=-1; save(); renderAll(); renderSlicesTab(); });
   c.appendChild(seg);
   if(w.style==="slots"){
     const sn=document.createElement("p"); sn.className="note";
-    sn.textContent="The child pulls the lever (or taps PULL). Every pull wins: the prize lines up three across in one row. The slot machine can't show the odds by size, but the chances below still apply.";
+    sn.textContent="The child pulls the lever (or taps PULL). Every pull wins: the prize lines up three across in one row. The reward machine can't show the odds by size, but the chances below still apply.";
     c.appendChild(sn);
   } else {
     c.appendChild(toggleRow("Slice size shows the odds",
