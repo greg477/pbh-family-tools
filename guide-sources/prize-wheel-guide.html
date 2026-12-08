@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Prize Wheel Playbook — A Parent's Guide</title>
+<meta name="author" content="Greg Snyder, Ph.D.">
+<style>
+@font-face{font-family:"Nunito";font-weight:400;src:url("fonts/nunito-latin-400-normal.woff2") format("woff2");}
+@font-face{font-family:"Nunito";font-weight:600;src:url("fonts/nunito-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:"Nunito";font-weight:700;src:url("fonts/nunito-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:"Nunito";font-weight:800;src:url("fonts/nunito-latin-800-normal.woff2") format("woff2");}
+@font-face{font-family:"Baloo 2";font-weight:600;src:url("fonts/baloo-2-latin-600-normal.woff2") format("woff2");}
+@font-face{font-family:"Baloo 2";font-weight:700;src:url("fonts/baloo-2-latin-700-normal.woff2") format("woff2");}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url("fonts/baloo-2-latin-800-normal.woff2") format("woff2");}
+@page{size:letter; margin:0.6in 0.65in 0.6in;}
+:root{--ink:#1E2640; --soft:#4A5570; --line:#D9E2EF; --pink:#3AA7A3; --pink-deep:#19706C; --pinkbg:#E3F4F1; --peach:#EEF3FA; --mint:#E3F4F1; --green:#1F8A4C; --red:#E23A6E; --lav:#F2F6FB; --gold:#2F5FA8;}
+*{box-sizing:border-box;}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+body{margin:0; font-family:"Nunito",sans-serif; color:var(--ink); font-size:10.6pt; line-height:1.5;}
+h1,h2,h3,h4{font-family:"Baloo 2",sans-serif; font-weight:700; margin:0; line-height:1.2;}
+h1{font-size:25pt; display:flex; align-items:center; gap:12px;}
+h2{font-size:15pt; margin:20px 0 6px; break-after:avoid;}
+h3{font-size:11.5pt; margin:12px 0 2px; break-after:avoid;}
+p{margin:0 0 8px;}
+.logo{width:40px; height:40px; border-radius:50%; background:conic-gradient(#2F5FA8 0 25%,#FFCB45 0 45%,#3AA7A3 0 62%,#7DB4F5 0 80%,#1E2640 0 100%); border:3px solid #fff; box-shadow:0 0 0 2px var(--ink); position:relative; flex:0 0 40px;}
+.logo::after{content:""; position:absolute; left:50%; top:50%; width:12px; height:12px; margin:-6px; border-radius:50%; background:#fff; border:2px solid var(--ink);}
+.lede{color:var(--soft); font-size:11.5pt; margin:6px 0 10px;}
+.byline{display:inline-block; background:#E3F4F1; color:var(--pink-deep); font-weight:700; font-size:8.8pt; padding:3px 11px; border-radius:999px; margin-bottom:6px;}
+.big{font-size:11.5pt;}
+.small{font-size:9.4pt;}
+.muted{color:var(--soft);}
+.card{border-radius:12px; padding:11px 15px; margin:8px 0 10px; break-inside:avoid;}
+.card.peach{background:var(--peach);}
+.card.pink{background:var(--pinkbg);}
+.card.lav{background:var(--lav);}
+.card.mint{background:var(--mint);}
+.card.line{border:1.5px solid var(--line);}
+.card h3:first-child,.card h4:first-child{margin-top:0;}
+.card h4{font-size:10.6pt; margin:8px 0 1px;}
+.card p:last-child{margin-bottom:0;}
+ul.dots{list-style:none; padding:0; margin:4px 0 8px;}
+ul.dots li{position:relative; padding-left:16px; margin:0 0 5px;}
+ul.dots li::before{content:""; position:absolute; left:2px; top:.55em; width:7px; height:7px; border-radius:50%; background:var(--gold);}
+ol.steps{list-style:none; counter-reset:s; padding:0; margin:6px 0 8px;}
+ol.steps li{counter-increment:s; position:relative; padding-left:32px; margin:0 0 8px; break-inside:avoid;}
+ol.steps li::before{content:counter(s); position:absolute; left:0; top:0; width:22px; height:22px; border-radius:50%; border:2px solid var(--pink); color:var(--pink-deep); font-family:"Baloo 2"; font-weight:700; font-size:10pt; display:grid; place-items:center; line-height:1;}
+table{width:100%; border-collapse:collapse; margin:6px 0 10px; font-size:9.7pt; break-inside:avoid;}
+th{text-align:left; font-size:8.3pt; text-transform:uppercase; letter-spacing:.4px; color:var(--soft); font-weight:800; padding:5px 7px; border-bottom:2px solid var(--line);}
+td{padding:6px 7px; border-bottom:1px solid var(--line); vertical-align:top;}
+td.c,th.c{text-align:center;}
+.no{color:var(--red); font-weight:800;}
+.yes{color:var(--green); font-weight:800;}
+.bad{color:var(--soft); text-decoration:line-through; text-decoration-color:rgba(226,58,110,.45);}
+.tag{display:inline-block; font-size:8pt; font-weight:800; padding:1px 8px; border-radius:999px; margin:2px 0 3px;}
+.tag.t{background:#FFE0EA; color:var(--red);} .tag.f{background:#DDF3E5; color:var(--green);}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:12px; break-inside:avoid;}
+.two .card{margin:0;}
+.box{border:1.5px solid var(--line); border-radius:10px; padding:8px 12px; break-inside:avoid;}
+.box .lab{font-size:8.3pt; text-transform:uppercase; letter-spacing:.4px; color:var(--soft); font-weight:800;}
+.blank{border-bottom:1.5px solid #B9C6DA; height:24px;}
+.script{background:#fff; border-left:4px solid var(--pink); padding:6px 12px; margin:6px 0; font-size:10.2pt;}
+.script b{color:var(--pink-deep);}
+.ck{display:inline-block; width:12px; height:12px; border:1.5px solid var(--soft); border-radius:3px; vertical-align:-1px;}
+.checklist li{margin-bottom:5px;}
+.pb{break-before:page;}
+.refs p{font-size:8.7pt; padding-left:18px; text-indent:-18px; margin:0 0 3px;}
+.foot{margin-top:14px; padding-top:8px; border-top:1.5px solid var(--line); font-size:8.4pt; color:var(--soft); text-align:center;}
+.wk td{height:30px;}
+</style>
+</head>
+<body>
+
+<h1><span class="logo"></span>The Prize Wheel Playbook</h1>
+<p class="lede">A short guide to using the Prize Wheel app (as a wheel or a reward machine) with your child, and to making sure the fun of the spin actually teaches something.</p>
+<span class="byline">By Greg Snyder, Ph.D. · A Perspective Behavioral Health resource</span>
+
+<h2>The whole idea, in a minute</h2>
+<p class="big">You pick <b>one</b> behavior you'd like to see more of, something your child can do many times a day. You fill the wheel with small, pleasant things that you control and can hand out easily. Every time your child does that behavior, they get a spin. They tap <b>Spin</b> (or pull the lever, if you use the reward machine), watch it go, and find out what they won.</p>
+<p>The wheel is a way of <i>delivering</i> a reward, with a bit of surprise built in. It doesn't replace the most important part, which is noticing the behavior and rewarding it right after it happens. Used that way, the wheel adds variety and excitement. Used as a toy your child can spin whenever they like, it's just a game.</p>
+
+<div class="card peach">
+  <h4>Kids repeat what pays off</h4>
+  <p>When a behavior is followed by something good, a child is more likely to do it again. That's <b>positive reinforcement</b>. The spin is the payoff, so it has to come <i>after</i> the behavior, as soon after as you can manage.</p>
+  <h4>Practice makes it stick</h4>
+  <p>A behavior that comes up ten times a day gets ten chances to be noticed and rewarded. A behavior that comes up once a day gets one. That's why this guide pushes you toward everyday, all-day behaviors.</p>
+  <h4>Variety keeps rewards fresh</h4>
+  <p>Any one reward loses its pull if a child gets it all the time. Rotating among several good things keeps each one worth working for. The wheel does the rotating for you, and a little suspense makes it more fun (classroom "mystery motivator" programs use the same idea).</p>
+  <h4>The wheel takes the bargaining out of it</h4>
+  <p>"Can we do something else instead?" The wheel decides, by rules you set ahead of time. You stay in charge of what's on it and how likely each prize is.</p>
+</div>
+
+<h2>Step 1: Pick one behavior to grow</h2>
+<p>This is the step that makes or breaks the whole thing. Start with <b>one</b> behavior. You can add a second once the first is going well. A good target passes three tests:</p>
+<div class="card lav">
+  <h4>1. It's a "do," not a "don't."</h4>
+  <p>Here's a handy check: <b>if a statue could do it, it isn't a behavior.</b> A statue can "not hit," "not whine" and "stop yelling" all day long. Instead of asking your child to stop something, name the <b>positive opposite</b>: the thing you'd like them to do <i>instead</i>, which can't happen at the same time as the problem. A child who is asking for a turn with words isn't grabbing.</p>
+  <h4>2. You can see it and count it.</h4>
+  <p>If you and the other grown-up watched the same moment, would you both agree it happened? "Be good," "be respectful" and "have a good attitude" fail this test, because everyone pictures something different. "Says 'OK' and starts within 5 seconds" passes.</p>
+  <h4>3. It can happen many times a day.</h4>
+  <p>Aim for a behavior with <b>at least 5 chances a day</b>. (That number is a rule of thumb, not a research cutoff.) Goals like "be good this morning" or "get ready on time" give your child just <b>one</b> chance a day. Miss it at 7:15 and there's nothing left to work for until tomorrow, and your child gets only one practice a day.</p>
+</div>
+
+<table>
+  <tr><th style="width:31%">Instead of this…</th><th>Try this positive opposite</th><th class="c" style="width:15%">Chances a day</th></tr>
+  <tr><td class="bad">"Be good this morning."</td><td><b>Starts each getting-ready step within 5 seconds</b> of being asked (shoes, teeth, backpack, coat).</td><td class="c">5–8</td></tr>
+  <tr><td class="bad">"Stop arguing when I tell you to do something."</td><td><b>Says "OK" and starts what was asked</b> within 5 seconds (before you can count to five in your head).</td><td class="c">10+</td></tr>
+  <tr><td class="bad">"Quit whining."</td><td><b>Asks for things in a regular voice</b>, using words ("Can I have a snack, please?").</td><td class="c">10+</td></tr>
+  <tr><td class="bad">"Don't grab toys from your sister."</td><td><b>Asks "Can I have a turn?"</b> when they want a toy someone else has.</td><td class="c">5+</td></tr>
+  <tr><td class="bad">"Don't interrupt me on the phone."</td><td><b>Puts a hand on your arm and waits quietly</b> until you look at them.</td><td class="c">5+</td></tr>
+  <tr><td class="bad">"Stop throwing toys everywhere."</td><td><b>Puts one toy back in its bin</b> before getting out the next one.</td><td class="c">5+</td></tr>
+</table>
+<p class="small muted">Notice that every "try this" names a body doing something you can see, with a clear finish line, and none of them starts with "don't" or "stop."</p>
+
+<div class="box">
+  <div class="lab">Write it down</div>
+  <p style="margin:4px 0 2px">In our house, you earn a spin when you</p>
+  <div class="blank"></div>
+  <p class="small muted" style="margin:4px 0 0">Read it out loud. If your child could act it out for you, and you could count it, it's ready.</p>
+</div>
+
+<h2>Step 2: Talk it over with your child</h2>
+<p>Before the wheel goes live, have a short, upbeat talk. Kids do much better when they know exactly what earns a spin, and when they've already practiced it once.</p>
+<ol class="steps">
+  <li><b>Pick a calm, happy moment.</b> Not right after a meltdown, and not as a lecture about what's been going wrong. This is an exciting new game, not a punishment.</li>
+  <li><b>Name the behavior in kid words.</b> Keep it to one sentence. Say what to <i>do</i>, not what to stop.</li>
+  <li><b>Show it, then practice it.</b> You act it out first. Then set up two or three pretend chances and let your child try. Cheer each good try, and give a real spin for practice to get things rolling.</li>
+  <li><b>Show them the wheel.</b> Let them look at the prizes. If they want to suggest some, write them down. You'll run them through the two-question test in Step 3 before they go on.</li>
+  <li><b>Have them say it back.</b> "So how do you earn a spin?" If they can tell you or show you, you're ready to start.</li>
+</ol>
+<div class="card pink">
+  <h4>What it might sound like</h4>
+  <div class="script">"Guess what? We have a new game. It's called the <b>Prize Wheel</b>. Here's how you earn a spin: when I ask you to do something, you say <b>'OK'</b> and you <b>start right away</b>, before I can count to five in my head. Every single time you do that, you get a spin!"</div>
+  <div class="script">"Watch me first. You be the grown-up and ask me to put the block away." (Child asks. Parent: "OK!" and starts right away.) "See? 'OK,' and start. Now it's your turn. Can you put this block in the bin, please?"</div>
+  <div class="script">"You said 'OK' and started right away! That's exactly it. Here's your spin!"</div>
+  <p class="small muted" style="margin-top:6px">Swap in your own behavior. Keep the talk to just a few minutes. Short and fun beats long and thorough.</p>
+</div>
+
+<h2>Step 3: Choose what goes on the wheel</h2>
+<p>Start with a list of things your child already likes, asks for, or picks when they're free to choose. Then run <b>every</b> item through two questions. An item goes on the wheel only if the answer to <b>both</b> is yes.</p>
+<div class="two">
+  <div class="card lav">
+    <h4>Question 1: Do I control it?</h4>
+    <p>Can your child get this <i>only</i> through you? Your one-on-one time, the TV remote, choosing the music in the car: you hold the keys. If they can already help themselves to it (a tablet they use anytime, snacks from an open pantry), it can't motivate them, because they don't need to earn it.</p>
+  </div>
+  <div class="card lav">
+    <h4>Question 2: Is it easy for me to give?</h4>
+    <p>Can you hand it over in the next few minutes, with no money, no driving and almost no setup, even on a tired Tuesday? Your child may earn several spins a day. Anything that takes real effort will get put off, then skipped, and the wheel turns into broken promises.</p>
+  </div>
+</div>
+<p style="margin-top:8px"><b>Two yeses = on the wheel. Any no = off the wheel.</b></p>
+<table>
+  <tr><th>Idea</th><th class="c" style="width:17%">You control it?</th><th class="c" style="width:17%">Easy to give?</th><th class="c" style="width:16%">On the wheel?</th></tr>
+  <tr><td>👫 5 minutes of one-on-one play, their choice of game</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>📺 Holds the remote and picks tonight's show</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>🐴 Piggyback ride to the next room</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>🎵 Picks the music in the car</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>📖 An extra bedtime story</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>💃 Parent does a silly dance of their choosing</td><td class="c yes">Yes</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+  <tr><td>📱 Tablet time (when it's theirs to use anyway)</td><td class="c no">No</td><td class="c yes">Yes</td><td class="c no">No</td></tr>
+  <tr><td>🍪 A snack they can already reach</td><td class="c no">No</td><td class="c yes">Yes</td><td class="c no">No</td></tr>
+  <tr><td>🍦 An ice cream outing</td><td class="c yes">Yes</td><td class="c no">No</td><td class="c no">No</td></tr>
+  <tr><td>🧸 A new toy from the store</td><td class="c yes">Yes</td><td class="c no">No</td><td class="c no">No</td></tr>
+</table>
+<p class="small muted">Your own "yes" list may look different. A quick game of tag is easy for one family and exhausting for another. Answer for your household on a regular day, not your best one.</p>
+<ul class="dots">
+  <li><b>Lean on time with you.</b> Attention and activities cost nothing, can be given often, and build your relationship along the way.</li>
+  <li><b>Every slice should be a real win.</b> No "Try again" or "Nothing" slices. A dud after your child did the work feels like a broken promise.</li>
+  <li><b>No slice you'd hesitate to give.</b> If you'd say "not tonight" when it lands, take it off.</li>
+  <li><b>Bigger things belong somewhere else.</b> Outings and store-bought prizes fit better on the Points app's prize shelf, where your child saves up for them over days.</li>
+</ul>
+
+<h2>Put it on the home screen</h2>
+<p>This puts a Prize Wheel icon on your phone's home screen, so it opens full-screen with one tap, like a regular app. It's free, and there's nothing to download from an app store.</p>
+<div class="two">
+  <div class="card line">
+    <h4>iPhone &amp; iPad</h4><p class="small muted" style="margin:0 0 4px">Use the Safari browser</p>
+    <ol class="steps small">
+      <li>Open the Prize Wheel link in Safari.</li>
+      <li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. Done.</li>
+    </ol>
+  </div>
+  <div class="card line">
+    <h4>Android</h4><p class="small muted" style="margin:0 0 4px">Use the Chrome browser</p>
+    <ol class="steps small">
+      <li>Open the Prize Wheel link in Chrome.</li>
+      <li>Tap the <b>⋮</b> menu (three dots, top right).</li>
+      <li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+      <li>Tap <b>Add</b>. Done.</li>
+    </ol>
+  </div>
+</div>
+<p class="small muted" style="margin-top:6px">The wheel saves everything inside the copy you open, so always open it from the same home-screen icon. On iPhones, the home-screen app and Safari keep separate copies.</p>
+
+<h2>Setting it up in the app</h2>
+<ol class="steps">
+  <li>Tap the gear (⚙️) to open <b>Parent settings</b>. Under <b>More</b>, set a <b>PIN</b> so your child can't quietly change the prizes or the odds.</li>
+  <li>Under <b>Prizes</b>, make sure <b>Spins must be earned</b> is on (new wheels start with it on). This one matters. With it off, your child can spin whenever they like, the spin no longer depends on the behavior, and the wheel stops teaching anything. With it on, the Spin button (and the lever) only works when a spin is waiting.</li>
+  <li>The starter prizes are examples that pass both questions. Swap them for the ones <i>your</i> list passed in Step 3: <b>6 to 10</b> is plenty. Pick an emoji, a name and a color for each.</li>
+  <li>Set the chance weights (next section).</li>
+  <li>Under <b>Show prizes as</b>, pick <b>Wheel</b> or <b>Reward machine</b> (see below). You can also switch with <b>Change visualization</b> at the bottom of the main screen. Either way, the prizes and odds stay the same.</li>
+  <li>The <b>🔊</b> button next to the gear turns sounds on or off. On an iPhone, sounds may not play while the ring/silent switch is set to silent.</li>
+  <li>Each time your child does the behavior from Step 1, tap <b>+1</b> to add a spin, say what earned it, and let them spin.</li>
+  <li>More than one child? Under <b>Wheels</b>, tap <b>Add a wheel</b> and give each child their own, with their own prizes, their own behavior and their own spins.</li>
+</ol>
+
+<h2>Setting the odds</h2>
+<p>Each slice has a <b>chance weight</b>. Weights are relative: a slice with weight 2 comes up twice as often as a slice with weight 1. The app shows each one as a percentage and as "about 1 in N" spins, so you don't have to do the math. A weight of 0 takes a slice off the wheel without deleting it.</p>
+<table>
+  <tr><th>Slice</th><th class="c">Weight</th><th class="c">Chance</th><th>Roughly</th></tr>
+  <tr><td>👫 5 minutes of one-on-one play</td><td class="c">3</td><td class="c">30%</td><td>about 1 in 3 spins</td></tr>
+  <tr><td>🐴 Piggyback ride</td><td class="c">3</td><td class="c">30%</td><td>about 1 in 3 spins</td></tr>
+  <tr><td>🎵 Picks the car music</td><td class="c">2</td><td class="c">20%</td><td>about 1 in 5 spins</td></tr>
+  <tr><td>📖 Extra bedtime story</td><td class="c">1</td><td class="c">10%</td><td>about 1 in 10 spins</td></tr>
+  <tr><td>📺 Holds the remote tonight</td><td class="c">1</td><td class="c">10%</td><td>about 1 in 10 spins</td></tr>
+</table>
+<p class="small muted">This example uses five prizes to keep the math simple. The app's starter wheel also includes 💃 Silly dance (weight 2), so it will show slightly different numbers: about 25%, 25%, 17%, 17%, 8% and 8%. Adding or removing any slice shifts all the percentages, and the app recalculates them for you.</p>
+<ul class="dots">
+  <li><b>Most spins should pay off with an everyday favorite.</b> Give the quickest, easiest slices the biggest weights.</li>
+  <li><b>Keep the special ones rare, but not impossible.</b> For young children, a prize that comes up less than about 1 in 10 spins may never feel real. That's a judgment call, not a research cutoff, so watch your own child.</li>
+  <li><b>Check the History tab.</b> It shows how often each prize actually came up next to what the weights predict. Over a few spins they'll differ a lot; they only line up after many.</li>
+</ul>
+<div class="card pink">
+  <h4>Should slice size show the odds?</h4>
+  <p>The switch <b>Slice size shows the odds</b> changes only how the wheel <i>looks</i>. On: a 30% prize takes up 30% of the wheel. Off: every slice looks the same size, but the odds you set still apply.</p>
+  <p>We suggest leaving it <b>on</b>. It's honest, and kids quickly learn that the small slice is the rare one, which adds to the excitement. If you turn it off, don't tell your child every prize is equally likely. Kids who notice that the "same-size" slices don't come up equally can decide the wheel is rigged, and that undercuts trust in the whole system.</p>
+</div>
+
+<h2>Wheel or reward machine?</h2>
+<p>Each child's prizes can be shown as a wheel or a reward machine. Both draw the prize the same way, from the chances you set. Only the look changes.</p>
+<div class="two">
+  <div class="card lav"><h4>🎡 Wheel</h4><p>Tap Spin, the wheel turns and slows, and the pointer lands on the prize. With <b>Slice size shows the odds</b> on, your child can see which prizes are common and which are rare. A good default, especially for younger children.</p></div>
+  <div class="card lav"><h4>🎁 Reward machine</h4><p>Pull the lever (or tap Pull), three reels spin and stop one at a time, and the prize lines up three across in one row of the 3 × 3 window. Some children find the lever more exciting. It can't show the odds by size.</p></div>
+</div>
+<p style="margin-top:8px">To switch, use <b>Change visualization</b> at the bottom of the main screen. It doesn't ask for the PIN, so your child can switch too. That's on purpose: it changes only how the prize is revealed, never the prizes, the odds or the number of spins. It's locked while a spin is running.</p>
+<p class="small muted" style="margin-top:4px">We built the reward machine so that every pull wins and nothing is ever staked: there are no losing pulls, no coins or credits, and only one row ever lines up. It's a fun way to reveal a prize, not a game where something can be lost. If the lever-and-reels look doesn't sit right with your family, use the wheel; it works just as well.</p>
+
+<h2>The habits that make it work</h2>
+<ul class="dots">
+  <li><b>Spin right after the behavior.</b> Seconds, not hours. The closer the spin follows the behavior, the more it teaches. If now is a bad moment for the prize itself, add the spin right away and deliver the prize as soon as you can.</li>
+  <li><b>Say exactly what earned it.</b> "You said 'OK' and started right away. That's a spin!" Your warm, specific words are part of the reward, and they're what will keep the behavior going after the wheel is gone.</li>
+  <li><b>Every time, at first.</b> In the early days, every time you see the behavior earns a spin. Because your prizes are small and easy, that's doable.</li>
+  <li><b>The wheel's answer is final.</b> Deliver what it lands on, cheerfully. No re-spins because it wasn't the one they wanted.</li>
+  <li><b>Both grown-ups, same rules.</b> Agree on the behavior and what counts. If you each use the wheel on your own phone, remember that the two phones don't share a wheel or a spin count.</li>
+  <li><b>Keep it positive.</b> Spins are earned, never taken away. Taking away earned spins as a punishment usually turns the system into a fight.</li>
+</ul>
+
+<h2>The traps that sink a prize wheel</h2>
+<div class="card line">
+  <h3>Trap 1: A target that's really a "don't"</h3>
+  <span class="tag t">● The trap</span><p>"You get a spin if you don't hit your brother today." Your child is earning for doing nothing, there's no clear moment to reward, and one slip at breakfast loses the whole day.</p>
+  <span class="tag f">● The fix</span><p>Reward the positive opposite every time it happens, like asking for a turn with words. More asking leaves less room for grabbing and hitting.</p>
+</div>
+<div class="card line">
+  <h3>Trap 2: Free spins</h3>
+  <span class="tag t">● The trap</span><p>The wheel sits on the counter and your child spins whenever they're bored. It's fun, but nothing about it depends on what they did, so it teaches nothing. The prizes lose their value too, because they're coming for free.</p>
+  <span class="tag f">● The fix</span><p>Turn on <b>Spins must be earned</b>. A spin is the payoff for the behavior, and it comes from you.</p>
+</div>
+<div class="card line">
+  <h3>Trap 3: Spinning to stop a meltdown</h3>
+  <span class="tag t">● The trap</span><p>"If you stop crying, you can spin the wheel." It works in the moment, but the spin comes right after the tantrum, and your child learns that tantrums lead to spins.</p>
+  <span class="tag f">● The fix</span><p>Spins are only for the behavior you picked ahead of time, given after it happens. Never use a spin as a way out of a bad moment.</p>
+</div>
+<div class="card line">
+  <h3>Trap 4: Prizes you can't (or won't) deliver</h3>
+  <span class="tag t">● The trap</span><p>The wheel lands on "Trip to the zoo" on a Tuesday night. It becomes "maybe this weekend," then quietly disappears. A few of those, and the wheel stops meaning anything.</p>
+  <span class="tag f">● The fix</span><p>Use the two-question test. If it isn't easy to give today, it doesn't go on the wheel.</p>
+</div>
+<div class="card line">
+  <h3>Trap 5: Re-spins and renegotiating</h3>
+  <span class="tag t">● The trap</span><p>"That one's boring, can I spin again?" Saying yes even once teaches complaining as a strategy, and the odds you set stop meaning anything.</p>
+  <span class="tag f">● The fix</span><p>One spin, one prize. If your child is often let down by a slice, that's useful information: it isn't much of a reward for them. Swap it out later, calmly, not in the moment.</p>
+</div>
+<div class="card peach">
+  <h4>Also worth watching: the wheel goes stale</h4>
+  <p>The same prizes for months will wear thin. Every week or two, swap a couple of slices out, set one to 0 to give it a rest, or add something new that passes both questions. Keep a couple of reliable favorites.</p>
+</div>
+
+<h2>Using it with the Points app</h2>
+<p>The wheel works well as one of the prizes on the Points &amp; Prize Jar shelf, for example "🎡 One spin" for a small number of points. Your child earns points through the day, trades some for a spin, and the wheel adds variety to what those points buy. If you use both, the Points app does the earning and the wheel only hands out the prize. Leave <b>Spins must be earned</b> on and add a spin each time they trade for one.</p>
+
+<h2>Winding it down</h2>
+<p>The goal was never a wheel forever. Once your child is doing the behavior most of the times they have the chance, start stretching it out: a spin every second time, then every third or fourth, then just now and then as a surprise. Keep the specific praise coming <b>every</b> time. When the behavior holds up on praise alone, retire the wheel for that behavior and go back to Step 1 for the next one.</p>
+
+<h2>Keeping your wheels safe</h2>
+<p>The Prize Wheel has no Family Sync. Everything stays on the phone you set it up on, and nothing about your child is sent anywhere. That also means a lost, replaced or reset phone loses the wheels. Under ⚙️ → <b>More</b>, tap <b>Save backup</b> now and then to keep a copy, and <b>Restore backup</b> to load it on a new phone or on the other parent's phone. Restoring replaces every wheel already on that phone, so save a backup of the other phone first if it has wheels you want to keep.</p>
+
+<div class="pb"></div>
+<h2 style="margin-top:0">Our Prize Wheel plan</h2>
+<p class="muted">Fill this in together with the other grown-up before you talk with your child.</p>
+<div class="box" style="margin-bottom:10px">
+  <div class="lab">Instead of (what we've been asking them to stop)</div><div class="blank"></div>
+</div>
+<div class="box" style="margin-bottom:10px">
+  <div class="lab">The positive opposite: you earn a spin when you…</div><div class="blank"></div><div class="blank"></div>
+  <p class="small muted" style="margin:6px 0 0">Check: <span class="ck"></span> It's a "do" (a statue couldn't do it) &nbsp; <span class="ck"></span> We'd both agree when it happened &nbsp; <span class="ck"></span> It can happen 5+ times a day</p>
+</div>
+<div class="box" style="margin-bottom:12px">
+  <div class="lab">Day and time we'll talk it over and practice</div><div class="blank"></div>
+</div>
+<table class="wk">
+  <tr><th>Wheel idea</th><th class="c" style="width:17%">We control it?</th><th class="c" style="width:17%">Easy to give?</th><th class="c" style="width:16%">On the wheel?</th></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+  <tr><td></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td><td class="c"><span class="ck"></span></td></tr>
+</table>
+<p class="small muted">Only ideas with both boxes checked go on the wheel.</p>
+
+<div class="card mint" style="margin-top:12px">
+  <h3>Quick-start checklist</h3>
+  <ul class="dots checklist" style="margin-bottom:0">
+    <li>One behavior picked: a "do," countable, with 5+ chances a day</li>
+    <li>Talked it over with your child, showed it, and practiced it together</li>
+    <li>Every slice passed both questions: you control it, and it's easy to give</li>
+    <li>No "nothing" slices; special prizes rare but reachable</li>
+    <li>Parent PIN set, <b>Spins must be earned</b> on, and wheel or reward machine chosen</li>
+    <li>Spin right after the behavior, every time at first, and say what earned it</li>
+    <li>The wheel's answer is final: no re-spins</li>
+    <li>Swap a couple of slices every week or two; save a backup</li>
+  </ul>
+</div>
+
+<h2>Where this comes from</h2>
+<p class="small">This guide rests on well-established behavioral science: positive reinforcement delivered right after a clearly defined behavior, strengthening a positive opposite behavior instead of focusing on stopping a problem behavior, choosing rewards a child can't get elsewhere, and varying rewards so they keep their appeal. A few places to read more:</p>
+<div class="refs">
+  <p>Cooper, J. O., Heron, T. E., &amp; Heward, W. L. (2020). <i>Applied Behavior Analysis</i> (3rd ed.). Pearson.</p>
+  <p>Egel, A. L. (1981). Reinforcer variation: Implications for motivating developmentally disabled children. <i>Journal of Applied Behavior Analysis, 14</i>(3), 345–350.</p>
+  <p>Kazdin, A. E. (2008). <i>The Kazdin Method for Parenting the Defiant Child</i>. Houghton Mifflin.</p>
+  <p>Lindsley, O. R. (1991). From technical jargon to plain English for application. <i>Journal of Applied Behavior Analysis, 24</i>(3), 449–458.</p>
+  <p>McMahon, R. J., &amp; Forehand, R. L. (2003). <i>Helping the Noncompliant Child</i> (2nd ed.). Guilford Press.</p>
+  <p>Moore, L. A., Waguespack, A. M., Wickstrom, K. F., Witt, J. C., &amp; Gaydos, G. R. (1994). Mystery motivator: An effective and time efficient intervention. <i>School Psychology Review, 23</i>(1), 106–118.</p>
+  <p>Rhode, G., Jenson, W. R., &amp; Reavis, H. K. (2010). <i>The Tough Kid Book</i> (2nd ed.). Pacific Northwest Publishing.</p>
+</div>
+<p class="small muted" style="margin-top:8px">This is a general parenting tool, not medical or psychological treatment. If your child's behavior has you worried, it's always worth talking with a professional who can look at your family's specific situation.</p>
+<div class="foot">Created by Greg Snyder, Ph.D. — a Perspective Behavioral Health resource. © 2026 Greg Snyder, Ph.D. All rights reserved.</div>
+
+</body>
+</html>
