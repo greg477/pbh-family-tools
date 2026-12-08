@@ -251,25 +251,24 @@ function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;"
 const PALETTE=["#FF6B6B","#FFB443","#FFE066","#6BCB77","#4DABF7","#9775FA","#F783AC","#38D9A9","#FF922B","#748FFC","#A9E34B","#E599F7"];
 const WHEEL_DOTS=["#E8487E","#4DABF7","#6BCB77","#FFB443","#9775FA","#38D9A9"];
 
-/* Starter menu: mostly low-cost social/activity reinforcers, with a couple of
-   bigger, rarer ones weighted lower. Parents are expected to replace these with
+/* Starter menu: every slice passes the guide's two tests (the parent controls
+   access AND it is easy to give within minutes, several times a day). Quick,
+   everyday slices are weighted higher. Parents are expected to replace these with
    things their own child actually works for. */
 function starterSlices(){
   const s=[
-    ["📖","Extra bedtime story",3],
-    ["🎲","Pick a family game",3],
-    ["🍳","Choose what's for dinner",2],
-    ["🏰","Build a blanket fort",2],
-    ["🚲","Bike ride with a parent",2],
-    ["🎨","Art time together",2],
-    ["🌙","15 min later bedtime",1],
-    ["🍦","Ice cream outing",1],
+    ["👫","1-on-1 play time",3],
+    ["🐴","Piggyback ride",3],
+    ["💃","Silly dance",2],
+    ["🎵","Pick the music",2],
+    ["📖","Extra bedtime story",1],
+    ["📺","Hold the remote",1],
   ];
   return s.map(([emoji,name,weight],i)=>({id:uid(),emoji,name,weight,color:PALETTE[i%PALETTE.length]}));
 }
 function newWheel(name,idx){
   return {id:uid(), name:name||"My wheel", dot:WHEEL_DOTS[(idx||0)%WHEEL_DOTS.length],
-    slices:starterSlices(), sizeByOdds:true, useSpins:false, spins:0, history:[], rot:0};
+    slices:starterSlices(), sizeByOdds:true, useSpins:true, spins:0, history:[], rot:0};
 }
 const DEFAULT=()=>({pin:"", sound:true, current:"", wheels:[newWheel("My wheel",0)]});
 
@@ -560,7 +559,7 @@ function renderSlicesTab(){
 
   const h2=document.createElement("span"); h2.className="lab-h"; h2.style.marginTop="18px"; h2.textContent="Earned spins"; c.appendChild(h2);
   c.appendChild(toggleRow("Spins must be earned",
-    "Off: the child can spin any time. On: each spin uses one earned spin that you add below.",
+    "On (recommended): each spin uses one earned spin that you add below, right after the behavior you picked. Off: the child can spin any time, so the wheel no longer teaches anything.",
     w.useSpins, v=>{ w.useSpins=v; save(); renderSlicesTab(); }));
   if(w.useSpins){
     const b=document.createElement("div"); b.className="spinsbox";
