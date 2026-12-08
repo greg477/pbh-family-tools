@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Prize Wheel" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#FCE4EF" />
+<meta name="theme-color" content="#FFE9C7" />
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
 <title>Prize Wheel</title>
@@ -23,15 +23,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg1:#FCE4EF; --bg2:#FFF5F9; --bg3:#F3E8FF;
-    --ink:#4B2E63; --ink-soft:#8C74A3; --line:#EEDCE8;
-    --card:#FFFFFF;
-    --pink:#E8487E; --pink-deep:#C42E63;
+    /* Perspective Behavioral Health family palette (shared with the Points app) */
+    --bg1:#FFE6BE; --bg2:#FFF4E4; --bg3:#FFEAD9;
+    --ink:#4B2E63; --ink-soft:#9177A6; --line:#F0DFC4;
+    --card:#FFFFFF; --panel:#FFF7EA;
+    --brand:#6E3BA0; --brand-light:#9B6AD1; --brand-deep:#4B2E63; --brand-wash:#F1E8F8;
     --grass:#3FC97A; --grass-deep:#2BA862;
-    --gold:#FFCB45; --gold-deep:#F2991B;
-    --berry:#FF5C8A;
-    --shadow:0 12px 30px rgba(110,50,90,.16);
-    --shadow-sm:0 5px 14px rgba(110,50,90,.13);
+    --gold:#FFCB45; --gold-deep:#F2991B; --gold-light:#FFE9A8;
+    --berry:#FF5C8A; --berry-deep:#E23A6E;
+    --shadow:0 12px 30px rgba(120,80,40,.16);
+    --shadow-sm:0 5px 14px rgba(120,80,40,.14);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;}
@@ -39,7 +40,7 @@
     font-family:"Nunito", system-ui, -apple-system, sans-serif; color:var(--ink);
     background-color:var(--bg2);
     background-image:
-      radial-gradient(90% 55% at 50% -8%, #FFF0F6 0%, transparent 60%),
+      radial-gradient(90% 55% at 50% -8%, #FFF6D6 0%, transparent 60%),
       linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 46%, var(--bg3) 100%);
     background-attachment:fixed; min-height:100dvh; overflow-x:hidden;
   }
@@ -55,7 +56,7 @@
   .chips::-webkit-scrollbar{display:none;}
   .chip{flex:0 0 auto; border:2px solid var(--line); background:var(--card); color:var(--ink); font-family:"Baloo 2"; font-weight:700; font-size:.95rem; padding:7px 15px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow-sm); display:flex; align-items:center; gap:6px;}
   .chip .dot{width:12px; height:12px; border-radius:50%;}
-  .chip.active{border-color:var(--pink); background:#FFEAF2;}
+  .chip.active{border-color:var(--brand); background:var(--brand-wash);}
 
   /* ===== wheel ===== */
   .stage{position:relative; width:100%; max-width:400px; margin:6px auto 0; aspect-ratio:1/1;}
@@ -69,11 +70,47 @@
   #wheelG.landed .win{animation:glow 1s ease-in-out 3;}
   @keyframes glow{50%{filter:brightness(1.25) saturate(1.2);}}
 
-  .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Baloo 2"; font-weight:800; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,#F56B9C,var(--pink)); box-shadow:0 6px 0 var(--pink-deep), var(--shadow); cursor:pointer;}
-  .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--pink-deep), var(--shadow-sm);}
+  /* ===== slot machine ===== */
+  .slotstage{position:relative; width:100%; max-width:400px; margin:8px auto 0; padding-right:46px;}
+  .machine{position:relative; background:linear-gradient(180deg,var(--brand-light) 0%,var(--brand) 55%,#5C2F8C 100%); border:3px solid var(--gold); border-radius:30px 30px 22px 22px; padding:12px 12px 14px; box-shadow:0 6px 0 var(--brand-deep), var(--shadow);}
+  .marquee{display:flex; align-items:center; justify-content:center; gap:9px; background:var(--brand-deep); border-radius:15px; padding:6px 10px; margin-bottom:11px; color:var(--gold); font-family:"Baloo 2"; font-weight:800; letter-spacing:2px; font-size:1.02rem; white-space:nowrap;}
+  .bulbs{display:flex; gap:6px;}
+  .bulb{width:8px; height:8px; border-radius:50%; background:var(--gold-light); box-shadow:0 0 6px var(--gold);}
+  .slotstage.running .bulb{animation:blink .5s steps(1) infinite;}
+  .slotstage.running .bulb:nth-child(even){animation-delay:.25s;}
+  @keyframes blink{50%{background:#9B7A3A; box-shadow:none;}}
+  .window{position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--brand-deep); padding:6px; border-radius:16px; box-shadow:inset 0 3px 8px rgba(0,0,0,.45);}
+  .reel{position:relative; height:240px; overflow:hidden; border-radius:10px; background:#fff;}
+  .reel::before,.reel::after{content:""; position:absolute; left:0; right:0; height:18%; z-index:2; pointer-events:none;}
+  .reel::before{top:0; background:linear-gradient(180deg,rgba(75,46,99,.30),transparent);}
+  .reel::after{bottom:0; background:linear-gradient(0deg,rgba(75,46,99,.30),transparent);}
+  .strip{position:absolute; left:0; right:0; top:0; will-change:transform;}
+  .cell{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px 3px; border-bottom:2px solid var(--line); overflow:hidden; transition:background .2s;}
+  .cell .ce{width:62%; aspect-ratio:1/1; border-radius:50%; display:grid; place-items:center; font-size:clamp(1.3rem,8vw,2.1rem); line-height:1;}
+  .cell .cn{font-family:"Baloo 2"; font-weight:700; font-size:.66rem; line-height:1.05; color:var(--ink); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cell.hit{background:var(--gold-light);}
+  .cell.hit .ce{animation:pop .5s cubic-bezier(.2,1.5,.4,1);}
+  .payline{position:absolute; left:3px; right:3px; height:4px; margin-top:-2px; border-radius:4px; background:var(--gold); box-shadow:0 0 10px var(--gold); z-index:3; opacity:0; pointer-events:none;}
+  .payline.show{opacity:1; animation:flash .4s ease-in-out 4;}
+  @keyframes flash{50%{opacity:.25;}}
+  .tray{height:14px; margin:11px 20% 0; border-radius:0 0 12px 12px; background:var(--brand-deep);}
+  .lever{position:absolute; right:0; top:0; bottom:0; width:46px; cursor:grab; touch-action:none; outline:none;}
+  .lever.off{cursor:default; opacity:.7;}
+  .lever .housing{position:absolute; left:0; top:50%; width:24px; height:50px; margin-top:-25px; background:linear-gradient(90deg,#5C2F8C,var(--brand)); border:3px solid var(--gold); border-left:none; border-radius:0 13px 13px 0;}
+  .lever .arm{position:absolute; left:13px; bottom:50%; width:10px; height:34%; transform-origin:50% 100%; transform:perspective(500px) rotateX(var(--a,0deg)); background:linear-gradient(90deg,#C9C6D6,#FFFFFF 45%,#AFAAC2); border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,.2);}
+  .lever .knob{position:absolute; top:-30px; left:50%; width:38px; height:38px; margin-left:-19px; border-radius:50%; background:radial-gradient(circle at 34% 30%,#FFC4D4,var(--berry) 52%,var(--berry-deep)); box-shadow:0 3px 7px rgba(0,0,0,.25);}
+  .lever:focus-visible .knob{outline:3px solid var(--gold); outline-offset:2px;}
+  .lever .hint{position:absolute; right:2px; top:calc(16% - 52px); font-family:"Baloo 2"; font-weight:800; font-size:.72rem; color:var(--brand); letter-spacing:.5px;}
+
+  .seg{display:flex; gap:5px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line); margin-bottom:10px;}
+  .seg button{flex:1; border:none; background:none; border-radius:11px; padding:10px 6px; font-family:"Baloo 2"; font-weight:700; font-size:.98rem; color:var(--ink-soft); cursor:pointer;}
+  .seg button.on{background:var(--brand); color:#fff;}
+
+  .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Baloo 2"; font-weight:800; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,var(--brand-light),var(--brand)); box-shadow:0 6px 0 var(--brand-deep), var(--shadow); cursor:pointer;}
+  .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--brand-deep), var(--shadow-sm);}
   .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
   .spinsleft{text-align:center; font-family:"Baloo 2"; font-weight:700; color:var(--ink-soft); min-height:1.6em;}
-  .spinsleft b{color:var(--pink-deep); font-size:1.15rem;}
+  .spinsleft b{color:var(--brand); font-size:1.15rem;}
   .last{text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:4px; min-height:1.4em;}
 
   /* ===== sheets ===== */
@@ -88,11 +125,12 @@
   .row{display:flex; gap:10px;}
   .btn{border:none; border-radius:16px; padding:14px; font-family:"Baloo 2"; font-weight:700; font-size:1.05rem; cursor:pointer; flex:1; color:#fff;}
   .btn:active{transform:scale(.97);}
-  .btn.primary{background:var(--pink); box-shadow:0 4px 0 var(--pink-deep);}
+  .btn.primary{background:var(--grass); box-shadow:0 4px 0 var(--grass-deep);}
+  .btn.gold{background:var(--gold-deep); box-shadow:0 4px 0 #C97A0E;}
   .btn.green{background:var(--grass); box-shadow:0 4px 0 var(--grass-deep);}
   .btn.ghost{background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:var(--shadow-sm);}
   .btn.small{padding:9px 12px; font-size:.92rem; flex:0 0 auto;}
-  .btn.danger{background:var(--card); color:var(--pink-deep); border:2px solid #F7C6D7;}
+  .btn.danger{background:var(--card); color:var(--berry-deep); border:2px solid #FFC2D3;}
 
   .win-emoji{font-size:4.6rem; line-height:1; margin:6px 0 8px; animation:pop .5s cubic-bezier(.2,1.5,.4,1);}
   @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -101,19 +139,19 @@
 
   .tabbar{display:flex; gap:5px; margin:2px 0 16px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line);}
   .tab{flex:1; text-align:center; padding:9px 4px; border-radius:11px; font-family:"Baloo 2"; font-weight:700; font-size:.9rem; color:var(--ink-soft); cursor:pointer; border:none; background:none;}
-  .tab.active{background:var(--pink); color:#fff;}
+  .tab.active{background:var(--gold); color:var(--ink);}
   .lab-h{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin:10px 4px 8px; font-weight:800;}
   .field{margin-bottom:14px;}
   .field label{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; font-weight:800;}
   input[type=text],input[type=number],input[type=password]{width:100%; background:var(--card); border:2px solid var(--line); color:var(--ink); font-family:inherit; font-weight:700; font-size:1rem; padding:11px 12px; border-radius:13px;}
-  input:focus{outline:none; border-color:var(--pink);}
+  input:focus{outline:none; border-color:var(--gold);}
   .note{font-size:.84rem; color:var(--ink-soft); font-weight:600; margin:0 4px 12px; line-height:1.45;}
 
   .slice-row{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:9px; margin-bottom:9px;}
   .slice-row .top{display:flex; gap:7px; align-items:center;}
   .slice-row .em{width:46px; flex:0 0 46px; text-align:center; font-size:1.35rem; padding:8px 2px;}
   .slice-row .nm{flex:1; min-width:0;}
-  .slice-row .del{background:transparent; border:none; color:var(--pink-deep); font-size:1.4rem; cursor:pointer; width:32px; flex:0 0 32px;}
+  .slice-row .del{background:transparent; border:none; color:var(--berry); font-size:1.4rem; cursor:pointer; width:32px; flex:0 0 32px;}
   .slice-row .bot{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
   .colorwrap{position:relative; width:40px; height:40px; flex:0 0 40px; border-radius:12px; border:2px solid var(--line); overflow:hidden;}
   .colorwrap input{position:absolute; inset:-8px; width:60px; height:60px; border:none; padding:0; cursor:pointer; background:none;}
@@ -121,13 +159,13 @@
   .stepper button{width:36px; height:36px; border-radius:11px; border:2px solid var(--line); background:var(--bg2); color:var(--ink); font-size:1.2rem; font-weight:800; cursor:pointer;}
   .stepper input{width:58px; text-align:center; padding:7px 4px;}
   .chance{margin-left:auto; text-align:right; font-family:"Baloo 2"; font-weight:700; line-height:1.1;}
-  .chance b{font-size:1.15rem; color:var(--pink-deep);}
+  .chance b{font-size:1.15rem; color:var(--brand);}
   .chance small{display:block; color:var(--ink-soft); font-size:.76rem; font-family:"Nunito";}
   .add{width:100%; background:var(--card); border:2px dashed var(--line); color:var(--ink-soft); padding:13px; border-radius:15px; font-family:"Baloo 2"; font-weight:700; font-size:1rem; cursor:pointer; margin-top:2px;}
   .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:13px; margin-bottom:10px;}
   .toggle b{font-family:"Baloo 2"; font-size:1rem;}
   .toggle .tinfo{font-size:.8rem; color:var(--ink-soft); margin-top:2px; font-weight:600; line-height:1.35;}
-  .sw{width:54px; height:31px; border-radius:999px; background:#E7D5E2; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s; border:none;}
+  .sw{width:54px; height:31px; border-radius:999px; background:#E2D3C0; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s; border:none;}
   .sw::after{content:""; position:absolute; top:3px; left:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
   .sw.on{background:var(--grass);} .sw.on::after{left:26px;}
   .spinsbox{display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:10px 13px; margin:-2px 0 12px;}
@@ -151,20 +189,22 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.9;}}
 
   .about{text-align:center; margin:18px 0 4px; padding:16px; border-radius:16px; background:#fff; border:1px solid var(--line);}
-  .about .n{font-weight:800; font-size:1rem;}
+  .about .mark{width:48px; height:auto; margin-bottom:8px;}
+  .about .n{font-weight:800; font-size:1.02rem; letter-spacing:.2px;}
   .about .b{font-size:.9rem; color:var(--ink-soft); margin-top:3px;}
   .about .c{font-size:.75rem; color:var(--ink-soft); margin-top:6px;}
 
   @media (prefers-reduced-motion: reduce){
     .confetti{display:none;}
     .pointer.tick{animation:none;}
+    .slotstage.running .bulb,.payline.show{animation:none;}
   }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="title"><span aria-hidden="true">🎡</span><span id="wheelTitle">Prize Wheel</span></div>
+    <div class="title"><span aria-hidden="true" id="titleEmoji">🎡</span><span id="wheelTitle">Prize Wheel</span></div>
     <button class="gear" id="gear" aria-label="Parent settings">⚙️</button>
   </div>
   <div class="chips" id="chips"></div>
@@ -182,6 +222,24 @@
       <circle class="hub" r="26" fill="#fff" stroke="#4B2E63" stroke-width="5"/>
       <text class="emo" y="1" text-anchor="middle" dominant-baseline="central" font-size="24">⭐</text>
     </svg>
+  </div>
+
+  <div class="slotstage" id="slotStage" style="display:none">
+    <div class="machine">
+      <div class="marquee"><span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span>PRIZE SLOTS<span class="bulbs"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></span></div>
+      <div class="window" id="slotWin" role="img" aria-label="Slot machine with three reels">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="payline" id="payline"></div>
+      </div>
+      <div class="tray"></div>
+    </div>
+    <div class="lever" id="lever" role="button" tabindex="0" aria-label="Pull the lever">
+      <span class="hint">PULL</span>
+      <div class="housing"></div>
+      <div class="arm" id="leverArm"><div class="knob"></div></div>
+    </div>
   </div>
 
   <button class="spinbtn" id="spinBtn">SPIN!</button>
@@ -205,7 +263,7 @@
     <h2>Parent settings</h2>
     <p class="sub" id="setSub">Editing: </p>
     <div class="tabbar" role="tablist">
-      <button class="tab active" data-tab="slices">Slices</button>
+      <button class="tab active" data-tab="slices">Prizes</button>
       <button class="tab" data-tab="wheels">Wheels</button>
       <button class="tab" data-tab="history">History</button>
       <button class="tab" data-tab="more">More</button>
@@ -215,6 +273,7 @@
     <div id="tab-history" style="display:none"></div>
     <div id="tab-more" style="display:none"></div>
     <div class="about">
+      <img src="data:image/png;base64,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" alt="Perspective Behavioral Health" class="mark">
       <div class="n">Perspective Behavioral Health</div>
       <div class="b">Created by <b>Greg Snyder, Ph.D.</b></div>
       <div class="c">© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
@@ -248,8 +307,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-const PALETTE=["#FF6B6B","#FFB443","#FFE066","#6BCB77","#4DABF7","#9775FA","#F783AC","#38D9A9","#FF922B","#748FFC","#A9E34B","#E599F7"];
-const WHEEL_DOTS=["#E8487E","#4DABF7","#6BCB77","#FFB443","#9775FA","#38D9A9"];
+/* Slice colours: the Points app's child colours (mid and deep shades), so the family tools look alike. */
+const PALETTE=["#FFCB45","#FF7FA3","#6CC4FF","#4FD68A","#B488F0","#FF9466","#F2991B","#E23A6E","#2E8FD8","#23A35C","#7E4CC9","#E0602F"];
+const WHEEL_DOTS=["#F2991B","#E23A6E","#2E8FD8","#23A35C","#7E4CC9","#E0602F"];
 
 /* Starter menu: every slice passes the guide's two tests (the parent controls
    access AND it is easy to give within minutes, several times a day). Quick,
@@ -268,7 +328,7 @@ function starterSlices(){
 }
 function newWheel(name,idx){
   return {id:uid(), name:name||"My wheel", dot:WHEEL_DOTS[(idx||0)%WHEEL_DOTS.length],
-    slices:starterSlices(), sizeByOdds:true, useSpins:true, spins:0, history:[], rot:0};
+    slices:starterSlices(), style:"wheel", sizeByOdds:true, useSpins:true, spins:0, history:[], rot:0};
 }
 const DEFAULT=()=>({pin:"", sound:true, current:"", wheels:[newWheel("My wheel",0)]});
 
@@ -282,7 +342,7 @@ function cleanWheel(w,i){
   if(!isObj(w)) return null;
   return {id:typeof w.id==="string"?w.id:uid(), name:String(w.name??"Wheel").slice(0,40), dot:/^#[0-9a-fA-F]{6}$/.test(w.dot)?w.dot:WHEEL_DOTS[i%WHEEL_DOTS.length],
     slices:Array.isArray(w.slices)?w.slices.map(cleanSlice).filter(Boolean):[],
-    sizeByOdds:w.sizeByOdds!==false, useSpins:!!w.useSpins, spins:Math.max(0,Math.floor(num(w.spins,0))),
+    style:w.style==="slots"?"slots":"wheel", sizeByOdds:w.sizeByOdds!==false, useSpins:!!w.useSpins, spins:Math.max(0,Math.floor(num(w.spins,0))),
     history:Array.isArray(w.history)?w.history.filter(h=>isObj(h)&&typeof h.name==="string").slice(-500):[], rot:num(w.rot,0)%360};
 }
 function cleanState(s){
@@ -337,7 +397,7 @@ function drawWheel(){
   g.innerHTML=""; pegs.innerHTML=""; g.classList.remove("landed");
   segs=layout(w);
   if(!segs.length){
-    el("circle",{r:R,fill:"#F3E8FF"},g);
+    el("circle",{r:R,fill:"#FFF7EA"},g);
     const t=el("text",{"text-anchor":"middle",y:-60,class:"slicetxt","font-size":15,fill:"#8C74A3"},g); t.textContent="Add slices in ⚙️ settings";
   }
   segs.forEach((sg,i)=>{
@@ -388,6 +448,13 @@ function click(){
   g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.045);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.05);
 }
+function thud(){
+  const a=audio(); if(!a) return;
+  const o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+  o.type="triangle"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(90,t+0.09);
+  g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.13);
+}
 function fanfare(){
   const a=audio(); if(!a) return;
   [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
@@ -398,17 +465,48 @@ function fanfare(){
   });
 }
 
-/* ================= spin ================= */
+/* ================= play (shared by wheel and slots) ================= */
 let spinning=false;
 const reduceMotion=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function spin(){
+/* Returns "" when a spin/pull may start, otherwise the message to show. */
+function blocked(){
   const w=cur();
-  if(spinning) return;
-  if(segs.length<2){ toast("Add at least 2 slices first (⚙️)"); return; }
-  if(w.useSpins&&w.spins<=0){ toast("No spins left — ask a grown-up!"); return; }
+  if(spinning) return "busy";
+  if(activeSlices(w).length<2) return "Add at least 2 prizes first (⚙️)";
+  if(w.useSpins&&w.spins<=0) return "No spins left — ask a grown-up!";
+  return "";
+}
+function play(){
+  const why=blocked(); if(why){ if(why!=="busy") toast(why); return false; }
+  const w=cur();
   audio(); // unlock audio inside the tap gesture (iOS)
+  if(w.useSpins){ w.spins--; }
+  spinning=true; $("#spinBtn").disabled=true; $("#gear").disabled=true; $("#lastResult").textContent="";
+  // The prize is always decided first, from the weights. The animation only shows it.
+  if(w.style==="slots"){
+    const act=activeSlices(w), s=act[weightedPick(act)];
+    pullSlots(w,s);
+  } else spinWheel(w);
+  return true;
+}
+function finish(w,s){
+  w.history.push({at:Date.now(), id:s.id, name:s.name, emoji:s.emoji});
+  if(w.history.length>500) w.history=w.history.slice(-500);
+  save();
+  if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){}
+  fanfare(); confetti();
+  setTimeout(()=>{
+    $("#winEmoji").textContent=s.emoji||"🎁";
+    $("#winName").textContent=s.name||"A surprise!";
+    $("#winScrim").classList.add("open");
+    spinning=false; $("#gear").disabled=false;
+    renderControls();
+    $("#lastResult").textContent=`Last spin: ${s.emoji||""} ${s.name}`;
+  },700);
+}
 
-  // 1) Decide the outcome from the weights. 2) Animate the wheel to land on it.
+/* ================= wheel spin ================= */
+function spinWheel(w){
   const act=segs.map(sg=>sg.s);
   const idx=weightedPick(act);
   const sg=segs[idx];
@@ -420,9 +518,6 @@ function spin(){
   const turns=reduceMotion?1:(5+Math.floor(rand()*3));
   const endRot=startRot+turns*360+delta;
   const dur=reduceMotion?1500:(4800+rand()*1200);
-
-  if(w.useSpins){ w.spins--; }
-  spinning=true; $("#spinBtn").disabled=true; $("#gear").disabled=true; $("#lastResult").textContent="";
   $("#wheelG").classList.remove("landed");
   const t0=performance.now();
   let lastSeg=segAt(startRot);
@@ -432,32 +527,131 @@ function spin(){
     setRot(r);
     const si=segAt(r);
     if(si!==lastSeg){ lastSeg=si; click(); const p=$("#pointer"); p.classList.remove("tick"); void p.getBoundingClientRect(); p.classList.add("tick"); }
-    if(t<1) requestAnimationFrame(frame); else land(w,idx,endRot);
+    if(t<1) requestAnimationFrame(frame); else landWheel(w,idx,endRot);
   }
   requestAnimationFrame(frame);
 }
-function land(w,idx,endRot){
+function landWheel(w,idx,endRot){
   setRot(endRot);
   w.rot=endRot%360;
-  const sg=segs[idx], s=sg.s;
+  const s=segs[idx].s;
   // sanity check: the slice under the pointer must be the one that was drawn
   if(segAt(endRot)!==idx) console.warn("Wheel landed on a different slice than picked", segAt(endRot), idx);
-  w.history.push({at:Date.now(), id:s.id, name:s.name, emoji:s.emoji});
-  if(w.history.length>500) w.history=w.history.slice(-500);
-  save();
   const shape=$(`#wheelG [data-idx="${idx}"]`); if(shape) shape.classList.add("win");
   $("#wheelG").classList.add("landed");
-  if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){}
-  fanfare(); confetti();
-  setTimeout(()=>{
-    $("#winEmoji").textContent=s.emoji||"🎁";
-    $("#winName").textContent=s.name||"A surprise!";
-    $("#winScrim").classList.add("open");
-    spinning=false; $("#gear").disabled=false;
-    renderControls();
-    $("#lastResult").textContent=`Last spin: ${s.emoji||""} ${s.name}`;
-  },650);
+  finish(w,s);
 }
+
+/* ================= slot machine ================= */
+/* The 3x3 window shows three reels (columns) of three prizes each.
+   On a pull the winning prize fills one random row; the other two rows are
+   random prizes, redrawn until they are NOT three of a kind, so exactly one
+   row ever lines up. Every pull wins: there are no losing pulls. */
+let slotGrid=null, slotRow=-1, cellH=80;
+function randSym(act){ return act[Math.floor(rand()*act.length)]; }
+function fillRow(act){ let r; do{ r=[randSym(act),randSym(act),randSym(act)]; }while(r[0]===r[1]&&r[1]===r[2]); return r; }
+function makeGrid(act,winner){
+  const row=winner?Math.floor(rand()*3):-1;
+  const rows=[0,1,2].map(i=>i===row?[winner,winner,winner]:fillRow(act));
+  return {grid:[0,1,2].map(c=>rows.map(r=>r[c])), row}; // grid[column][row]
+}
+function cellHTML(x,hit){
+  return `<div class="cell${hit?" hit":""}" style="height:${cellH}px"><div class="ce" style="background:${x.color}55">${escapeHtml(x.emoji||"🎁")}</div><div class="cn">${escapeHtml(x.name)}</div></div>`;
+}
+function measureSlots(){
+  const reel=document.querySelector(".reel"); const rw=reel.clientWidth||100;
+  cellH=Math.round(Math.max(64,Math.min(120,rw*1.0)));
+  document.querySelectorAll(".reel").forEach(r=>r.style.height=(cellH*3)+"px");
+}
+function drawSlots(){
+  const w=cur(), act=activeSlices(w);
+  measureSlots();
+  $("#payline").classList.remove("show");
+  const strips=document.querySelectorAll(".strip");
+  if(act.length<1){ strips.forEach(st=>{ st.innerHTML=`<div class="cell" style="height:${cellH*3}px"><div class="cn">Add prizes in ⚙️</div></div>`; st.style.transform=""; }); return; }
+  const ok=slotGrid&&slotGrid.every(col=>col.every(x=>act.includes(x)));
+  if(!ok){ slotGrid=makeGrid(act,null).grid; slotRow=-1; }
+  strips.forEach((st,c)=>{ st.style.transform="translateY(0)"; st.innerHTML=slotGrid[c].map((x,r)=>cellHTML(x,r===slotRow)).join(""); });
+  if(slotRow>=0) placePayline(slotRow,false);
+}
+function placePayline(row,flash){
+  const pl=$("#payline"); pl.style.top=(6+cellH*(row+0.5))+"px";
+  pl.classList.remove("show"); if(flash) void pl.offsetWidth; pl.classList.add("show");
+}
+function pullSlots(w,s){
+  const act=activeSlices(w);
+  measureSlots();
+  const {grid,row}=makeGrid(act,s);
+  const old=slotGrid&&slotGrid.every(col=>col.every(x=>act.includes(x)))?slotGrid:makeGrid(act,null).grid;
+  $("#payline").classList.remove("show");
+  $("#slotStage").classList.add("running");
+  const reels=[...document.querySelectorAll(".strip")].map((strip,c)=>{
+    const n=(reduceMotion?5:14)+c*(reduceMotion?2:6);
+    // top to bottom: one spare cell (seen during the bounce), the final three, fillers, then what is showing now.
+    // The strip slides DOWN, so the final three arrive last.
+    const cells=[randSym(act),...grid[c],...Array.from({length:n},()=>randSym(act)),...old[c]];
+    strip.innerHTML=cells.map(x=>cellHTML(x,false)).join("");
+    const startY=-(4+n)*cellH, endY=-cellH;
+    strip.style.transform=`translateY(${startY}px)`;
+    return {strip,startY,endY,dur:(reduceMotion?900:1600)+c*(reduceMotion?250:700),done:false,lastCell:Math.floor(startY/cellH)};
+  });
+  const t0=performance.now(); let lastClick=0;
+  const over=0.22; // bounce: overshoot by 22% of a cell, then settle back
+  const easeOut=t=>1-Math.pow(1-t,3);
+  function yAt(r,t){
+    const span=r.endY-r.startY;
+    if(t<0.86) return r.startY+(span+over*cellH)*easeOut(t/0.86);
+    const u=(t-0.86)/0.14; return r.endY+over*cellH*(1-(u*u*(3-2*u)));
+  }
+  function frame(now){
+    let all=true;
+    reels.forEach(r=>{
+      if(r.done) return;
+      const t=Math.min(1,(now-t0)/r.dur), y=yAt(r,t);
+      r.strip.style.transform=`translateY(${y.toFixed(1)}px)`;
+      const ci=Math.floor(y/cellH);
+      if(ci!==r.lastCell){ r.lastCell=ci; if(now-lastClick>45){ lastClick=now; click(); } }
+      if(t>=1){ r.done=true; thud(); } else all=false;
+    });
+    if(!all) requestAnimationFrame(frame); else landSlots(w,s,grid,row);
+  }
+  requestAnimationFrame(frame);
+}
+function landSlots(w,s,grid,row){
+  slotGrid=grid; slotRow=row;
+  $("#slotStage").classList.remove("running");
+  document.querySelectorAll(".strip").forEach((st,c)=>{ st.style.transform="translateY(0)"; st.innerHTML=grid[c].map((x,r)=>cellHTML(x,r===row)).join(""); });
+  // sanity check: exactly one complete row, and it is the prize that was drawn
+  const full=[0,1,2].filter(r=>grid[0][r]===grid[1][r]&&grid[1][r]===grid[2][r]);
+  if(full.length!==1||full[0]!==row||grid[0][row]!==s) console.warn("Slot grid does not match the drawn prize",full,row);
+  placePayline(row,true);
+  finish(w,s);
+}
+
+/* ================= lever ================= */
+const lever=$("#lever"), arm=$("#leverArm");
+function setArm(deg){ arm.style.setProperty("--a",deg+"deg"); }
+function animateArm(from,to,ms,cb){
+  const t0=performance.now();
+  (function f(now){ const t=Math.min(1,(now-t0)/ms), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; setArm(from+(to-from)*e); if(t<1) requestAnimationFrame(f); else cb&&cb(); })(t0);
+}
+let leverBusy=false;
+/* full pull: arm swings down, the reels start at the bottom of the swing, arm springs back */
+function pullLever(fromDeg){
+  if(leverBusy) return;
+  const why=blocked(); if(why){ if(why!=="busy") toast(why); animateArm(fromDeg||0,0,200); return; }
+  leverBusy=true;
+  animateArm(fromDeg||0,-170,reduceMotion?60:220,()=>{ click(); play(); animateArm(-170,0,reduceMotion?60:420,()=>{ leverBusy=false; }); });
+}
+(function(){
+  let startY=null, moved=0, deg=0;
+  lever.addEventListener("pointerdown",e=>{ if(leverBusy||spinning) return; startY=e.clientY; moved=0; deg=0; lever.setPointerCapture(e.pointerId); });
+  lever.addEventListener("pointermove",e=>{ if(startY===null) return; const dy=Math.max(0,e.clientY-startY); moved=Math.max(moved,Math.abs(e.clientY-startY)); deg=-Math.min(170,dy/arm.clientHeight*170); setArm(deg); });
+  const up=()=>{ if(startY===null) return; startY=null;
+    if(moved<6||deg<-80) pullLever(deg); else animateArm(deg,0,220); };
+  lever.addEventListener("pointerup",up); lever.addEventListener("pointercancel",()=>{ if(startY===null) return; startY=null; animateArm(deg,0,220); });
+  lever.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pullLever(0); } });
+})();
 function confetti(){
   if(reduceMotion) return;
   for(let i=0;i<46;i++){
@@ -475,18 +669,25 @@ function renderChips(){
   state.wheels.forEach(w=>{
     const b=document.createElement("button"); b.className="chip"+(w.id===cur().id?" active":"");
     b.innerHTML=`<span class="dot" style="background:${w.dot}"></span>${escapeHtml(w.name)}`;
-    b.onclick=()=>{ if(spinning) return; state.current=w.id; save(); renderAll(); };
+    b.onclick=()=>{ if(spinning) return; state.current=w.id; slotGrid=null; slotRow=-1; save(); renderAll(); };
     box.appendChild(b);
   });
 }
 function renderControls(){
-  const w=cur();
+  const w=cur(), slots=w.style==="slots";
   $("#wheelTitle").textContent=w.name;
+  $("#titleEmoji").textContent=slots?"🎰":"🎡";
   const btn=$("#spinBtn");
-  btn.disabled=spinning||segs.length<2||(w.useSpins&&w.spins<=0);
+  btn.textContent=slots?"PULL!":"SPIN!";
+  btn.disabled=spinning||activeSlices(w).length<2||(w.useSpins&&w.spins<=0);
+  lever.classList.toggle("off",btn.disabled);
   $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"No spins left — earn another one!"):"";
 }
-function renderAll(){ renderChips(); drawWheel(); renderControls(); const h=cur().history; const l=h[h.length-1]; $("#lastResult").textContent=l?`Last spin: ${l.emoji||""} ${l.name}`:""; }
+function renderAll(){
+  const slots=cur().style==="slots";
+  $("#stage").style.display=slots?"none":"";
+  $("#slotStage").style.display=slots?"":"none";
+  renderChips(); drawWheel(); if(slots) drawSlots(); renderControls(); const h=cur().history; const l=h[h.length-1]; $("#lastResult").textContent=l?`Last spin: ${l.emoji||""} ${l.name}`:""; }
 
 /* ================= PIN ================= */
 let pinResolver=null;
@@ -521,12 +722,23 @@ function oneIn(p){ return p>0?`about 1 in ${Math.max(1,Math.round(100/p))}`:"off
 
 function renderSlicesTab(){
   const w=cur(), c=$("#tab-slices"); c.innerHTML="";
-  c.appendChild(toggleRow("Slice size shows the odds",
-    "On: bigger chance = bigger slice. Off: every slice looks the same size, but the chances below still apply.",
-    w.sizeByOdds, v=>{ w.sizeByOdds=v; save(); drawWheel(); }));
-  const h=document.createElement("span"); h.className="lab-h"; h.textContent="Slices · chance weight"; c.appendChild(h);
+  const sh=document.createElement("span"); sh.className="lab-h"; sh.style.marginTop="0"; sh.textContent="Show prizes as"; c.appendChild(sh);
+  const seg=document.createElement("div"); seg.className="seg";
+  seg.innerHTML=`<button data-v="wheel" class="${w.style==="wheel"?"on":""}">🎡 Wheel</button><button data-v="slots" class="${w.style==="slots"?"on":""}">🎰 Slot machine</button>`;
+  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ w.style=b.dataset.v; slotGrid=null; slotRow=-1; save(); renderAll(); renderSlicesTab(); });
+  c.appendChild(seg);
+  if(w.style==="slots"){
+    const sn=document.createElement("p"); sn.className="note";
+    sn.textContent="The child pulls the lever (or taps PULL). Every pull wins: the prize lines up three across in one row. The slot machine can't show the odds by size, but the chances below still apply.";
+    c.appendChild(sn);
+  } else {
+    c.appendChild(toggleRow("Slice size shows the odds",
+      "On: bigger chance = bigger slice. Off: every slice looks the same size, but the chances below still apply.",
+      w.sizeByOdds, v=>{ w.sizeByOdds=v; save(); drawWheel(); }));
+  }
+  const h=document.createElement("span"); h.className="lab-h"; h.textContent="Prizes · chance weight"; c.appendChild(h);
   const n=document.createElement("p"); n.className="note";
-  n.textContent="Weight is relative: a slice with weight 2 comes up twice as often as a slice with weight 1. Set a weight to 0 to take it off the wheel without deleting it.";
+  n.textContent="Weight is relative: a prize with weight 2 comes up twice as often as a prize with weight 1. Set a weight to 0 to take it out without deleting it.";
   c.appendChild(n);
   const list=document.createElement("div"); c.appendChild(list);
   function refreshChances(){ list.querySelectorAll(".slice-row").forEach(r=>{ const s=w.slices.find(x=>x.id===r.dataset.id); if(!s) return; const p=pct(w,s); r.querySelector(".chance").innerHTML=`<b>${fmtPct(p)}</b><small>${oneIn(p)}</small>`; }); }
@@ -553,13 +765,13 @@ function renderSlicesTab(){
     list.appendChild(r);
   });
   refreshChances();
-  const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a slice";
+  const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a prize";
   add.onclick=()=>{ w.slices.push({id:uid(),emoji:"🎁",name:"",weight:1,color:PALETTE[w.slices.length%PALETTE.length]}); save(); renderSlicesTab(); const last=$("#tab-slices").querySelectorAll(".nm"); last[last.length-1]&&last[last.length-1].focus(); };
   c.appendChild(add);
 
   const h2=document.createElement("span"); h2.className="lab-h"; h2.style.marginTop="18px"; h2.textContent="Earned spins"; c.appendChild(h2);
   c.appendChild(toggleRow("Spins must be earned",
-    "On (recommended): each spin uses one earned spin that you add below, right after the behavior you picked. Off: the child can spin any time, so the wheel no longer teaches anything.",
+    "On (recommended): each spin or pull uses one earned spin that you add below, right after the behavior you picked. Off: the child can spin any time, so it no longer teaches anything.",
     w.useSpins, v=>{ w.useSpins=v; save(); renderSlicesTab(); }));
   if(w.useSpins){
     const b=document.createElement("div"); b.className="spinsbox";
@@ -667,7 +879,8 @@ $("#importFile").onchange=e=>{
 /* ================= misc ================= */
 let toastT;
 function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2300); }
-$("#spinBtn").onclick=spin;
+$("#spinBtn").onclick=()=>{ if(cur().style==="slots") pullLever(0); else play(); };
+let rsT; window.addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ if(!spinning&&cur().style==="slots") drawSlots(); },150); });
 $("#winOk").onclick=()=>$("#winScrim").classList.remove("open");
 document.querySelectorAll(".scrim").forEach(s=>s.addEventListener("click",e=>{ if(e.target!==s) return; if(s.id==="setScrim") closeSettings(); else if(s.id==="pinScrim") $("#pinCancel").click(); else s.classList.remove("open"); }));
 
@@ -675,7 +888,7 @@ if(!state.current||!state.wheels.some(w=>w.id===state.current)){ state.current=s
 save();
 renderAll();
 /* test hook: lets automated checks confirm the picker and the landing agree */
-window.__prizeWheel={weightedPick,layout,segAt,cur,get rot(){return rotNow;}};
+window.__prizeWheel={weightedPick,layout,segAt,cur,makeGrid,get rot(){return rotNow;},get grid(){return slotGrid;},get row(){return slotRow;}};
 </script>
 </body>
 </html>
