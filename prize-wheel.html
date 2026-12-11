@@ -124,6 +124,7 @@
   .viz .seg{width:min(100%,300px); margin:0; box-shadow:var(--shadow-sm);}
   .viz .seg button{padding:8px 6px; font-size:.92rem;}
   .viz .seg button:disabled{opacity:.5; cursor:default;}
+  @media (min-width:600px){ .viz{margin-top:28px;} }   /* phones keep it at the bottom, in thumb reach */
   .seg{display:flex; gap:5px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line); margin-bottom:10px;}
   .seg button{flex:1; border:none; background:none; border-radius:11px; padding:10px 6px; font-family:"Figtree"; font-weight:700; font-size:.98rem; color:var(--ink-soft); cursor:pointer;}
   .seg button.on{background:var(--navy); color:#fff;}

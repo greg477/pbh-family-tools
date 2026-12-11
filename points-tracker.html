@@ -103,7 +103,7 @@
   .section-h{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.7rem; line-height:1; color:var(--accent); margin:14px 2px 10px; display:flex; align-items:center; gap:8px;}
   .section-h .ic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:.95rem;}
   .section-h .ic.e{background:var(--accent-soft);} .section-h .ic.p{background:var(--gold-light);}
-  .tokens{display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:12px; margin-bottom:8px;}
+  .tokens{display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:12px; margin-bottom:8px;}
   .token{position:relative; background:var(--card); border:2px solid var(--line); border-radius:22px; padding:14px 6px 12px; cursor:pointer; text-align:center; box-shadow:var(--shadow-sm); transition:transform .12s;}
   .token:active{transform:scale(.92) translateY(2px);}
   .token .emoji{font-size:2.15rem; line-height:1; display:block; margin-bottom:5px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.08));}
@@ -204,7 +204,7 @@
   .kidrow-top[hidden],.setkids[hidden]{display:none;}
   .kidchip{flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; padding:6px 13px 6px 6px; border-radius:999px; background:var(--card); border:2px solid var(--line); color:var(--ink); font-family:"Figtree"; font-weight:700; font-size:.98rem; cursor:pointer; box-shadow:var(--shadow-sm); transition:transform .12s, background .2s, border-color .2s;}
   .kidchip:active{transform:scale(.95);}
-  .kidchip .kn{font-family:"Caveat","Figtree",cursive; font-size:1.45rem; line-height:1;}
+  .kidchip .kn{font-family:"Caveat","Figtree",cursive; font-size:1.45rem; line-height:1.1; display:inline-block; max-width:9ch; padding-right:.15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .kidchip.sm .kn{font-size:1.3rem;}
   .kidchip .kav{width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:1.05rem; background:var(--kid-light); box-shadow:inset 0 0 0 2px var(--kid-mid);}
   .kidchip .kp{font-size:.85rem; color:var(--ink-soft); font-variant-numeric:tabular-nums;}
@@ -871,7 +871,7 @@ function renderKids(){
     const b=document.createElement("button"); b.className="kidchip"+(c.id===cur.id?" on":""); b.style.cssText=themeVars(c);
     b.setAttribute("aria-pressed",c.id===cur.id?"true":"false");
     b.innerHTML=`${avatarHtml(c,"kav")}<span class="kn">${escapeHtml(kidName(c))}</span><span class="kp">★ ${c.points}</span>`;
-    b.onclick=()=>switchKid(c.id);
+    b.title=kidName(c); b.onclick=()=>switchKid(c.id);
     row.appendChild(b);
   });
 }
@@ -966,7 +966,7 @@ function buildEditing(which){
 function buildSetup(){
   const c=$("#tab-setup"); c.innerHTML=""; const K=kid();
   const nameF=document.createElement("div"); nameF.className="field";
-  nameF.innerHTML=`<label>Child's name</label><input type="text" id="nameIn" value="${escapeHtml(K.name)}" placeholder="My Points"/>`;
+  nameF.innerHTML=`<label>Child's name</label><input type="text" id="nameIn" value="${escapeHtml(K.name==="My Points"?"":K.name)}" placeholder="e.g. Sam" autocomplete="off"/>`;
   c.appendChild(nameF);
   nameF.querySelector("#nameIn").oninput=e=>{ K.name=e.target.value; save(); renderMeter(); renderKids(); };
 
