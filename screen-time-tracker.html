@@ -55,7 +55,7 @@
   /* header */
   .top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;}
   .name{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.9rem; line-height:1; color:#9CC3F7; display:flex; align-items:center; gap:8px; overflow:hidden;}
-  .name span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .name span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:.2em;}   /* the script font overhangs its box */
   .streak{font-family:"Chakra Petch"; font-weight:600; font-size:.92rem; color:var(--amber);
     background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.28); padding:5px 11px; border-radius:999px; white-space:nowrap;}
   .gear{background:var(--panel); border:1px solid var(--line); color:var(--muted);
@@ -132,6 +132,10 @@
     animation:rise .2s ease-out;}
   @keyframes rise{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
   .sheet h2{margin:2px 0 4px; font-family:"Caveat","Figtree",cursive; font-size:2rem; line-height:1; color:#B7CAE8;}
+  /* settings header stays put while the tab scrolls, so Done is always in reach */
+  .sethead{position:sticky; top:-20px; z-index:3; background:var(--bg2); margin:-20px -18px 0; padding:20px 18px 2px;}
+  .sethead-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .sethead .setdone{flex:0 0 auto; width:auto; min-height:44px; padding:0 18px; margin:0;}
   .sheet .sub{color:var(--muted); font-size:.9rem; margin:0 0 16px;}
   .row{display:flex; gap:10px;}
   .btn{border:none; border-radius:13px; padding:14px; font-family:"Figtree"; font-weight:700; font-size:1rem; cursor:pointer; flex:1;}
@@ -315,7 +319,8 @@
 <!-- settings -->
 <div class="scrim" id="setScrim">
   <div class="sheet">
-    <h2>Parent settings</h2>
+    <div class="sethead">
+    <div class="sethead-top"><h2>Parent settings</h2><button type="button" class="btn ghost setdone" onclick="document.getElementById('setClose').click()">Done</button></div>
     <p class="sub">Set up what earns and loses time, and manage the day.</p>
     <div class="tabbar">
       <div class="tab active" data-tab="earn">Earn</div>
@@ -323,6 +328,7 @@
       <div class="tab" data-tab="day">Day</div>
       <div class="tab" data-tab="log">Log</div>
       <div class="tab" data-tab="sync">Sync</div>
+    </div>
     </div>
     <div id="tab-earn"></div>
     <div id="tab-lose" style="display:none"></div>

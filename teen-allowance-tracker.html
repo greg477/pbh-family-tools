@@ -45,7 +45,7 @@
 
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
   .who{display:flex;align-items:center;gap:9px;overflow:hidden;}
-  .who .nm{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.9rem; line-height:1; color:#9CC3F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .who .nm{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.9rem; line-height:1; color:#9CC3F7;padding-right:.15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .weekpill{font-size:.76rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap;}
   .gear{background:var(--panel);border:1px solid var(--line);color:var(--muted);width:44px;height:44px;border-radius:13px;font-size:1.2rem;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;}
   .gear:active{transform:scale(.94);}
@@ -85,6 +85,7 @@
   .tgroup .s{width:2.5px;height:22px;background:var(--viol);border-radius:2px;}
   .tgroup.five::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2.5px;background:var(--viol);transform:rotate(-18deg);border-radius:2px;}
   .tzero{color:var(--muted);font-size:.9rem;}
+  .mnote{color:var(--muted);font-size:.78rem;margin-top:6px;line-height:1.3;}
 
   .lbl{font-family:"Caveat","Figtree",cursive;font-size:1.65rem;line-height:1;font-weight:700;color:#9CC3F7;margin:10px 4px 11px;display:flex;align-items:center;gap:10px;}
   .lbl::after{content:"";flex:1;height:1px;background:var(--line);}
@@ -118,6 +119,10 @@
   .sheet{width:100%;max-width:560px;background:var(--bg2);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;overflow-y:auto;animation:rise .2s ease-out;}
   @keyframes rise{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
   .sheet h2{margin:2px 0 4px;font-family:"Caveat","Figtree",cursive;font-size:2rem;line-height:1;color:#B7CAE8;}
+  /* settings header stays put while the tab scrolls, so Done is always in reach */
+  .sethead{position:sticky; top:-20px; z-index:3; background:var(--bg2); margin:-20px -18px 0; padding:20px 18px 2px;}
+  .sethead-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .sethead .setdone{flex:0 0 auto; width:auto; min-height:44px; padding:0 18px; margin:0;}
   .sheet .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px;}
   .row{display:flex;gap:10px;}
   .btn{border:none;border-radius:13px;padding:14px;font-family:"Figtree";font-weight:700;font-size:1rem;cursor:pointer;flex:1;}
@@ -230,6 +235,7 @@
       <div class="ml">Sticks this week</div>
       <div class="mv" id="stickCount">0</div>
       <div class="tally" id="tallyBoard"><span class="tzero">none yet</span></div>
+      <div class="mnote">One stick per rule broken</div>
     </div>
   </div>
 
@@ -266,13 +272,15 @@
 <!-- settings -->
 <div class="scrim" id="setScrim">
   <div class="sheet">
-    <h2>Parent settings</h2>
+    <div class="sethead">
+    <div class="sethead-top"><h2>Parent settings</h2><button type="button" class="btn ghost setdone" onclick="document.getElementById('setClose').click()">Done</button></div>
     <p class="sub">Set the weekly amount, rules, fines, and bonuses.</p>
     <div class="tabbar">
       <div class="tab active" data-tab="week">Week</div>
       <div class="tab" data-tab="bonus">Bonuses</div>
       <div class="tab" data-tab="rules">Rules</div>
       <div class="tab" data-tab="share">Sharing</div>
+    </div>
     </div>
     <div id="tab-week"></div>
     <div id="tab-rules" style="display:none"></div>
