@@ -16,7 +16,7 @@
 <title>Game Time</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Figtree:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#121829; --bg2:#182038; --panel:#1F2843; --panel-hi:#2A3556;
@@ -57,7 +57,7 @@
     background:linear-gradient(180deg,var(--panel-hi),var(--panel)); border:1px solid var(--line); box-shadow:var(--shadow); overflow:hidden;}
   .hero::before{content:""; position:absolute; inset:-50% 25% auto; height:220px;
     background:radial-gradient(closest-side, rgba(125,180,245,.22), transparent 70%); pointer-events:none;}
-  .hero .cap{font-size:.72rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); font-weight:600;}
+  .hero .cap{font-size:.75rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); font-weight:600;}
   .bank{font-family:"Chakra Petch"; font-weight:700; font-size:3.9rem; line-height:1; margin:6px 0 4px; color:var(--cyan);
     text-shadow:0 0 24px rgba(125,180,245,.35); font-variant-numeric:tabular-nums;}
   .bank.bump{animation:bump .4s cubic-bezier(.2,1.4,.4,1);}
@@ -88,7 +88,7 @@
     border-left:3px solid var(--lime); border-radius:15px; padding:13px 13px 12px; color:var(--text); cursor:pointer; transition:transform .08s;}
   .earn:active{transform:scale(.97);}
   .earn .emoji{font-size:1.5rem; display:block; margin-bottom:5px;}
-  .earn .nm{font-size:.9rem; font-weight:500; line-height:1.2; min-height:2.4em;}
+  .earn .nm{display:block; font-size:.9rem; font-weight:500; line-height:1.25; min-height:2.5em;}
   .earn .amt{display:inline-block; margin-top:8px; font-family:"Chakra Petch"; font-weight:700; font-size:.9rem;
     color:#0E2E2A; background:var(--lime); padding:2px 9px; border-radius:8px;}
 
@@ -144,32 +144,67 @@
   input[type=text],input[type=number],input[type=password]{width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text);
     font-family:inherit; font-size:1rem; padding:12px 13px; border-radius:11px;}
   input:focus{outline:2px solid var(--cyan);}
-  .editrow{display:flex; gap:7px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:8px; margin-bottom:8px;}
-  .editrow .em{width:42px; height:42px; font-size:1.4rem; text-align:center; padding:0;}
-  .editrow .nm{flex:1;} .editrow .vl{width:60px; text-align:center;}
-  .editrow .del{background:transparent; border:none; color:var(--red); font-size:1.3rem; cursor:pointer; width:32px;}
+  .editrow{display:grid; grid-template-columns:44px 1fr 44px; gap:8px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:8px; margin-bottom:8px;}
+  .editrow .em{width:44px; height:44px; font-size:1.4rem; text-align:center; padding:0;}
+  .editrow .nm{grid-column:2 / -1;}
+  .editrow .vlwrap{grid-column:2; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.875rem;}
+  .editrow .vl{width:72px; text-align:center;}
+  .editrow .del{grid-column:3; width:44px; height:44px; background:transparent; border:none; border-radius:10px; color:var(--red); font-size:1.3rem; cursor:pointer;}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield;}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
   .add{width:100%; background:var(--panel); border:1px dashed var(--line); color:var(--muted); padding:12px; border-radius:13px; font-family:inherit; font-weight:600; cursor:pointer; margin-top:2px;}
   .hint{font-size:.82rem; color:var(--muted); margin:2px 2px 14px; line-height:1.45;}
   .toggle{display:flex; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:13px; margin-bottom:12px;}
   .toggle .ti{font-size:.82rem; color:var(--muted); margin-top:3px; max-width:74%;}
   .sw{width:50px; height:29px; border-radius:999px; background:#3A4766; position:relative; flex:0 0 auto; cursor:pointer;}
-  .sw::after{content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; transition:.18s;}
-  .sw.on{background:var(--cyan);} .sw.on::after{left:24px;}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:23px; height:23px; border-radius:50%; background:#fff; transition:transform .15s ease-out;}
+  .sw.on{background:var(--cyan);} .sw.on::after{transform:translateX(21px);}
 
   .logrow{display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.9rem;}
   .logrow .when{color:var(--muted); font-size:.76rem;}
   .logrow .d.plus{color:var(--lime); font-weight:700; font-family:"Chakra Petch";}
   .logrow .d.minus{color:var(--red); font-weight:700; font-family:"Chakra Petch";}
 
+
+  /* 7-day chart (parent Log tab) — colours validated on #182038: earned #2FB0A2, lost #F43F5E */
+  .wk{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 14px 10px; margin-bottom:16px; position:relative;}
+  .wk-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px;}
+  .wk-h b{font-size:1rem; font-weight:600;}
+  .wk-legend{display:flex; gap:12px; font-size:.75rem; color:var(--muted);}
+  .wk-legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+  .wk-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
+  .wk-stat{background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:9px 10px;}
+  .wk-stat .k{font-size:.75rem; color:var(--muted);}
+  .wk-stat .v{font-family:"Chakra Petch"; font-weight:600; font-size:1.15rem; margin-top:2px; font-variant-numeric:tabular-nums;}
+  .wk svg{display:block; width:100%; height:auto; overflow:visible;}
+  .wk svg text{fill:var(--muted); font-family:"Figtree",system-ui,sans-serif; font-size:12px;}
+  .wk svg .today{fill:var(--text); font-weight:600;}
+  .wk svg .hit{fill:transparent; cursor:pointer;}
+  .wk svg .hit:focus{outline:none;} .wk svg .hit:focus-visible{stroke:var(--cyan); stroke-width:2;}
+  .wk svg .hover{fill:rgba(255,255,255,.05);}
+  .wk-empty{fill:var(--muted); font-size:13px;}
+  .wk-read{min-height:calc(4.35em + 20px); align-content:flex-start; margin-top:6px; padding:8px 10px; border-radius:10px; background:var(--bg2); border:1px solid var(--line);
+    font-size:.875rem; line-height:1.45; display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px;}
+  .wk-read b{flex-basis:100%; font-weight:600;}
+  .wk-read .hint2{color:var(--muted);}
+  .wk-read .sw2{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:6px;}
+  .wk-note{font-size:.82rem; color:var(--muted); line-height:1.45; margin:10px 2px 2px;}
+  .wk details{margin-top:8px; font-size:.875rem;}
+  .wk summary{cursor:pointer; color:var(--cyan); padding:8px 0; min-height:44px; display:flex; align-items:center;}
+  .wk table{width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums;}
+  .wk th,.wk td{text-align:right; padding:6px 4px; border-bottom:1px solid var(--line); font-weight:400;}
+  .wk th{color:var(--muted); font-size:.75rem; font-weight:600;}
+  .wk th:first-child,.wk td:first-child{text-align:left;}
+  .loghead{font-size:.75rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:600; margin:4px 2px 6px;}
   .streakctl{display:flex; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:12px 14px; margin-bottom:14px;}
   .streakctl .val{font-family:"Chakra Petch"; font-size:1.5rem; color:var(--amber); min-width:40px; text-align:center;}
-  .stepbtn{width:40px; height:40px; border-radius:11px; border:1px solid var(--line); background:var(--panel-hi); color:var(--text); font-size:1.3rem; cursor:pointer;}
+  .stepbtn{width:44px; height:44px; border-radius:11px; border:1px solid var(--line); background:var(--panel-hi); color:var(--text); font-size:1.3rem; cursor:pointer;}
 
   .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(18px); background:var(--panel-hi);
     border:1px solid var(--line); color:var(--text); padding:12px 18px; border-radius:12px; font-weight:600; box-shadow:var(--shadow);
-    opacity:0; pointer-events:none; transition:.22s; z-index:80; max-width:88%; text-align:center;}
+    opacity:0; pointer-events:none; transition:opacity .2s ease-out, transform .2s ease-out; z-index:80; max-width:88%; text-align:center;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;}}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important; transition-duration:.001ms !important;}}
 </style>
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
@@ -178,18 +213,18 @@
 .pbh-mark{width:30px;height:auto;flex:0 0 auto;}
 .pbh-txt{display:flex;flex-direction:column;line-height:1.3;}
 .pbh-name{font-weight:700;font-size:.84rem;color:#EEF6F3;letter-spacing:.2px;}
-.pbh-cc{font-size:.72rem;color:#9FB0C8;}
+.pbh-cc{font-size:.75rem;color:#9FB0C8;}
 </style>
 <style>
 .pbh-about{text-align:center;margin:16px 0 4px;padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);}
 .pbh-about-mark{width:48px;height:auto;margin-bottom:8px;}
-.pbh-about-name{font-weight:800;font-size:1.02rem;color:#EEF6F3;letter-spacing:.2px;}
+.pbh-about-name{font-weight:700;font-size:1.02rem;color:#EEF6F3;letter-spacing:.2px;}
 .pbh-about-by{font-size:.92rem;color:#9FB0C8;margin-top:3px;}
 .pbh-about-cc{font-size:.76rem;color:#9FB0C8;margin-top:7px;}
 </style>
 <style>
 /* ---- PBH Family Sync (only visible to families who turn it on) ---- */
-.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;white-space:nowrap;margin-left:auto;margin-right:8px;}
+.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;white-space:nowrap;margin-left:auto;margin-right:8px;}
 .pbhs-pill[hidden],.pbhs-err[hidden]{display:none!important;}
 .pbhs-pill .d,.pbhs-status .d{width:8px;height:8px;border-radius:50%;background:#9FB0C8;flex:0 0 auto;}
 .pbhs-pill.live .d,.pbhs-status.live .d{background:#AEE1D2;box-shadow:0 0 6px #AEE1D2;}
@@ -197,10 +232,10 @@
 .pbhs-pill.error .d,.pbhs-status.error .d{background:#F43F5E;}
 .pbhs-pill.connecting .d,.pbhs-status.connecting .d{background:#FBBF24;animation:pbhsPulse 1s infinite;}
 @keyframes pbhsPulse{50%{opacity:.3}}
-.pbhs-title{font-weight:800;font-size:1.08rem;color:#EEF6F3;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
-.pbhs-tag{font-size:.64rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;}
+.pbhs-title{font-weight:700;font-size:1.08rem;color:#EEF6F3;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
+.pbhs-tag{font-size:.75rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;}
 .pbhs-note{font-size:.84rem;line-height:1.45;color:#9FB0C8;margin:0 2px 14px;}
-.pbhs-lab{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:#9FB0C8;margin:4px 2px 8px;font-weight:700;}
+.pbhs-lab{display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#9FB0C8;margin:4px 2px 8px;font-weight:700;}
 .pbhs-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.3rem;font-weight:700;letter-spacing:2px;text-align:center;padding:14px 10px;border-radius:13px;background:#1F2843;border:1px dashed rgba(255,255,255,.22);color:#EEF6F3;margin:0 0 12px;-webkit-user-select:all;user-select:all;}
 .pbhs-status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:#EEF6F3;margin:0 2px 14px;}
 .pbhs-when{font-weight:500;color:#9FB0C8;}
@@ -210,7 +245,7 @@
 .pbhs-row{margin-bottom:10px;}
 .pbhs-cmp{display:flex;gap:10px;margin:4px 0 16px;}
 .pbhs-cmp>div{flex:1;background:#1F2843;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;text-align:center;}
-.pbhs-cmp b{display:block;font-size:.74rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
+.pbhs-cmp b{display:block;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
 .pbhs-cmp span{font-weight:700;color:#EEF6F3;font-size:.92rem;}
 .childbanner{background:rgba(125,180,245,.12);border:1px solid rgba(125,180,245,.35);color:var(--cyan);font-weight:700;font-size:.84rem;text-align:center;padding:8px 10px;border-radius:12px;margin:0 0 12px;}
 </style>
@@ -231,7 +266,7 @@
     <div class="bank mono" id="bankEl">0m</div>
     <div class="barwrap"><div class="bar" id="barEl"></div></div>
     <div class="barlabel" id="barLabel"></div>
-    <button class="playbtn go" id="playBtn">▶ Start Gaming</button>
+    <button class="playbtn go" id="playBtn">▶ Start gaming</button>
   </div>
 
   <div id="normalZone">
@@ -261,8 +296,8 @@
     <div class="cLine" id="cLine"></div>
     <div class="cSub" id="cSub"></div>
     <div class="row">
-      <button class="btn ghost" id="cCancel">Cancel</button>
-      <button class="btn red" id="cOk">Confirm</button>
+      <button class="btn ghost" id="cCancel" data-cancel data-autofocus>Cancel</button>
+      <button class="btn red" id="cOk">Take it away</button>
     </div>
   </div>
 </div>
@@ -290,7 +325,7 @@
       <div class="pbh-about-by">Created by <b>Greg Snyder, Ph.D.</b></div>
       <div class="pbh-about-cc">© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
     </div>
-        <div class="row" style="margin-top:14px"><button class="btn ghost" id="setClose">Done</button></div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="setClose" data-cancel>Done</button></div>
   </div>
 </div>
 
@@ -300,12 +335,172 @@
     <h2>Parent PIN</h2>
     <p class="sub">Keeps the settings out of reach.</p>
     <div class="field"><input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="8" /></div>
-    <div class="row"><button class="btn ghost" id="pinCancel">Cancel</button><button class="btn cyan" id="pinOk">Unlock</button></div>
+    <div class="row"><button class="btn ghost" id="pinCancel" data-cancel>Cancel</button><button class="btn cyan" id="pinOk">Unlock</button></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
+<script>window.PBHUI_CFG={primary:"btn cyan",danger:"btn red",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
+<script>
+/* =====================================================================
+   PBH UI helpers — shared by the PBH family tools (same code in each file)
+   © 2026 Greg Snyder, Ph.D. · Perspective Behavioral Health
+   - Sheets (.scrim.open) become real dialogs: focus moves in, Tab stays
+     inside, Escape closes, focus returns to the button that opened it.
+   - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
+   - PBHUI.askText() : in-app text prompt (replaces prompt()).
+   - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - Labels in .field blocks are tied to their inputs for screen readers;
+     div tabs and switches get keyboard access.
+   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   ===================================================================== */
+const PBHUI=(()=>{
+  const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
+  const css=document.createElement("style");
+  css.textContent=`
+  :focus-visible{outline:3px solid ${C.ring}; outline-offset:2px;}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.ring}; outline-offset:1px;}
+  .sheet:focus{outline:none;}
+  .pbhui-t{font-weight:700; font-size:1.12rem; line-height:1.3; text-align:center; margin:6px 4px 6px;}
+  .pbhui-b{text-align:center; font-size:.95rem; line-height:1.45; opacity:.8; margin:0 4px 18px;}
+  .pbhui-b:empty{display:none;}
+  .pbhui-ask .pbhui-field{margin:0 0 16px;}
+  .pbhui-ask .pbhui-field label{display:block; font-size:.875rem; font-weight:600; margin:0 0 6px;}
+  .pbhui-ask .pbhui-field input{width:100%;}
+  .pbhui-undo{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,16px); opacity:0;
+    display:flex; align-items:center; gap:8px; max-width:92%; padding:6px 6px 6px 16px; border-radius:12px; z-index:300;
+    background:${C.toastBg}; color:${C.toastFg}; font-weight:600; font-size:.95rem; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    transition:opacity .2s ease-out, transform .2s ease-out; pointer-events:none;}
+  .pbhui-undo.show{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+  .pbhui-undo span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pbhui-undo button{flex:0 0 auto; min-height:44px; min-width:64px; padding:0 14px; border:none; border-radius:9px; background:transparent;
+    color:${C.undoFg}; font:inherit; font-weight:700; cursor:pointer;}
+  @media (prefers-reduced-motion: reduce){ .pbhui-undo{transition:opacity .15s linear; transform:translate(-50%,0);} }`;
+  document.head.appendChild(css);
+
+  const FOC='button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const shown=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  const stack=[]; let seq=0;
+  const sheetOf=s=>s.querySelector(".sheet")||s.firstElementChild||s;
+
+  function opened(s){
+    const sh=sheetOf(s);
+    sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true");
+    const h=sh.querySelector("h2,h3,.pbhui-t,.cLine");
+    if(h){ if(!h.id) h.id="pbhui-h"+(++seq); sh.setAttribute("aria-labelledby",h.id); }
+    if(!sh.hasAttribute("tabindex")) sh.tabIndex=-1;
+    s._pbhOpener=document.activeElement; stack.push(s);
+    requestAnimationFrame(()=>{ if(sh.contains(document.activeElement)) return;
+      const pref=sh.querySelector("[data-autofocus]"); (pref&&shown(pref)?pref:sh).focus({preventScroll:true}); });
+  }
+  function closed(s){
+    const i=stack.indexOf(s); if(i>=0) stack.splice(i,1);
+    const o=s._pbhOpener; s._pbhOpener=null;
+    const top=stack[stack.length-1];
+    if(o&&document.contains(o)&&shown(o)&&(!top||top.contains(o))) o.focus({preventScroll:true});
+    else if(top) sheetOf(top).focus({preventScroll:true});
+  }
+  function enhance(root){
+    root.querySelectorAll(".field").forEach(f=>{
+      const lab=f.querySelector(":scope > label"); const inp=f.querySelector("input,select,textarea");
+      if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
+      if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
+    });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
+    root.querySelectorAll("div.sw").forEach(sw=>{
+      if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
+        const t=sw.parentElement&&sw.parentElement.querySelector("div > div"); if(t&&!sw.getAttribute("aria-label")) sw.setAttribute("aria-label",t.textContent.trim()); }
+      sw.setAttribute("aria-checked",sw.classList.contains("on")?"true":"false");
+    });
+  }
+  let pend=false;
+  const mo=new MutationObserver(ms=>{
+    for(const m of ms){ const t=m.target;
+      if(m.type==="attributes"&&t.classList&&t.classList.contains("scrim")){
+        const o=t.classList.contains("open");
+        if(o&&!t._pbhOpen){t._pbhOpen=true;opened(t);} else if(!o&&t._pbhOpen){t._pbhOpen=false;closed(t);}
+      }
+    }
+    if(!pend){pend=true; requestAnimationFrame(()=>{pend=false; enhance(document.body);});}
+  });
+  mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+  enhance(document.body);
+
+  document.addEventListener("keydown",e=>{
+    // keyboard for div tabs / switches
+    const a=document.activeElement;
+    if((e.key==="Enter"||e.key===" ")&&a&&a.tagName==="DIV"&&(a.getAttribute("role")==="tab"||a.getAttribute("role")==="switch")){ e.preventDefault(); a.click(); return; }
+    const s=stack[stack.length-1]; if(!s||!s.classList.contains("open")) return;
+    const sh=sheetOf(s);
+    if(e.key==="Escape"){
+      if(s.dataset.noEscape) return;
+      e.preventDefault();
+      const c=sh.querySelector("[data-cancel]")||[...sh.querySelectorAll("button")].find(b=>/^(cancel|done|close|not yet)$/i.test(b.textContent.trim()));
+      if(c) c.click(); else s.classList.remove("open");
+      return;
+    }
+    if(e.key!=="Tab") return;
+    const f=[...sh.querySelectorAll(FOC)].filter(shown); if(!f.length){e.preventDefault();sh.focus();return;}
+    const first=f[0], last=f[f.length-1];
+    if(!sh.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey&&(document.activeElement===first||document.activeElement===sh)){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  });
+
+  function dialog(build){
+    return new Promise(res=>{
+      const s=document.createElement("div"); s.className="scrim pbhui-ask"; s.style.zIndex="250";
+      const sh=document.createElement("div"); sh.className="sheet"; s.appendChild(sh);
+      const finish=v=>{ if(s._done) return; s._done=true; s.classList.remove("open"); setTimeout(()=>s.remove(),60); res(v); };
+      build(sh,finish);
+      s.addEventListener("click",e=>{ if(e.target===s) finish(null); });
+      document.body.appendChild(s); void s.offsetWidth; s.classList.add("open");
+    });
+  }
+  function buttons(sh,finish,{ok,cancel,danger},getVal){
+    const row=document.createElement("div"); row.className="row";
+    const c=document.createElement("button"); c.type="button"; c.className=C.ghost; c.textContent=cancel||"Cancel"; c.setAttribute("data-cancel","");
+    const k=document.createElement("button"); k.type="button"; k.className=danger?C.danger:C.primary; k.textContent=ok;
+    c.onclick=()=>finish(null); k.onclick=()=>finish(getVal());
+    row.append(c,k); sh.appendChild(row); return {c,k};
+  }
+  function head(sh,title,body){
+    const t=document.createElement("div"); t.className="pbhui-t"; t.textContent=title;
+    const b=document.createElement("div"); b.className="pbhui-b"; b.textContent=body||"";
+    sh.append(t,b);
+  }
+  /** Confirm. Resolves true / false. Cancel gets focus, so Enter never destroys by accident. */
+  function ask({title,body="",ok,cancel="Cancel",danger=true}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
+    }).then(v=>v===true);
+  }
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const f=document.createElement("div"); f.className="field pbhui-field";
+      const id="pbhui-f"+(++seq);
+      f.innerHTML=`<label for="${id}"></label><input type="text" id="${id}" maxlength="${maxlength}" autocomplete="off" data-autofocus/>`;
+      f.querySelector("label").textContent=label; const inp=f.querySelector("input"); inp.value=value; inp.placeholder=placeholder;
+      sh.appendChild(f);
+      const {k}=buttons(sh,finish,{ok,cancel,danger:false},()=>inp.value.trim()||null);
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); k.click(); } });
+    });
+  }
+  /** Undo toast: shows msg with an Undo button for 6 s. */
+  let ut=null, utTimer=null;
+  function undo(msg,fn){
+    if(!ut){ ut=document.createElement("div"); ut.className="pbhui-undo"; ut.setAttribute("role","status");
+      ut.innerHTML='<span></span><button type="button">Undo</button>'; document.body.appendChild(ut); }
+    ut.querySelector("span").textContent=msg;
+    ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
+    ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
+  }
+  return {ask,askText,undo};
+})();
+</script>
 <script>
 /* ---------- storage adapter ---------- */
 const KEY="screen-time-app-v1";
@@ -411,7 +606,7 @@ function renderHero(){
   // play button
   const btn=$("#playBtn");
   if(gaming){ btn.className="playbtn stop"; btn.innerHTML='<span class="livedot"></span> Stop &amp; bank time'; }
-  else { btn.className="playbtn go"; btn.textContent="▶ Start Gaming"; }
+  else { btn.className="playbtn go"; btn.textContent="▶ Start gaming"; }
   // zones
   $("#normalZone").style.display = gaming?"none":"block";
   $("#gamingZone").style.display = gaming?"block":"none";
@@ -535,15 +730,17 @@ function buildItems(kind){
 }
 function editRow(kind,it,i){
   const row=document.createElement("div"); row.className="editrow";
-  row.innerHTML=`<input class="em" type="text" value="${esc(it.emoji)}" maxlength="2"/>
-    <input class="nm" type="text" value="${esc(it.name)}"/>
-    <input class="vl" type="number" value="${it.min}" inputmode="numeric"/>
-    <button class="del">×</button>`;
+  row.innerHTML=`<input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
+    <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
+    <label class="vlwrap"><input class="vl" type="number" value="${it.min}" inputmode="numeric" aria-label="Minutes"/> minutes</label>
+    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`;
   const [em,nm,vl]=row.querySelectorAll("input");
   em.oninput=e=>{it.emoji=e.target.value;save();};
   nm.oninput=e=>{it.name=e.target.value;save();};
   vl.oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;it.min=Math.max(0,n);save();};
-  row.querySelector(".del").onclick=()=>{ (kind==="earn"?state.earn:state.lose).splice(i,1); save(); buildItems(kind); };
+  row.querySelector(".del").onclick=()=>{ const arr=kind==="earn"?state.earn:state.lose; const k=arr.indexOf(it); if(k<0) return;
+    arr.splice(k,1); save(); buildItems(kind);
+    PBHUI.undo("Removed “"+(it.name||"item")+"”",()=>{ arr.splice(Math.min(k,arr.length),0,it); save(); buildItems(kind); renderAll(); }); };
   return row;
 }
 
@@ -597,7 +794,7 @@ function buildDay(){
 
   // PIN
   const pf=document.createElement("div"); pf.className="field"; pf.style.marginTop="16px";
-  pf.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="text" id="pinSet" inputmode="numeric" value="${esc(state.pin)}" placeholder="e.g. 1234"/>`;
+  pf.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="password" id="pinSet" inputmode="numeric" autocomplete="off" value="${esc(state.pin)}" placeholder="e.g. 1234"/>`;
   c.appendChild(pf);
   pf.querySelector("#pinSet").oninput=e=>{state.pin=e.target.value.trim();save();};
 }
@@ -609,9 +806,97 @@ function endDay(wasGood){
   toast(wasGood ? ("Nice — "+state.streak+" day streak"+(state.streak>=3?"! Tap the streak bonus.":"")) : "New day, fresh start");
 }
 
+
+/* ---------- 7-day chart (parent Log tab) ----------
+   Earned minutes go up from the baseline, lost minutes go down (one shared scale).
+   Game time actually played and manual adjustments are not behavior, so they
+   stay out of the bars (played time is in the tooltip and table). */
+const WK_EARN="#2FB0A2", WK_LOSE="#F43F5E";
+function dayKey(t){ const d=new Date(t); return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); }
+function weekData(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); days.push({date:d,earned:0,lost:0,played:0,mark:null}); }
+  const at={}; days.forEach((d,i)=>at[dayKey(d.date)]=i);
+  state.log.forEach(e=>{ const i=at[dayKey(e.ts)]; if(i===undefined) return; const d=days[i];
+    if(e.name==="Manual adjust") return;
+    if(e.type==="earn"&&e.delta>0) d.earned+=e.delta;
+    else if(e.type==="lose"&&e.delta<0) d.lost-=e.delta;
+    else if(e.type==="use"&&e.delta<0) d.played-=e.delta;
+    else if(e.type==="day"&&d.mark===null) d.mark = e.name==="Good day logged" ? "good" : "rough";   // log is newest first
+  });
+  return days;
+}
+function fmtMin(m){ m=Math.round(m); if(!m) return "0m"; const h=Math.floor(m/60), r=m%60; return h? (h+"h"+(r?" "+r+"m":"")) : r+"m"; }
+function buildWeek(c){
+  const days=weekData();
+  const E=days.reduce((a,d)=>a+d.earned,0), L=days.reduce((a,d)=>a+d.lost,0), P=days.reduce((a,d)=>a+d.played,0);
+  const ratio = L===0 ? (E>0?"No losses":"—") : (Math.round(E/L*10)/10)+" : 1";
+  const wrap=document.createElement("section"); wrap.className="wk"; wrap.setAttribute("aria-labelledby","wkTitle");
+  wrap.innerHTML=`<div class="wk-h"><b id="wkTitle">Last 7 days</b>
+      <div class="wk-legend" aria-hidden="true"><span><i style="background:${WK_EARN}"></i>Earned</span><span><i style="background:${WK_LOSE}"></i>Lost</span></div></div>
+    <div class="wk-stats">
+      <div class="wk-stat"><div class="k">Earned</div><div class="v">${fmtMin(E)}</div></div>
+      <div class="wk-stat"><div class="k">Lost</div><div class="v">${fmtMin(L)}</div></div>
+      <div class="wk-stat"><div class="k">Earned : lost</div><div class="v">${ratio}</div></div>
+    </div>`;
+  // geometry (viewBox units; the SVG scales to the sheet width)
+  const W=320, top=8, plotH=124, labH=36, H=top+plotH+labH, band=W/7, bw=Math.min(24,band*0.55), r=4;
+  const maxE=Math.max(...days.map(d=>d.earned),0), maxL=Math.max(...days.map(d=>d.lost),0);
+  const span=Math.max(maxE+maxL,1);
+  const upH = maxE+maxL===0 ? plotH*0.75 : plotH*(maxE/span);
+  const base = top + upH;                         // zero line
+  const k = plotH/span;                           // px per minute, same up and down
+  const dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  // bar with a 4px rounded data end and a square end on the baseline
+  const barUp=(x,h)=>{ const rr=Math.min(r,h,bw/2); return `M${x},${base}V${base-h+rr}Q${x},${base-h} ${x+rr},${base-h}H${x+bw-rr}Q${x+bw},${base-h} ${x+bw},${base-h+rr}V${base}Z`; };
+  const barDn=(x,h)=>{ const rr=Math.min(r,h,bw/2); return `M${x},${base}V${base+h-rr}Q${x},${base+h} ${x+rr},${base+h}H${x+bw-rr}Q${x+bw},${base+h} ${x+bw},${base+h-rr}V${base}Z`; };
+  let g="";
+  days.forEach((d,i)=>{
+    const cx=band*i+band/2, x=cx-bw/2, isToday=i===6;
+    g+=`<rect class="bg" data-i="${i}" x="${band*i+1}" y="${top}" width="${band-2}" height="${plotH}" rx="6" fill="transparent"/>`;
+    if(d.earned>0) g+=`<path d="${barUp(x,Math.max(2,d.earned*k-1))}" fill="${WK_EARN}"/>`;
+    if(d.lost>0)   g+=`<path d="${barDn(x,Math.max(2,d.lost*k-1))}" fill="${WK_LOSE}"/>`;
+    g+=`<text x="${cx}" y="${top+plotH+16}" text-anchor="middle" class="${isToday?"today":""}">${isToday?"Today":dn[d.date.getDay()]}</text>`;
+    if(d.mark) g+=`<text x="${cx}" y="${top+plotH+32}" text-anchor="middle">${d.mark==="good"?"👍":"👎"}</text>`;
+  });
+  // baseline drawn over the bars' square ends, with a 1px surface gap either side
+  g+=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--panel)" stroke-width="3"/>`;
+  g+=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
+  if(maxE+maxL===0) g+=`<text class="wk-empty" x="${W/2}" y="${top+plotH*0.4}" text-anchor="middle">No earned or lost time this week yet</text>`;
+  // hit targets: the whole day column, focusable for keyboard users
+  days.forEach((d,i)=>{
+    const label=`${d.date.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}: earned ${fmtMin(d.earned)}, lost ${fmtMin(d.lost)}, played ${fmtMin(d.played)}${d.mark?", "+(d.mark==="good"?"good day":"rough day"):""}`;
+    g+=`<rect class="hit" data-i="${i}" x="${band*i}" y="0" width="${band}" height="${H}" tabindex="0" role="img" aria-label="${label}"/>`;
+  });
+  const svgWrap=document.createElement("div"); svgWrap.style.position="relative";
+  svgWrap.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Minutes earned and lost per day, last 7 days">${g}</svg><div class="wk-read" aria-live="polite"><span class="hint2">Tap a day to see its numbers.</span></div>`;
+  wrap.appendChild(svgWrap);
+  const tip=svgWrap.querySelector(".wk-read"), svg=svgWrap.querySelector("svg");
+  const show=i=>{
+    const d=days[i];
+    svg.querySelectorAll(".bg").forEach(b=>b.classList.toggle("hover",+b.dataset.i===i));
+    tip.innerHTML=`<b>${d.date.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}${d.mark?(d.mark==="good"?" · 👍 Good day":" · 👎 Rough day"):""}</b>
+      <span><span class="sw2" style="background:${WK_EARN}"></span>Earned ${fmtMin(d.earned)}</span>
+      <span><span class="sw2" style="background:${WK_LOSE}"></span>Lost ${fmtMin(d.lost)}</span>
+      <span class="hint2">Played ${fmtMin(d.played)}</span>`;
+  };
+  const hide=()=>{ svg.querySelectorAll(".bg").forEach(b=>b.classList.remove("hover")); };
+  svg.querySelectorAll(".hit").forEach(h=>{ const i=+h.dataset.i;
+    h.addEventListener("pointerenter",()=>show(i)); h.addEventListener("click",()=>show(i)); h.addEventListener("focus",()=>show(i)); h.addEventListener("blur",hide); });
+  svg.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse") hide(); });
+  // table view: the same numbers without the chart
+  const rows=days.map(d=>`<tr><td>${d.date.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}</td><td>${fmtMin(d.earned)}</td><td>${fmtMin(d.lost)}</td><td>${fmtMin(d.played)}</td><td>${d.mark==="good"?"Good":d.mark==="rough"?"Rough":"—"}</td></tr>`).join("");
+  const note=document.createElement("div");
+  note.innerHTML=`<p class="wk-note">Earned : lost compares the time your child earned with the time taken away. Higher means the plan is mostly catching good behavior. There's no magic number, so watch which way it moves from week to week.</p>
+    <details><summary>Show as a table</summary><table><thead><tr><th>Day</th><th>Earned</th><th>Lost</th><th>Played</th><th>Rated</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+  wrap.appendChild(note);
+  c.appendChild(wrap);
+}
 function buildLog(){
   const c=$("#tab-log"); c.innerHTML="";
-  if(!state.log.length){ c.innerHTML='<div class="empty">Nothing logged yet.</div>'; }
+  buildWeek(c);
+  const lh=document.createElement("div"); lh.className="loghead"; lh.textContent="Activity"; c.appendChild(lh);
+  if(!state.log.length){ c.insertAdjacentHTML("beforeend",'<div class="empty">Nothing logged yet. Tap an earn item on the main screen and it shows up here.</div>'); }
   else state.log.slice(0,60).forEach(e=>{
     const r=document.createElement("div"); r.className="logrow";
     const d = e.delta>0?`<div class="d plus">+${e.delta}m</div>` : (e.delta<0?`<div class="d minus">${e.delta}m</div>`:`<div class="d" style="color:var(--muted)">—</div>`);
@@ -620,9 +905,9 @@ function buildLog(){
   });
   const wrap=document.createElement("div"); wrap.className="row"; wrap.style.marginTop="14px";
   const clr=document.createElement("button"); clr.className="btn ghost"; clr.textContent="Clear log";
-  clr.onclick=()=>{ if(confirm("Clear the log? Time and streak stay the same.")){state.log=[];save();buildLog();} };
+  clr.onclick=()=>PBHUI.ask({title:"Clear the activity log?",body:"Banked time and the streak stay the same. The 7-day chart starts over.",ok:"Clear log"}).then(ok=>{ if(ok){state.log=[];save();buildLog();} });
   const rst=document.createElement("button"); rst.className="btn red"; rst.textContent="Reset time to 0";
-  rst.onclick=()=>{ if(confirm("Set banked time to 0?")){state.sec=0;state.log.unshift({ts:Date.now(),type:"lose",name:"Reset to 0",emoji:"🔄",delta:0});save();renderHero();buildLog();} };
+  rst.onclick=()=>PBHUI.ask({title:"Reset banked time to 0?",body:fmtBank(state.sec)+" banked now. This is noted in the log.",ok:"Reset to 0"}).then(ok=>{ if(ok){state.sec=0;state.log.unshift({ts:Date.now(),type:"lose",name:"Reset to 0",emoji:"🔄",delta:0});save();renderHero();buildLog();} });
   wrap.appendChild(clr); wrap.appendChild(rst); c.appendChild(wrap);
 }
 $("#setScrim").onclick=e=>{if(e.target===$("#setScrim")){$("#setScrim").classList.remove("open");renderAll();}};
@@ -989,7 +1274,7 @@ const PBHSync=(()=>{
     const cp=el.querySelector("#pbhsScrCopy"); if(cp) cp.onclick=()=>copy(link,KIDC+" link copied");
     const wc=el.querySelector("#pbhsWatchCopy"); if(wc) wc.onclick=()=>copy(location.origin+"/api/watch?s="+scr.id,"Watch link copied");
     const sd=el.querySelector("#pbhsScrSend"); if(sd) sd.onclick=()=>share(link,"Your "+A.name+" — live view:",KIDC+" link copied");
-    const off=el.querySelector("#pbhsScrOff"); if(off) off.onclick=()=>{ if(confirm("Turn off the "+KID+"'s screen? It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.")) busy(off,async()=>{ await screenOff(); setScr(false,""); A.toast(KIDC+"'s screen turned off"); })(); };
+    const off=el.querySelector("#pbhsScrOff"); if(off) off.onclick=()=>{ PBHUI.ask({title:"Turn off the "+KID+"'s screen?",body:"It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.",ok:"Turn off screen"}).then(ok=>{ if(ok) busy(off,async()=>{ await screenOff(); setScr(false,""); A.toast(KIDC+"'s screen turned off"); })(); }); };
   }
 
   /* ---------- start / join / leave ---------- */
@@ -1089,7 +1374,7 @@ const PBHSync=(()=>{
       add('<div class="pbhs-title">'+h(KIDC)+'\'s screen</div><div class="pbhs-status" id="pbhsStatus"></div><div class="pbhs-err" id="pbhsErr" hidden></div>'
         +'<p class="pbhs-note">This device is a view-only screen. It shows what the parents\' phones have, and can\'t change anything.</p>'
         +'<button class="'+B.danger+' pbhs-full" id="pbhsLeave">Stop showing it on this device</button>');
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop showing the live screen on this device?")) leave(); };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop showing the live screen on this device?",ok:"Stop live screen"}).then(ok=>{ if(ok) leave(); });
       paint(); return;
     }
     if(!meta.code){
@@ -1125,7 +1410,7 @@ const PBHSync=(()=>{
       const cp=c.querySelector("#pbhsCopy"); if(cp) cp.onclick=()=>copy(pretty(meta.code),"Family code copied");
       const iv=c.querySelector("#pbhsInvite"); if(iv) iv.onclick=()=>share(link,"Join our family's "+A.name+" — open this on your phone:","Invite link copied — send it to the other parent");
       if(!meta.viewOnly){ scrEl=c.querySelector("#pbhsExtra"); paintScr(); mirror(); }
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop syncing on this phone? It keeps its current copy and works on its own again.")){ leave(); A.toast("Family Sync turned off on this phone"); } };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop syncing on this phone?",body:"It keeps its current copy and works on its own again.",ok:"Stop syncing"}).then(ok=>{ if(ok){ leave(); A.toast("Family Sync turned off on this phone"); } });
     }
     paint();
   }
