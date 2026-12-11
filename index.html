@@ -10,9 +10,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#F5F8FC" />
 <title>Family Behavior Tools — Perspective Behavioral Health</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+@font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");}
+</style>
 <style>
   :root{
     /* Perspective Behavioral Health: navy ink and actions, blue accents, cool blue-grey grounds (from the logo) */
@@ -36,7 +41,6 @@
   /* header */
   header{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:34px;}
   .brand{display:flex; align-items:center; gap:12px;}
-  .logo{width:46px; height:46px; border-radius:13px; background:linear-gradient(145deg,#1E2640,#2F5FA8); display:grid; place-items:center; color:#fff; font-family:"Fraunces"; font-weight:700; font-size:1.3rem; box-shadow:var(--shadow-sm); flex:0 0 auto;}
   .brand .bt{font-weight:700; font-size:1.02rem; line-height:1.2;}
   .brand .bs{font-size:.84rem; color:var(--ink-soft);}
   .headlink{font-size:.9rem; color:var(--ink-soft); text-decoration:none; font-weight:600; display:inline-flex; align-items:center; min-height:44px;}
@@ -51,6 +55,19 @@
   .hero .pillrow{display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:20px;}
   .pill{font-size:.92rem; font-weight:600; color:var(--ink-soft);}
   .pill .d{color:var(--accent);}
+  .chooser{margin-top:26px;}
+  .hero .chooser .cq{color:var(--ink); font-size:.95rem; margin:0 0 10px; font-weight:700;} .chooser .cq{font-weight:700; font-size:.95rem; margin:0 0 10px;}
+  .chooser .copts{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .copt{display:flex; flex-direction:column; justify-content:center; min-height:64px; padding:10px 14px; border-radius:14px; background:#fff;
+    border:1px solid var(--accent-soft); box-shadow:var(--shadow-sm); color:var(--ink); text-decoration:none; line-height:1.25;}
+  .copt:hover{border-color:var(--accent);}
+  .copt .ca{font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent);}
+  .copt .cn{font-weight:700; font-size:.98rem;}
+  .hero .installnote{margin:14px 0 0; font-size:.92rem;} .installnote{margin:14px 0 0; font-size:.92rem; color:var(--ink-soft);}
+  .installnote a{color:var(--accent); font-weight:700;}
+  .tool{scroll-margin-top:16px;}
+  @media (max-width:620px){ .chooser .copts{grid-template-columns:1fr 1fr;} }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
 
   .progress-note{font-family:"Caveat","Figtree",cursive; font-size:1.9rem; line-height:1; color:var(--accent); font-weight:700; margin:0 0 16px; display:flex; align-items:center; gap:10px;}
   .progress-note::after{content:""; flex:1; height:1px; background:var(--line);}
@@ -149,6 +166,7 @@
     <a class="headlink" href="#howto">How to add to your phone →</a>
   </header>
 
+  <main>
   <section class="hero">
     <div class="eyebrow">FREE · PRIVATE · RUNS ON YOUR PHONE</div>
     <h1>Simple tools that make <span class="script">the good stuff</span> add up.</h1>
@@ -159,6 +177,16 @@
       <span class="pill">🔄 Optional sync between phones</span>
       <span class="pill">🎁 Fully customizable</span>
     </div>
+    <nav class="chooser" aria-label="Find the tool for your child's age">
+      <p class="cq">How old is your child?</p>
+      <div class="copts">
+        <a class="copt" href="#tool-points"><span class="ca">Ages 3–8</span><span class="cn">Points &amp; Prize Jar</span></a>
+        <a class="copt" href="#tool-wheel"><span class="ca">Ages 3–11</span><span class="cn">Prize Wheel</span></a>
+        <a class="copt" href="#tool-game"><span class="ca">Ages 8–13</span><span class="cn">Game Time</span></a>
+        <a class="copt" href="#tool-allow"><span class="ca">Ages 13+</span><span class="cn">Weekly Allowance</span></a>
+      </div>
+      <p class="installnote">📱 Before you start: <a href="#howto">add the tool to your Home Screen</a>. On iPhone, that's what keeps your data from being erased.</p>
+    </nav>
   </section>
 
   <div class="progress-note">Tools that grow with your child</div>
@@ -166,7 +194,7 @@
   <div class="tools">
 
     <!-- POINTS -->
-    <article class="tool t-jar">
+    <article class="tool t-jar" id="tool-points">
       <div class="motif">
         <div class="m-jar">
           <div class="lid"></div>
@@ -189,7 +217,7 @@
     </article>
 
     <!-- PRIZE WHEEL -->
-    <article class="tool t-wheel">
+    <article class="tool t-wheel" id="tool-wheel">
       <div class="motif">
         <div class="m-wheel"><div class="wh"></div><div class="hb"></div><div class="pt"></div></div>
       </div>
@@ -206,7 +234,7 @@
     </article>
 
     <!-- GAME TIME -->
-    <article class="tool t-game">
+    <article class="tool t-game" id="tool-game">
       <div class="motif">
         <div class="m-game">
           <div class="scr"><div class="t">45:00</div></div>
@@ -227,7 +255,7 @@
     </article>
 
     <!-- ALLOWANCE -->
-    <article class="tool t-allow">
+    <article class="tool t-allow" id="tool-allow">
       <div class="motif">
         <div class="m-allow"><div class="coins">
           <span class="cn" style="top:40px"><b>$</b></span>
@@ -275,7 +303,7 @@
           <li>Tap the <b>Share</b> button (the square with an up arrow).</li>
           <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
         </ol>
-        <p class="warn"><b>Important:</b> always open the tool from its Home Screen icon. If you use it in a regular Safari tab, iPhone can erase your saved points after about a week without a visit.</p>
+        <p class="warn"><b>Important:</b> always open the tool from its Home Screen icon. If you use it in a regular Safari tab, iPhone erases its saved data after 7 days without a visit. The Home Screen app and Safari don't share data, so if you already set things up in Safari, use ⚙️ Settings → Save backup there, then Restore backup in the Home Screen app.</p>
       </div>
       <div>
         <h4>🤖 Android</h4>
@@ -287,6 +315,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="privacy">
