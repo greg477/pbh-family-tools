@@ -18,9 +18,13 @@
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
 <title>Prize Wheel</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+@font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");}
+</style>
 <style>
   :root{
     /* Perspective Behavioral Health palette, as in the hub and the other apps:
@@ -127,6 +131,10 @@
   .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Figtree"; font-weight:700; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,var(--navy-light),var(--navy)); box-shadow:0 6px 0 var(--navy-deep), var(--shadow); cursor:pointer;}
   .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--navy-deep), var(--shadow-sm);}
   .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
+  /* out of spins: not broken, just waiting — calm teal, no grey-out */
+  .spinbtn.nospins:disabled{filter:none; background:var(--teal-wash); color:var(--teal-dark); box-shadow:0 6px 0 var(--teal-light), var(--shadow-sm); font-size:1.35rem;}
+  .ptrcap{text-align:center; font-weight:700; color:var(--ink); font-size:1.05rem; min-height:1.5em; margin:8px 0 -6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .spinsleft{text-align:center; font-family:"Figtree"; font-weight:700; color:var(--ink-soft); min-height:1.6em;}
   .spinsleft .gh{display:block; font-size:.85em; opacity:.8; margin-top:2px;}
   .spinsleft b{color:var(--accent); font-size:1.15rem;}
@@ -223,9 +231,9 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" role="main">
   <div class="topbar">
-    <div class="title"><span aria-hidden="true" id="titleEmoji">🎡</span><span id="wheelTitle">Prize Wheel</span></div>
+    <div class="title" role="heading" aria-level="1"><span aria-hidden="true" id="titleEmoji">🎡</span><span id="wheelTitle">Prize Wheel</span></div>
     <div style="display:flex; gap:8px">
       <button class="gear" id="soundBtn" aria-label="Sound on">🔊</button>
       <button class="gear" id="gear" aria-label="Parent settings">⚙️</button>
@@ -266,6 +274,7 @@
     </div>
   </div>
 
+  <div class="ptrcap" id="ptrCap" aria-hidden="true"></div>
   <button class="spinbtn" id="spinBtn">SPIN!</button>
   <div class="spinsleft" id="spinsLeft"></div>
   <div class="last" id="lastResult" aria-live="polite"></div>
@@ -339,6 +348,8 @@
    - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
    - PBHUI.askText() : in-app text prompt (replaces prompt()).
    - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - PBHUI.homeScreenNudge() : iPhone banner — Safari erases data after 7 days.
+   - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
    Each app sets window.PBHUI_CFG before this runs (button classes, colours).
@@ -395,7 +406,8 @@ const PBHUI=(()=>{
       if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
       if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
     });
-    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab");
+      const pr=t.parentElement; if(pr&&!pr.hasAttribute("role")) pr.setAttribute("role","tablist"); });
     root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
     root.querySelectorAll("div.sw").forEach(sw=>{
       if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
@@ -486,7 +498,77 @@ const PBHUI=(()=>{
     ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
     ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
   }
-  return {ask,askText,undo};
+  /** iPhone/iPad: Safari erases a site's saved data after 7 days without a visit.
+      An app opened from the Home Screen is exempt, so nudge parents there.
+      what = what would be lost, e.g. "points". Shown until it runs from the Home Screen;
+      "Later" hides it for this visit only. */
+  function homeScreenNudge(what){
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+    const ua=navigator.userAgent||"";
+    const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    const home=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+    if(!ios||home) return;
+    try{ if(sessionStorage.getItem("pbh-a2hs-later")) return; }catch(e){}
+    const st=document.createElement("style");
+    st.textContent=`.pbhui-a2hs{margin:10px 12px 0; padding:14px 16px; border-radius:14px; background:${C.toastBg}; color:${C.toastFg};
+      font-family:inherit; font-size:.92rem; line-height:1.45; box-shadow:0 6px 18px rgba(0,0,0,.18); position:relative; z-index:5;}
+    .pbhui-a2hs b{display:block; font-size:1rem; margin-bottom:4px;}
+    .pbhui-a2hs ol{margin:8px 0 0 20px; padding:0;} .pbhui-a2hs li{margin:3px 0;}
+    .pbhui-a2hs .pbhui-a2hs-row{display:flex; gap:8px; margin-top:10px;}
+    .pbhui-a2hs button{min-height:44px; padding:0 16px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer;
+      border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit;}
+    .pbhui-a2hs button.go{background:${C.toastFg}; color:${C.toastBg}; border-color:transparent;}`;
+    document.head.appendChild(st);
+    const b=document.createElement("div"); b.className="pbhui-a2hs"; b.setAttribute("role","region"); b.setAttribute("aria-label","Keep your data safe");
+    b.innerHTML=`<b>⚠️ Add this to your Home Screen</b><span></span>
+      <ol hidden><li>Tap <strong>Share</strong> (the square with an up arrow).</li><li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>From now on, open it from the new icon.</li><li>Already set things up here? Save a backup in ⚙️ Settings first, then restore it in the Home Screen app. The two don't share data.</li></ol>
+      <div class="pbhui-a2hs-row"><button type="button" class="go">Show me how</button><button type="button">Later</button></div>`;
+    b.querySelector("span").textContent=`In Safari, iPhone erases your ${what||"saved data"} if the app isn't opened for 7 days. From the Home Screen, it's kept.`;
+    const [how,later]=b.querySelectorAll("button");
+    how.onclick=()=>{ b.querySelector("ol").hidden=false; how.remove(); later.textContent="Got it"; };
+    later.onclick=()=>{ try{ sessionStorage.setItem("pbh-a2hs-later","1"); }catch(e){} b.remove(); };
+    document.body.insertBefore(b,document.body.firstChild);
+  }
+  /** "Save backup / Restore backup" block for Settings.
+      o = {app, file, get(), check(state)→bool, restore(state), toast(msg)} */
+  function backupTools(parent,o){
+    const K="pbh-backup-at:"+o.app;
+    const last=()=>{ try{ const t=+localStorage.getItem(K); return t?new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"never"; }catch(e){ return "never"; } };
+    const w=document.createElement("div"); w.className="pbhui-backup"; w.style.marginTop="18px";
+    w.innerHTML=`<label style="display:block;font-weight:700;margin:0 0 6px">Backup</label>
+      <p style="margin:0 0 10px;font-size:.88rem;line-height:1.45;opacity:.8"></p>
+      <div class="row"><button type="button" class="${C.ghost}">Save backup</button><button type="button" class="${C.ghost}">Restore backup</button></div>
+      <input type="file" accept="application/json,.json" hidden/>`;
+    const p=w.querySelector("p"), [sv,rs]=w.querySelectorAll("button"), inp=w.querySelector("input");
+    const note=()=>{ p.textContent="Everything is saved on this phone only. Save a backup file now and then, to keep a copy or move to a new phone. Last backup: "+last()+"."; };
+    note();
+    sv.onclick=async()=>{
+      const name=`${o.file}-backup-${new Date().toISOString().slice(0,10)}.json`;
+      const blob=new Blob([JSON.stringify({app:o.app,v:1,savedAt:new Date().toISOString(),state:o.get()},null,2)],{type:"application/json"});
+      const done=()=>{ try{ localStorage.setItem(K,String(Date.now())); }catch(e){} note(); };
+      try{
+        const f=new File([blob],name,{type:"application/json"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); done(); return; }
+      }catch(e){ if(e&&e.name==="AbortError") return; }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.hidden=true; a.tabIndex=-1; a.textContent=name;
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done();
+    };
+    rs.onclick=()=>inp.click();
+    inp.onchange=()=>{ const f=inp.files[0]; inp.value=""; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=async()=>{
+        let s=null, when="";
+        try{ const j=JSON.parse(rd.result); if(j&&j.app&&j.app!==o.app) throw 0; s=j&&j.app===o.app?j.state:j; when=j&&j.savedAt?new Date(j.savedAt).toLocaleDateString():""; if(!o.check(s)) throw 0; }
+        catch(e){ o.toast("That file isn't a backup from this app"); return; }
+        if(!await ask({title:"Replace everything with the backup?",body:"What's in this app on this phone now is replaced by the backup"+(when?" from "+when:"")+". If Family Sync is on, the restored copy syncs to the other phones.",ok:"Restore backup"})) return;
+        o.restore(s); o.toast("Backup restored");
+      };
+      rd.readAsText(f);
+    };
+    parent.appendChild(w);
+  }
+  return {ask,askText,undo,homeScreenNudge,backupTools};
 })();
 </script>
 <script>
@@ -618,13 +700,15 @@ function drawWheel(){
       const cw=0.58, cap=Math.min(15,R*0.48*rad*0.55), floor=12.5, name=s.name.trim();   // 12.5 units ≈ 12px on a phone
       let fs=Math.max(8.5,Math.min(cap,room/(Math.max(1,name.length)*cw)));   // first guess
       const t=el("text",{transform:`translate(0 ${-inner.toFixed(1)}) rotate(-90)`,"text-anchor":"start","dominant-baseline":"central","font-size":fs.toFixed(1),fill:tc,class:"slicetxt"},lg);
+      t.dataset.mid=mid.toFixed(3); t.dataset.inner=inner.toFixed(1);
       t.textContent=name;
       let len=0; try{ len=t.getComputedTextLength(); }catch(e){}
       if(len>0){
         // measured: scale to fill the room (never above the slice-width cap), then trim only if the floor still overflows
         fs=Math.max(floor,Math.min(cap,Math.floor(fs*room*0.98/len*10)/10)); t.setAttribute("font-size",fs.toFixed(1));
-        let n=name.length;
-        while(n>4&&t.getComputedTextLength()>room){ n--; t.textContent=shorten(name,n); }
+        // still too long at the smallest readable size: no clipped "Pick the mu…" label; the emoji and
+        // the caption under the wheel (#ptrCap) name the prize instead
+        if(t.getComputedTextLength()>room) t.dataset.nofit="1";
       }else{
         t.textContent=shorten(name,Math.max(4,Math.floor(room/(fs*cw))));   // wheel hidden: fall back to the estimate
       }
@@ -632,13 +716,23 @@ function drawWheel(){
     const [px,py]=polar(R-3,start);
     if(segs.length>1) el("circle",{cx:px.toFixed(2),cy:py.toFixed(2),r:3.4,fill:"#fff",stroke:"#1E2640","stroke-width":1.5},pegs);
   });
+  // all-or-none: a wheel with one or two stray labels looks broken, so if any name doesn't fit, show emoji only
+  if(g.querySelector(".slicetxt[data-nofit]")) g.querySelectorAll(".slicetxt[data-mid]").forEach(t=>t.remove());
   setRot(w.rot);
 }
 let rotNow=0;
 function setRot(deg){ rotNow=deg; $("#wheelG").setAttribute("transform",`rotate(${deg})`); $("#pegs").setAttribute("transform",`rotate(${deg})`);
   // keep each prize emoji upright for the child, like gondolas on a Ferris wheel
   const cy=(-R*0.83).toFixed(1);
-  document.querySelectorAll("#wheelG .slice-emo").forEach(e=>e.setAttribute("transform",`rotate(${(-(+e.dataset.mid)-deg).toFixed(2)} 0 ${cy})`)); }
+  document.querySelectorAll("#wheelG .slice-emo").forEach(e=>e.setAttribute("transform",`rotate(${(-(+e.dataset.mid)-deg).toFixed(2)} 0 ${cy})`));
+  // labels on the left half would read upside-down: turn them to read from the rim inward instead
+  document.querySelectorAll("#wheelG .slicetxt[data-mid]").forEach(t=>{
+    const a=(((+t.dataset.mid)+deg)%360+360)%360, flip=a>180&&a<360;
+    if(t._flip===flip) return; t._flip=flip;
+    t.setAttribute("transform",`translate(0 ${-t.dataset.inner}) rotate(${flip?90:-90})`); t.setAttribute("text-anchor",flip?"end":"start"); });
+  // name the slice under the pointer (the slice labels can be short or absent)
+  const cap=$("#ptrCap"); if(cap){ const i=segs.length>1?segAt(deg):-1;
+    if(cap._i!==i){ cap._i=i; const sg=segs[i]; cap.textContent=sg?`${sg.s.emoji||"🎁"} ${sg.s.name||""}`.trim():""; } } }
 /* Which segment sits under the pointer at a given wheel rotation. */
 function segAt(rot){
   const a=((-rot)%360+360)%360;
@@ -976,12 +1070,14 @@ function renderControls(){
   $("#soundBtn").textContent=state.sound?"🔊":"🔇"; $("#soundBtn").setAttribute("aria-label",state.sound?"Sound on (tap to mute)":"Sound off (tap to turn on)");
   document.querySelectorAll("#vizSeg button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===w.style); b.disabled=spinning; b.setAttribute("aria-pressed",b.dataset.v===w.style); });
   btn.disabled=spinning||activeSlices(w).length<2||(w.useSpins&&w.spins<=0);
+  const none=!spinning&&w.useSpins&&w.spins<=0&&activeSlices(w).length>=2;
+  btn.classList.toggle("nospins",none); if(none) btn.textContent=w.history.length?"Earn another spin ⭐":"Earn a spin ⭐";
   lever.classList.toggle("off",btn.disabled);
-  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:(w.history.length?"No spins left — earn another one!":"Earn your first spin! <span class=\"gh\">Grown-ups: add spins in ⚙️ settings.</span>")):"";
+  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"<span class=\"gh\">Grown-ups: add spins in ⚙️ settings.</span>"):"";
 }
 function renderAll(){
   const slots=cur().style==="slots";
-  $("#stage").style.display=slots?"none":"";
+  $("#stage").style.display=slots?"none":""; $("#ptrCap").style.display=slots?"none":""; $("#ptrCap")._i=undefined;
   $("#slotStage").style.display=slots?"":"none";
   renderChips(); drawWheel(); if(slots) drawSlots(); renderControls(); const h=cur().history; const l=h[h.length-1]; $("#lastResult").textContent=l?`Last spin: ${l.emoji||""} ${l.name}`:""; }
 
@@ -1191,6 +1287,7 @@ if(!state.current||!state.wheels.some(w=>w.id===state.current)){ state.current=s
 save();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!spinning) drawWheel(); });
 renderAll();
+PBHUI.homeScreenNudge("wheels, prizes and spins");
 /* test hook: lets automated checks confirm the picker and the landing agree */
 window.__prizeWheel={weightedPick,layout,segAt,cur,makeGrid,get rot(){return rotNow;},get grid(){return slotGrid;},get row(){return slotRow;}};
 </script>

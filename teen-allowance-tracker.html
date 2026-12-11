@@ -7,15 +7,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Allowance" />
 <meta name="theme-color" content="#121829" />
 <title>Allowance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Figtree:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+@font-face{font-family:"Space Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/space-mono-latin-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Space Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-mono-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
+</style>
 <style>
   :root{
     --bg:#121829; --bg2:#182038; --panel:#1F2843; --panel-hi:#2A3556; --line:rgba(255,255,255,.08);
@@ -27,6 +33,7 @@
     --shadow:0 14px 40px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  button,a,input,select,label,.earn,.loseitem{touch-action:manipulation;}   /* no double-tap zoom on fast taps; pinch-zoom still works */
   html,body{margin:0;height:100%;}
   body{font-family:"Figtree",system-ui,sans-serif;color:var(--text);
     background-color:var(--bg);
@@ -191,9 +198,9 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" role="main">
   <div class="top">
-    <div class="who"><span class="nm grotesk" id="nameLabel">Allowance</span></div>
+    <div class="who" role="heading" aria-level="1"><span class="nm grotesk" id="nameLabel">Allowance</span></div>
     <div style="display:flex;align-items:center;gap:8px;">
       <span class="pbhs-pill" id="pbhsPill" hidden></span>
       <button class="gear" id="gearBtn" aria-label="Parent settings">⚙️</button>
@@ -304,6 +311,8 @@
    - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
    - PBHUI.askText() : in-app text prompt (replaces prompt()).
    - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - PBHUI.homeScreenNudge() : iPhone banner — Safari erases data after 7 days.
+   - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
    Each app sets window.PBHUI_CFG before this runs (button classes, colours).
@@ -360,7 +369,8 @@ const PBHUI=(()=>{
       if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
       if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
     });
-    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab");
+      const pr=t.parentElement; if(pr&&!pr.hasAttribute("role")) pr.setAttribute("role","tablist"); });
     root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
     root.querySelectorAll("div.sw").forEach(sw=>{
       if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
@@ -451,7 +461,77 @@ const PBHUI=(()=>{
     ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
     ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
   }
-  return {ask,askText,undo};
+  /** iPhone/iPad: Safari erases a site's saved data after 7 days without a visit.
+      An app opened from the Home Screen is exempt, so nudge parents there.
+      what = what would be lost, e.g. "points". Shown until it runs from the Home Screen;
+      "Later" hides it for this visit only. */
+  function homeScreenNudge(what){
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+    const ua=navigator.userAgent||"";
+    const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    const home=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+    if(!ios||home) return;
+    try{ if(sessionStorage.getItem("pbh-a2hs-later")) return; }catch(e){}
+    const st=document.createElement("style");
+    st.textContent=`.pbhui-a2hs{margin:10px 12px 0; padding:14px 16px; border-radius:14px; background:${C.toastBg}; color:${C.toastFg};
+      font-family:inherit; font-size:.92rem; line-height:1.45; box-shadow:0 6px 18px rgba(0,0,0,.18); position:relative; z-index:5;}
+    .pbhui-a2hs b{display:block; font-size:1rem; margin-bottom:4px;}
+    .pbhui-a2hs ol{margin:8px 0 0 20px; padding:0;} .pbhui-a2hs li{margin:3px 0;}
+    .pbhui-a2hs .pbhui-a2hs-row{display:flex; gap:8px; margin-top:10px;}
+    .pbhui-a2hs button{min-height:44px; padding:0 16px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer;
+      border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit;}
+    .pbhui-a2hs button.go{background:${C.toastFg}; color:${C.toastBg}; border-color:transparent;}`;
+    document.head.appendChild(st);
+    const b=document.createElement("div"); b.className="pbhui-a2hs"; b.setAttribute("role","region"); b.setAttribute("aria-label","Keep your data safe");
+    b.innerHTML=`<b>⚠️ Add this to your Home Screen</b><span></span>
+      <ol hidden><li>Tap <strong>Share</strong> (the square with an up arrow).</li><li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>From now on, open it from the new icon.</li><li>Already set things up here? Save a backup in ⚙️ Settings first, then restore it in the Home Screen app. The two don't share data.</li></ol>
+      <div class="pbhui-a2hs-row"><button type="button" class="go">Show me how</button><button type="button">Later</button></div>`;
+    b.querySelector("span").textContent=`In Safari, iPhone erases your ${what||"saved data"} if the app isn't opened for 7 days. From the Home Screen, it's kept.`;
+    const [how,later]=b.querySelectorAll("button");
+    how.onclick=()=>{ b.querySelector("ol").hidden=false; how.remove(); later.textContent="Got it"; };
+    later.onclick=()=>{ try{ sessionStorage.setItem("pbh-a2hs-later","1"); }catch(e){} b.remove(); };
+    document.body.insertBefore(b,document.body.firstChild);
+  }
+  /** "Save backup / Restore backup" block for Settings.
+      o = {app, file, get(), check(state)→bool, restore(state), toast(msg)} */
+  function backupTools(parent,o){
+    const K="pbh-backup-at:"+o.app;
+    const last=()=>{ try{ const t=+localStorage.getItem(K); return t?new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"never"; }catch(e){ return "never"; } };
+    const w=document.createElement("div"); w.className="pbhui-backup"; w.style.marginTop="18px";
+    w.innerHTML=`<label style="display:block;font-weight:700;margin:0 0 6px">Backup</label>
+      <p style="margin:0 0 10px;font-size:.88rem;line-height:1.45;opacity:.8"></p>
+      <div class="row"><button type="button" class="${C.ghost}">Save backup</button><button type="button" class="${C.ghost}">Restore backup</button></div>
+      <input type="file" accept="application/json,.json" hidden/>`;
+    const p=w.querySelector("p"), [sv,rs]=w.querySelectorAll("button"), inp=w.querySelector("input");
+    const note=()=>{ p.textContent="Everything is saved on this phone only. Save a backup file now and then, to keep a copy or move to a new phone. Last backup: "+last()+"."; };
+    note();
+    sv.onclick=async()=>{
+      const name=`${o.file}-backup-${new Date().toISOString().slice(0,10)}.json`;
+      const blob=new Blob([JSON.stringify({app:o.app,v:1,savedAt:new Date().toISOString(),state:o.get()},null,2)],{type:"application/json"});
+      const done=()=>{ try{ localStorage.setItem(K,String(Date.now())); }catch(e){} note(); };
+      try{
+        const f=new File([blob],name,{type:"application/json"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); done(); return; }
+      }catch(e){ if(e&&e.name==="AbortError") return; }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.hidden=true; a.tabIndex=-1; a.textContent=name;
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done();
+    };
+    rs.onclick=()=>inp.click();
+    inp.onchange=()=>{ const f=inp.files[0]; inp.value=""; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=async()=>{
+        let s=null, when="";
+        try{ const j=JSON.parse(rd.result); if(j&&j.app&&j.app!==o.app) throw 0; s=j&&j.app===o.app?j.state:j; when=j&&j.savedAt?new Date(j.savedAt).toLocaleDateString():""; if(!o.check(s)) throw 0; }
+        catch(e){ o.toast("That file isn't a backup from this app"); return; }
+        if(!await ask({title:"Replace everything with the backup?",body:"What's in this app on this phone now is replaced by the backup"+(when?" from "+when:"")+". If Family Sync is on, the restored copy syncs to the other phones.",ok:"Restore backup"})) return;
+        o.restore(s); o.toast("Backup restored");
+      };
+      rd.readAsText(f);
+    };
+    parent.appendChild(w);
+  }
+  return {ask,askText,undo,homeScreenNudge,backupTools};
 })();
 </script>
 <script>
@@ -663,6 +743,9 @@ function buildWeek(){
   // PIN
   add(c,`<div class="field" style="margin-top:6px"><label>Parent PIN (blank = no lock)</label><input type="password" id="pinSet" inputmode="numeric" autocomplete="off" value="${esc(cfg.pin)}" placeholder="e.g. 1234"/></div>`);
   c.querySelector("#pinSet").oninput=e=>{cfg.pin=e.target.value.trim();persist();};
+  PBHUI.backupTools(c,{app:"pbh-allowance",file:"allowance",toast,get:()=>state,
+    check:s=>!!s&&typeof s==="object"&&!!s.config&&typeof s.config==="object"&&!!s.week&&typeof s.week==="object",
+    restore:s=>{ state=JSON.parse(JSON.stringify(normalize(s))); rollDayMaybe(state); persist(); render(); buildWeek(); }});
 }
 function buildItems(kind){
   const c=$("#tab-"+kind); c.innerHTML="";
@@ -1249,6 +1332,7 @@ const PBHSync=(()=>{
 function init(){
   state=JSON.parse(JSON.stringify(normalize(localLoad()))); rollDayMaybe(state); render();
   PBHSync.boot();
+  if(!IS_CHILD) PBHUI.homeScreenNudge("allowance balance and log");
 }
 init();
 </script>

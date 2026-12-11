@@ -7,16 +7,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Game Time" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#121829" />
 <title>Game Time</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2");}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
+</style>
 <style>
   :root{
     --bg:#121829; --bg2:#182038; --panel:#1F2843; --panel-hi:#2A3556;
@@ -24,11 +31,14 @@
     --cyan:#7DB4F5; --cyan-deep:#2F5FA8;
     --lime:#AEE1D2; --lime-deep:#3AA7A3;   /* mint: the accent for earned time */
     --red:#F43F5E; --red-deep:#9F1239;
+    --red-text:#FB7185;   /* red for text on the navy panels: 5.4:1 (--red is 4.0:1, below AA) */
+    --red-btn:#E11D48;    /* red behind white text: 4.7:1 */
     --amber:#FBBF24;
     --text:#EEF2FA; --muted:#9FB0C8;
     --shadow:0 12px 34px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  button,a,input,select,label,.earn,.loseitem{touch-action:manipulation;}   /* no double-tap zoom on fast taps; pinch-zoom still works */
   html,body{margin:0; height:100%;}
   body{
     font-family:"Figtree", system-ui, sans-serif; color:var(--text);
@@ -73,7 +83,7 @@
     display:flex; align-items:center; justify-content:center; gap:10px;}
   .playbtn:active{transform:scale(.98);}
   .playbtn.go{background:linear-gradient(180deg,var(--cyan),var(--cyan-deep)); color:#0B1A33;}
-  .playbtn.stop{background:linear-gradient(180deg,var(--red),var(--red-deep)); color:#fff;}
+  .playbtn.stop{background:linear-gradient(180deg,var(--red-btn),var(--red-deep)); color:#fff;}
   .livedot{width:11px; height:11px; border-radius:50%; background:#fff; animation:pulse 1s infinite;}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
@@ -81,7 +91,7 @@
   .lbl{font-family:"Caveat","Figtree",cursive; font-size:1.65rem; line-height:1; font-weight:700; color:#9CC3F7;
     margin:10px 4px 11px; display:flex; align-items:center; gap:10px;}
   .lbl::after{content:""; flex:1; height:1px; background:var(--line);}
-  .lbl.accent-earn{color:var(--lime);} .lbl.accent-lose{color:var(--red);}
+  .lbl.accent-earn{color:var(--lime);} .lbl.accent-lose{color:var(--red-text);}
 
   .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:20px;}
   .earn{position:relative; text-align:left; background:var(--panel); border:1px solid var(--line);
@@ -94,11 +104,11 @@
 
   .lose{display:flex; flex-direction:column; gap:8px; margin-bottom:18px;}
   .loseitem{display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line);
-    border-left:3px solid var(--red); border-radius:13px; padding:12px 14px; cursor:pointer; transition:transform .08s;}
+    border-left:3px solid var(--red); border-radius:13px; padding:12px 14px; color:var(--text); cursor:pointer; transition:transform .08s;}
   .loseitem:active{transform:scale(.985);}
   .loseitem .emoji{font-size:1.35rem; width:30px; text-align:center;}
-  .loseitem .nm{flex:1; font-weight:500; font-size:.96rem;}
-  .loseitem .amt{font-family:"Chakra Petch"; font-weight:700; color:var(--red); font-size:.98rem;}
+  .loseitem .nm{flex:1; text-align:left; font-weight:500; font-size:.96rem;}
+  .loseitem .amt{font-family:"Chakra Petch"; font-weight:700; color:var(--red-text); font-size:.98rem;}
 
   .disabled{opacity:.4; pointer-events:none;}
   .gamingnote{text-align:center; color:var(--muted); font-size:.9rem; margin:2px 0 18px;}
@@ -110,7 +120,7 @@
   .float{position:absolute; left:50%; top:34%; transform:translateX(-50%); font-family:"Chakra Petch"; font-weight:700;
     font-size:1.5rem; padding:2px 12px; border-radius:10px; animation:fl 1s ease-out forwards;}
   .float.up{color:#0E2E2A; background:var(--lime);}
-  .float.down{color:#fff; background:var(--red);}
+  .float.down{color:#fff; background:var(--red-btn);}
   @keyframes fl{0%{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-56px)}}
 
   /* modal */
@@ -127,7 +137,7 @@
   .btn{border:none; border-radius:13px; padding:14px; font-family:"Figtree"; font-weight:700; font-size:1rem; cursor:pointer; flex:1;}
   .btn:active{transform:scale(.97);}
   .btn.cyan{background:var(--cyan); color:#0B1A33;}
-  .btn.red{background:var(--red); color:#fff;}
+  .btn.red{background:var(--red-btn); color:#fff;}
   .btn.lime{background:var(--lime); color:#0E2E2A;}
   .btn.ghost{background:var(--panel); color:var(--text); border:1px solid var(--line);}
 
@@ -149,7 +159,7 @@
   .editrow .nm{grid-column:2 / -1;}
   .editrow .vlwrap{grid-column:2; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.875rem;}
   .editrow .vl{width:72px; text-align:center;}
-  .editrow .del{grid-column:3; width:44px; height:44px; background:transparent; border:none; border-radius:10px; color:var(--red); font-size:1.3rem; cursor:pointer;}
+  .editrow .del{grid-column:3; width:44px; height:44px; background:transparent; border:none; border-radius:10px; color:var(--red-text); font-size:1.3rem; cursor:pointer;}
   input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
   .add{width:100%; background:var(--panel); border:1px dashed var(--line); color:var(--muted); padding:12px; border-radius:13px; font-family:inherit; font-weight:600; cursor:pointer; margin-top:2px;}
@@ -163,7 +173,7 @@
   .logrow{display:flex; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.9rem;}
   .logrow .when{color:var(--muted); font-size:.76rem;}
   .logrow .d.plus{color:var(--lime); font-weight:700; font-family:"Chakra Petch";}
-  .logrow .d.minus{color:var(--red); font-weight:700; font-family:"Chakra Petch";}
+  .logrow .d.minus{color:var(--red-text); font-weight:700; font-family:"Chakra Petch";}
 
 
   /* 7-day chart (parent Log tab) — colours validated on #182038: earned #2FB0A2, lost #F43F5E */
@@ -251,9 +261,9 @@
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" role="main">
   <div class="top">
-    <div class="name"><span id="nameLabel">Game Time</span></div>
+    <div class="name" role="heading" aria-level="1"><span id="nameLabel">Game Time</span></div>
     <div class="streak" id="streakChip">🔥 0</div>
     <span class="pbhs-pill" id="pbhsPill" hidden></span><button class="gear" id="gearBtn" aria-label="Parent settings">⚙️</button>
   </div>
@@ -351,6 +361,8 @@
    - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
    - PBHUI.askText() : in-app text prompt (replaces prompt()).
    - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - PBHUI.homeScreenNudge() : iPhone banner — Safari erases data after 7 days.
+   - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
    Each app sets window.PBHUI_CFG before this runs (button classes, colours).
@@ -407,7 +419,8 @@ const PBHUI=(()=>{
       if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
       if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
     });
-    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab");
+      const pr=t.parentElement; if(pr&&!pr.hasAttribute("role")) pr.setAttribute("role","tablist"); });
     root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
     root.querySelectorAll("div.sw").forEach(sw=>{
       if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
@@ -498,7 +511,77 @@ const PBHUI=(()=>{
     ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
     ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
   }
-  return {ask,askText,undo};
+  /** iPhone/iPad: Safari erases a site's saved data after 7 days without a visit.
+      An app opened from the Home Screen is exempt, so nudge parents there.
+      what = what would be lost, e.g. "points". Shown until it runs from the Home Screen;
+      "Later" hides it for this visit only. */
+  function homeScreenNudge(what){
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+    const ua=navigator.userAgent||"";
+    const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    const home=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+    if(!ios||home) return;
+    try{ if(sessionStorage.getItem("pbh-a2hs-later")) return; }catch(e){}
+    const st=document.createElement("style");
+    st.textContent=`.pbhui-a2hs{margin:10px 12px 0; padding:14px 16px; border-radius:14px; background:${C.toastBg}; color:${C.toastFg};
+      font-family:inherit; font-size:.92rem; line-height:1.45; box-shadow:0 6px 18px rgba(0,0,0,.18); position:relative; z-index:5;}
+    .pbhui-a2hs b{display:block; font-size:1rem; margin-bottom:4px;}
+    .pbhui-a2hs ol{margin:8px 0 0 20px; padding:0;} .pbhui-a2hs li{margin:3px 0;}
+    .pbhui-a2hs .pbhui-a2hs-row{display:flex; gap:8px; margin-top:10px;}
+    .pbhui-a2hs button{min-height:44px; padding:0 16px; border-radius:10px; font:inherit; font-weight:700; cursor:pointer;
+      border:1px solid rgba(255,255,255,.35); background:transparent; color:inherit;}
+    .pbhui-a2hs button.go{background:${C.toastFg}; color:${C.toastBg}; border-color:transparent;}`;
+    document.head.appendChild(st);
+    const b=document.createElement("div"); b.className="pbhui-a2hs"; b.setAttribute("role","region"); b.setAttribute("aria-label","Keep your data safe");
+    b.innerHTML=`<b>⚠️ Add this to your Home Screen</b><span></span>
+      <ol hidden><li>Tap <strong>Share</strong> (the square with an up arrow).</li><li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>From now on, open it from the new icon.</li><li>Already set things up here? Save a backup in ⚙️ Settings first, then restore it in the Home Screen app. The two don't share data.</li></ol>
+      <div class="pbhui-a2hs-row"><button type="button" class="go">Show me how</button><button type="button">Later</button></div>`;
+    b.querySelector("span").textContent=`In Safari, iPhone erases your ${what||"saved data"} if the app isn't opened for 7 days. From the Home Screen, it's kept.`;
+    const [how,later]=b.querySelectorAll("button");
+    how.onclick=()=>{ b.querySelector("ol").hidden=false; how.remove(); later.textContent="Got it"; };
+    later.onclick=()=>{ try{ sessionStorage.setItem("pbh-a2hs-later","1"); }catch(e){} b.remove(); };
+    document.body.insertBefore(b,document.body.firstChild);
+  }
+  /** "Save backup / Restore backup" block for Settings.
+      o = {app, file, get(), check(state)→bool, restore(state), toast(msg)} */
+  function backupTools(parent,o){
+    const K="pbh-backup-at:"+o.app;
+    const last=()=>{ try{ const t=+localStorage.getItem(K); return t?new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"never"; }catch(e){ return "never"; } };
+    const w=document.createElement("div"); w.className="pbhui-backup"; w.style.marginTop="18px";
+    w.innerHTML=`<label style="display:block;font-weight:700;margin:0 0 6px">Backup</label>
+      <p style="margin:0 0 10px;font-size:.88rem;line-height:1.45;opacity:.8"></p>
+      <div class="row"><button type="button" class="${C.ghost}">Save backup</button><button type="button" class="${C.ghost}">Restore backup</button></div>
+      <input type="file" accept="application/json,.json" hidden/>`;
+    const p=w.querySelector("p"), [sv,rs]=w.querySelectorAll("button"), inp=w.querySelector("input");
+    const note=()=>{ p.textContent="Everything is saved on this phone only. Save a backup file now and then, to keep a copy or move to a new phone. Last backup: "+last()+"."; };
+    note();
+    sv.onclick=async()=>{
+      const name=`${o.file}-backup-${new Date().toISOString().slice(0,10)}.json`;
+      const blob=new Blob([JSON.stringify({app:o.app,v:1,savedAt:new Date().toISOString(),state:o.get()},null,2)],{type:"application/json"});
+      const done=()=>{ try{ localStorage.setItem(K,String(Date.now())); }catch(e){} note(); };
+      try{
+        const f=new File([blob],name,{type:"application/json"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); done(); return; }
+      }catch(e){ if(e&&e.name==="AbortError") return; }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.hidden=true; a.tabIndex=-1; a.textContent=name;
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); done();
+    };
+    rs.onclick=()=>inp.click();
+    inp.onchange=()=>{ const f=inp.files[0]; inp.value=""; if(!f) return;
+      const rd=new FileReader();
+      rd.onload=async()=>{
+        let s=null, when="";
+        try{ const j=JSON.parse(rd.result); if(j&&j.app&&j.app!==o.app) throw 0; s=j&&j.app===o.app?j.state:j; when=j&&j.savedAt?new Date(j.savedAt).toLocaleDateString():""; if(!o.check(s)) throw 0; }
+        catch(e){ o.toast("That file isn't a backup from this app"); return; }
+        if(!await ask({title:"Replace everything with the backup?",body:"What's in this app on this phone now is replaced by the backup"+(when?" from "+when:"")+". If Family Sync is on, the restored copy syncs to the other phones.",ok:"Restore backup"})) return;
+        o.restore(s); o.toast("Backup restored");
+      };
+      rd.readAsText(f);
+    };
+    parent.appendChild(w);
+  }
+  return {ask,askText,undo,homeScreenNudge,backupTools};
 })();
 </script>
 <script>
@@ -639,10 +722,17 @@ function renderAll(){renderHeader();renderHero();renderEarn();renderLose();}
 function earn(it){
   if(IS_CHILD) return;
   if(state.session){toast("Stop gaming to change time");return;}
+  const before=state.sec; let capped=false;
   state.sec += it.min*60;
-  if(state.dailyCap>0 && state.sec>state.dailyCap*60){ state.sec=state.dailyCap*60; toast("Daily max reached"); }
-  state.log.unshift({ts:Date.now(),type:"earn",name:it.name,emoji:it.emoji,delta:it.min});
+  if(state.dailyCap>0 && state.sec>state.dailyCap*60){ state.sec=state.dailyCap*60; capped=true; }
+  const applied=state.sec-before, entry={ts:Date.now(),type:"earn",name:it.name,emoji:it.emoji,delta:it.min};
+  state.log.unshift(entry);
   state.log=state.log.slice(0,200); floatFx(it.min,true); save(); renderHero();
+  // a mis-tap is fixed right here
+  PBHUI.undo("+"+it.min+"m "+(it.name||"")+(capped?" · daily max reached":""),()=>{
+    if(state.session){ toast("Stop gaming to change time"); return; }
+    state.sec=Math.max(0,state.sec-applied); const i=state.log.indexOf(entry); if(i>=0) state.log.splice(i,1);
+    save(); renderHero(); });
 }
 let pendingLose=null;
 function askLose(it){
@@ -797,6 +887,11 @@ function buildDay(){
   pf.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="password" id="pinSet" inputmode="numeric" autocomplete="off" value="${esc(state.pin)}" placeholder="e.g. 1234"/>`;
   c.appendChild(pf);
   pf.querySelector("#pinSet").oninput=e=>{state.pin=e.target.value.trim();save();};
+  PBHUI.backupTools(c,{app:"pbh-game-time",file:"game-time",toast,get:()=>state,
+    check:s=>!!s&&typeof s==="object"&&Array.isArray(s.earn)&&Array.isArray(s.lose),
+    restore:s=>{ clearInterval(sessionInterval); sessionInterval=null;
+      state=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),s,{session:null}); if(!Array.isArray(state.log)) state.log=[];
+      save(); renderAll(); buildDay(); }});
 }
 function endDay(wasGood){
   state.streak = wasGood ? state.streak+1 : 0;
@@ -1466,6 +1561,7 @@ const PBHSync=(()=>{
   }
   renderAll();
   PBHSync.boot();
+  if(!IS_CHILD) PBHUI.homeScreenNudge("banked game time and streak");
 })();
 </script>
 </body>
