@@ -16,7 +16,7 @@
 <title>Points</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root{
     /* Perspective Behavioral Health palette: navy ink and actions, blue accents, cool blue-grey grounds. Gold stays for the coins. */
@@ -55,7 +55,7 @@
   /* ===== JAR SCENE ===== */
   .scene{position:relative; display:flex; flex-direction:column; align-items:center; padding:10px 0 6px; margin-bottom:6px;}
   .ptscap{font-family:"Figtree"; font-weight:600; font-size:.8rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-soft);}
-  .total{font-family:"Figtree"; font-weight:800; font-size:3.9rem; line-height:1; color:var(--ink); margin:0 0 2px; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:10px;}
+  .total{font-family:"Figtree"; font-weight:700; font-size:3.9rem; line-height:1; color:var(--ink); margin:0 0 2px; font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:10px;}
   .total .cstar{font-size:2.2rem; color:var(--gold-deep); filter:drop-shadow(0 2px 0 var(--gold-deep));}
   .total.bump{animation:bump .5s cubic-bezier(.2,1.5,.4,1);}
   @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
@@ -120,7 +120,7 @@
   @keyframes readybob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
   .prize.ready .ptag{background:var(--grass); color:#fff;}
   .prize.locked .pemoji{filter:grayscale(.85) opacity(.6);}
-  .prize .ptag{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-family:"Figtree"; font-weight:700; font-size:.7rem; padding:2px 10px; border-radius:999px; white-space:nowrap; background:var(--panel); color:var(--ink-soft); border:2px solid #fff; box-shadow:var(--shadow-sm);}
+  .prize .ptag{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-family:"Figtree"; font-weight:700; font-size:.75rem; padding:2px 10px; border-radius:999px; white-space:nowrap; background:var(--panel); color:var(--ink-soft); border:2px solid #fff; box-shadow:var(--shadow-sm);}
   .shelf::after{content:""; position:absolute; left:0; right:0; bottom:4px; height:8px; border-radius:6px; background:linear-gradient(180deg,#CBD8EC,#A6BCDF); box-shadow:0 3px 6px rgba(30,38,64,.12);}
 
   .empty{color:var(--ink-soft); text-align:center; padding:20px; font-weight:600; width:100%;}
@@ -152,17 +152,20 @@
   .tabbar{display:flex; gap:6px; margin:2px 0 16px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line);}
   .tab{flex:1; text-align:center; padding:9px; border-radius:11px; font-family:"Figtree"; font-weight:700; font-size:.92rem; color:var(--ink-soft); cursor:pointer;}
   .tab.active{background:var(--action); color:#fff;}
-  .editrow{display:flex; gap:8px; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:8px; margin-bottom:8px;}
+  .editrow{display:grid; grid-template-columns:44px 1fr 44px; gap:8px; align-items:center; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:8px; margin-bottom:8px;}
   .editrow .em{width:44px; height:44px; font-size:1.5rem; text-align:center; padding:0;}
-  .editrow .nm{flex:1;}
-  .editrow .vl{width:62px; text-align:center;}
-  .editrow .del{background:transparent; border:none; color:var(--berry); font-size:1.5rem; cursor:pointer; width:34px;}
+  .editrow .nm{grid-column:2 / -1;}
+  .editrow .vlwrap{grid-column:2; display:flex; align-items:center; gap:8px; color:var(--ink-soft); font-size:.875rem; font-weight:600;}
+  .editrow .vl{width:72px; text-align:center;}
+  .editrow .del{grid-column:3; width:44px; height:44px; background:transparent; border:none; border-radius:10px; color:var(--berry); font-size:1.5rem; cursor:pointer;}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield;}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none; margin:0;}
   .add{width:100%; background:var(--card); border:2px dashed var(--line); color:var(--ink-soft); padding:13px; border-radius:15px; font-family:"Figtree"; font-weight:700; cursor:pointer; margin-top:2px;}
   .toggle{display:flex; align-items:center; justify-content:space-between; background:var(--card); border:2px solid var(--line); border-radius:15px; padding:14px; margin-bottom:12px;}
   .toggle .tinfo{font-size:.82rem; color:var(--ink-soft); margin-top:3px; max-width:74%; font-weight:600;}
-  .sw{width:54px; height:31px; border-radius:999px; background:#C8D3E3; position:relative; flex:0 0 auto; cursor:pointer; transition:.18s;}
-  .sw::after{content:""; position:absolute; top:3px; left:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
-  .sw.on{background:var(--grass);} .sw.on::after{left:26px;}
+  .sw{width:54px; height:31px; border-radius:999px; background:#C8D3E3; position:relative; flex:0 0 auto; cursor:pointer; transition:background-color .15s ease-out;}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:transform .15s ease-out; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .sw.on{background:var(--grass);} .sw.on::after{transform:translateX(23px);}
   .lab-h{display:block; font-size:.78rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin:8px 4px 8px; font-weight:700;}
 
   .logrow{display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-bottom:2px solid var(--line); font-size:.94rem; font-weight:600;}
@@ -171,7 +174,7 @@
   .logrow .d.plus{color:var(--grass-deep);}
   .logrow .d.minus{color:var(--berry-deep);}
 
-  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:13px 20px; border-radius:16px; font-family:"Figtree"; font-weight:700; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.22s; z-index:120; text-align:center; max-width:88%;}
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:13px 20px; border-radius:16px; font-family:"Figtree"; font-weight:700; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s ease-out, transform .2s ease-out; z-index:120; text-align:center; max-width:88%;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
 
@@ -198,14 +201,14 @@
   .kidchip.sm{padding:4px 11px 4px 4px; font-size:.9rem; box-shadow:none;}
   .kidchip.sm .kav{width:26px; height:26px; font-size:.95rem;}
   .setkids{display:flex; align-items:center; gap:7px; overflow-x:auto; margin:-6px 0 14px; padding:2px; scrollbar-width:none;}
-  .setkids .edlab{font-size:.72rem; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); font-weight:800; margin-right:2px;}
+  .setkids .edlab{font-size:.75rem; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); font-weight:700; margin-right:2px;}
   .kidrow{display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-left:6px solid var(--kid-mid); border-radius:15px; padding:10px; margin-bottom:8px;}
   .kidrow .kav{width:40px; height:40px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; font-size:1.35rem; background:var(--kid-light);}
   .kidrow .kr-t{flex:1; min-width:0;}
   .kidrow .kr-n{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.6rem; line-height:1.05; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .kidrow .kr-s{font-size:.78rem; color:var(--ink-soft); font-weight:600;}
   .kidrow .kr-e{flex:0 0 auto; padding:9px 14px; font-size:.92rem;}
-  .kidrow .del{background:transparent; border:none; color:var(--berry); font-size:1.5rem; cursor:pointer; width:30px;}
+  .kidrow .del{background:transparent; border:none; border-radius:10px; color:var(--berry); font-size:1.5rem; cursor:pointer; width:44px; height:44px; flex:0 0 auto;}
   .addform{background:var(--panel); border:2px dashed var(--line); border-radius:15px; padding:12px;}
   .startopt{width:100%; margin-bottom:8px; text-align:left; padding:11px 14px; font-size:.98rem;}
   .startopt span{display:block; font-family:"Figtree"; font-weight:600; font-size:.8rem; color:var(--ink-soft); margin-top:1px;}
@@ -216,14 +219,14 @@
   .swopt{width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px var(--line); cursor:pointer; padding:0;}
   .swopt.on{box-shadow:0 0 0 3px var(--ink);}
   .hint{font-size:.84rem; line-height:1.4; color:var(--ink-soft); font-weight:600; margin:-2px 4px 10px;}
-  .ask{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(24px); width:min(92%,440px); background:var(--ink); color:#fff; padding:12px 12px 12px 16px; border-radius:18px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.22s; z-index:121;}
+  .ask{position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(24px); width:min(92%,440px); background:var(--ink); color:#fff; padding:12px 12px 12px 16px; border-radius:18px; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:opacity .2s ease-out, transform .2s ease-out; z-index:121;}
   .ask.show{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0);}
   .ask .asktx{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:1.6rem; line-height:1.1; margin-bottom:8px;}
   .ask .askbtns{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   .askbtn{display:inline-flex; align-items:center; gap:6px; border:none; border-radius:999px; padding:6px 14px 6px 6px; background:var(--kid-light); color:var(--ink); font-family:"Figtree"; font-weight:700; font-size:.95rem; cursor:pointer; box-shadow:0 3px 0 var(--kid-deep);}
   .askbtn .aav{width:26px; height:26px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:.9rem;}
   .askbtn.done{box-shadow:none; opacity:.85; padding-left:14px;}
-  .askx{margin-left:auto; background:transparent; border:none; color:#fff; opacity:.7; font-size:1.4rem; cursor:pointer; width:34px; height:34px;}
+  .askx{margin-left:auto; background:transparent; border:none; color:#fff; opacity:.7; font-size:1.4rem; cursor:pointer; width:44px; height:44px;}
   .tab{padding:9px 2px;}
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.001ms !important; animation-iteration-count:1 !important;}
@@ -237,18 +240,18 @@
 .pbh-mark{width:30px;height:auto;flex:0 0 auto;}
 .pbh-txt{display:flex;flex-direction:column;line-height:1.3;}
 .pbh-name{font-weight:700;font-size:.84rem;color:#1E2640;letter-spacing:.2px;}
-.pbh-cc{font-size:.72rem;color:#4A5570;}
+.pbh-cc{font-size:.75rem;color:#4A5570;}
 </style>
 <style>
 .pbh-about{text-align:center;margin:16px 0 4px;padding:18px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #D9E2EF;}
 .pbh-about-mark{width:48px;height:auto;margin-bottom:8px;}
-.pbh-about-name{font-weight:800;font-size:1.02rem;color:#1E2640;letter-spacing:.2px;}
+.pbh-about-name{font-weight:700;font-size:1.02rem;color:#1E2640;letter-spacing:.2px;}
 .pbh-about-by{font-size:.92rem;color:#4A5570;margin-top:3px;}
 .pbh-about-cc{font-size:.76rem;color:#4A5570;margin-top:7px;}
 </style>
 <style>
 /* ---- PBH Family Sync (only visible to families who turn it on) ---- */
-.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid #D9E2EF;color:#4A5570;white-space:nowrap;margin-left:auto;margin-right:8px;}
+.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#FFFFFF;border:1px solid #D9E2EF;color:#4A5570;white-space:nowrap;margin-left:auto;margin-right:8px;}
 .pbhs-pill[hidden],.pbhs-err[hidden]{display:none!important;}
 .pbhs-pill .d,.pbhs-status .d{width:8px;height:8px;border-radius:50%;background:#4A5570;flex:0 0 auto;}
 .pbhs-pill.live .d,.pbhs-status.live .d{background:#3AA7A3;box-shadow:0 0 6px #3AA7A3;}
@@ -256,10 +259,10 @@
 .pbhs-pill.error .d,.pbhs-status.error .d{background:#E23A6E;}
 .pbhs-pill.connecting .d,.pbhs-status.connecting .d{background:#F2991B;animation:pbhsPulse 1s infinite;}
 @keyframes pbhsPulse{50%{opacity:.3}}
-.pbhs-title{font-weight:800;font-size:1.08rem;color:#1E2640;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
-.pbhs-tag{font-size:.64rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#FFFFFF;border:1px solid #D9E2EF;color:#4A5570;}
+.pbhs-title{font-weight:700;font-size:1.08rem;color:#1E2640;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
+.pbhs-tag{font-size:.75rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#FFFFFF;border:1px solid #D9E2EF;color:#4A5570;}
 .pbhs-note{font-size:.84rem;line-height:1.45;color:#4A5570;margin:0 2px 14px;}
-.pbhs-lab{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:#4A5570;margin:4px 2px 8px;font-weight:700;}
+.pbhs-lab{display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#4A5570;margin:4px 2px 8px;font-weight:700;}
 .pbhs-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.3rem;font-weight:700;letter-spacing:2px;text-align:center;padding:14px 10px;border-radius:13px;background:#FFFFFF;border:1px dashed #B7CAE8;color:#1E2640;margin:0 0 12px;-webkit-user-select:all;user-select:all;}
 .pbhs-status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:#1E2640;margin:0 2px 14px;}
 .pbhs-when{font-weight:500;color:#4A5570;}
@@ -269,10 +272,10 @@
 .pbhs-row{margin-bottom:10px;}
 .pbhs-cmp{display:flex;gap:10px;margin:4px 0 16px;}
 .pbhs-cmp>div{flex:1;background:#FFFFFF;border:1px solid #D9E2EF;border-radius:13px;padding:12px;text-align:center;}
-.pbhs-cmp b{display:block;font-size:.74rem;letter-spacing:.5px;text-transform:uppercase;color:#4A5570;margin-bottom:4px;}
+.pbhs-cmp b{display:block;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;color:#4A5570;margin-bottom:4px;}
 .pbhs-cmp span{font-weight:700;color:#1E2640;font-size:.92rem;}
 .pbhs-scr{background:#FFFFFF;border:1px solid #D9E2EF;border-radius:14px;padding:12px;margin:0 0 10px;}
-.pbhs-scrname{font-weight:800;color:#1E2640;margin:0 2px 10px;}
+.pbhs-scrname{font-weight:700;color:#1E2640;margin:0 2px 10px;}
   .childbanner{background:var(--panel);border:1px solid var(--accent-soft);color:var(--ink);font-weight:700;font-size:.85rem;text-align:center;padding:8px 10px;border-radius:12px;margin:0 0 10px;}
   .prize.view{cursor:default;}
 </style>
@@ -323,7 +326,7 @@
     <div class="confirm-line" id="cLine">Trade points?</div>
     <div class="confirm-cost" id="cCost"></div>
     <div class="row">
-      <button class="btn ghost" id="cCancel">Not yet</button>
+      <button class="btn ghost" id="cCancel" data-cancel>Not yet</button>
       <button class="btn primary" id="cConfirm">Yes, trade!</button>
     </div>
   </div>
@@ -354,7 +357,7 @@
       <div class="pbh-about-cc">© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
     </div>
         <div class="row" style="margin-top:14px">
-      <button class="btn ghost" id="setClose">Done</button>
+      <button class="btn ghost" id="setClose" data-cancel>Done</button>
     </div>
   </div>
 </div>
@@ -366,7 +369,7 @@
     <p class="sub" id="pinSub">Keeps settings out of little hands.</p>
     <div class="field"><input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="8" /></div>
     <div class="row">
-      <button class="btn ghost" id="pinCancel">Cancel</button>
+      <button class="btn ghost" id="pinCancel" data-cancel>Cancel</button>
       <button class="btn gold" id="pinOk">Unlock</button>
     </div>
   </div>
@@ -375,6 +378,166 @@
 <div class="toast" id="toast"></div>
 <div class="ask" id="ask" role="status"></div>
 
+<script>window.PBHUI_CFG={primary:"btn primary",danger:"btn warn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#C3D4EE"};</script>
+<script>
+/* =====================================================================
+   PBH UI helpers — shared by the PBH family tools (same code in each file)
+   © 2026 Greg Snyder, Ph.D. · Perspective Behavioral Health
+   - Sheets (.scrim.open) become real dialogs: focus moves in, Tab stays
+     inside, Escape closes, focus returns to the button that opened it.
+   - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
+   - PBHUI.askText() : in-app text prompt (replaces prompt()).
+   - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - Labels in .field blocks are tied to their inputs for screen readers;
+     div tabs and switches get keyboard access.
+   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   ===================================================================== */
+const PBHUI=(()=>{
+  const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
+  const css=document.createElement("style");
+  css.textContent=`
+  :focus-visible{outline:3px solid ${C.ring}; outline-offset:2px;}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.ring}; outline-offset:1px;}
+  .sheet:focus{outline:none;}
+  .pbhui-t{font-weight:700; font-size:1.12rem; line-height:1.3; text-align:center; margin:6px 4px 6px;}
+  .pbhui-b{text-align:center; font-size:.95rem; line-height:1.45; opacity:.8; margin:0 4px 18px;}
+  .pbhui-b:empty{display:none;}
+  .pbhui-ask .pbhui-field{margin:0 0 16px;}
+  .pbhui-ask .pbhui-field label{display:block; font-size:.875rem; font-weight:600; margin:0 0 6px;}
+  .pbhui-ask .pbhui-field input{width:100%;}
+  .pbhui-undo{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,16px); opacity:0;
+    display:flex; align-items:center; gap:8px; max-width:92%; padding:6px 6px 6px 16px; border-radius:12px; z-index:300;
+    background:${C.toastBg}; color:${C.toastFg}; font-weight:600; font-size:.95rem; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    transition:opacity .2s ease-out, transform .2s ease-out; pointer-events:none;}
+  .pbhui-undo.show{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+  .pbhui-undo span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pbhui-undo button{flex:0 0 auto; min-height:44px; min-width:64px; padding:0 14px; border:none; border-radius:9px; background:transparent;
+    color:${C.undoFg}; font:inherit; font-weight:700; cursor:pointer;}
+  @media (prefers-reduced-motion: reduce){ .pbhui-undo{transition:opacity .15s linear; transform:translate(-50%,0);} }`;
+  document.head.appendChild(css);
+
+  const FOC='button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const shown=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  const stack=[]; let seq=0;
+  const sheetOf=s=>s.querySelector(".sheet")||s.firstElementChild||s;
+
+  function opened(s){
+    const sh=sheetOf(s);
+    sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true");
+    const h=sh.querySelector("h2,h3,.pbhui-t,.cLine");
+    if(h){ if(!h.id) h.id="pbhui-h"+(++seq); sh.setAttribute("aria-labelledby",h.id); }
+    if(!sh.hasAttribute("tabindex")) sh.tabIndex=-1;
+    s._pbhOpener=document.activeElement; stack.push(s);
+    requestAnimationFrame(()=>{ if(sh.contains(document.activeElement)) return;
+      const pref=sh.querySelector("[data-autofocus]"); (pref&&shown(pref)?pref:sh).focus({preventScroll:true}); });
+  }
+  function closed(s){
+    const i=stack.indexOf(s); if(i>=0) stack.splice(i,1);
+    const o=s._pbhOpener; s._pbhOpener=null;
+    const top=stack[stack.length-1];
+    if(o&&document.contains(o)&&shown(o)&&(!top||top.contains(o))) o.focus({preventScroll:true});
+    else if(top) sheetOf(top).focus({preventScroll:true});
+  }
+  function enhance(root){
+    root.querySelectorAll(".field").forEach(f=>{
+      const lab=f.querySelector(":scope > label"); const inp=f.querySelector("input,select,textarea");
+      if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
+      if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
+    });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
+    root.querySelectorAll("div.sw").forEach(sw=>{
+      if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
+        const t=sw.parentElement&&sw.parentElement.querySelector("div > div"); if(t&&!sw.getAttribute("aria-label")) sw.setAttribute("aria-label",t.textContent.trim()); }
+      sw.setAttribute("aria-checked",sw.classList.contains("on")?"true":"false");
+    });
+  }
+  let pend=false;
+  const mo=new MutationObserver(ms=>{
+    for(const m of ms){ const t=m.target;
+      if(m.type==="attributes"&&t.classList&&t.classList.contains("scrim")){
+        const o=t.classList.contains("open");
+        if(o&&!t._pbhOpen){t._pbhOpen=true;opened(t);} else if(!o&&t._pbhOpen){t._pbhOpen=false;closed(t);}
+      }
+    }
+    if(!pend){pend=true; requestAnimationFrame(()=>{pend=false; enhance(document.body);});}
+  });
+  mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+  enhance(document.body);
+
+  document.addEventListener("keydown",e=>{
+    // keyboard for div tabs / switches
+    const a=document.activeElement;
+    if((e.key==="Enter"||e.key===" ")&&a&&a.tagName==="DIV"&&(a.getAttribute("role")==="tab"||a.getAttribute("role")==="switch")){ e.preventDefault(); a.click(); return; }
+    const s=stack[stack.length-1]; if(!s||!s.classList.contains("open")) return;
+    const sh=sheetOf(s);
+    if(e.key==="Escape"){
+      if(s.dataset.noEscape) return;
+      e.preventDefault();
+      const c=sh.querySelector("[data-cancel]")||[...sh.querySelectorAll("button")].find(b=>/^(cancel|done|close|not yet)$/i.test(b.textContent.trim()));
+      if(c) c.click(); else s.classList.remove("open");
+      return;
+    }
+    if(e.key!=="Tab") return;
+    const f=[...sh.querySelectorAll(FOC)].filter(shown); if(!f.length){e.preventDefault();sh.focus();return;}
+    const first=f[0], last=f[f.length-1];
+    if(!sh.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey&&(document.activeElement===first||document.activeElement===sh)){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  });
+
+  function dialog(build){
+    return new Promise(res=>{
+      const s=document.createElement("div"); s.className="scrim pbhui-ask"; s.style.zIndex="250";
+      const sh=document.createElement("div"); sh.className="sheet"; s.appendChild(sh);
+      const finish=v=>{ if(s._done) return; s._done=true; s.classList.remove("open"); setTimeout(()=>s.remove(),60); res(v); };
+      build(sh,finish);
+      s.addEventListener("click",e=>{ if(e.target===s) finish(null); });
+      document.body.appendChild(s); void s.offsetWidth; s.classList.add("open");
+    });
+  }
+  function buttons(sh,finish,{ok,cancel,danger},getVal){
+    const row=document.createElement("div"); row.className="row";
+    const c=document.createElement("button"); c.type="button"; c.className=C.ghost; c.textContent=cancel||"Cancel"; c.setAttribute("data-cancel","");
+    const k=document.createElement("button"); k.type="button"; k.className=danger?C.danger:C.primary; k.textContent=ok;
+    c.onclick=()=>finish(null); k.onclick=()=>finish(getVal());
+    row.append(c,k); sh.appendChild(row); return {c,k};
+  }
+  function head(sh,title,body){
+    const t=document.createElement("div"); t.className="pbhui-t"; t.textContent=title;
+    const b=document.createElement("div"); b.className="pbhui-b"; b.textContent=body||"";
+    sh.append(t,b);
+  }
+  /** Confirm. Resolves true / false. Cancel gets focus, so Enter never destroys by accident. */
+  function ask({title,body="",ok,cancel="Cancel",danger=true}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
+    }).then(v=>v===true);
+  }
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const f=document.createElement("div"); f.className="field pbhui-field";
+      const id="pbhui-f"+(++seq);
+      f.innerHTML=`<label for="${id}"></label><input type="text" id="${id}" maxlength="${maxlength}" autocomplete="off" data-autofocus/>`;
+      f.querySelector("label").textContent=label; const inp=f.querySelector("input"); inp.value=value; inp.placeholder=placeholder;
+      sh.appendChild(f);
+      const {k}=buttons(sh,finish,{ok,cancel,danger:false},()=>inp.value.trim()||null);
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); k.click(); } });
+    });
+  }
+  /** Undo toast: shows msg with an Undo button for 6 s. */
+  let ut=null, utTimer=null;
+  function undo(msg,fn){
+    if(!ut){ ut=document.createElement("div"); ut.className="pbhui-undo"; ut.setAttribute("role","status");
+      ut.innerHTML='<span></span><button type="button">Undo</button>'; document.body.appendChild(ut); }
+    ut.querySelector("span").textContent=msg;
+    ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
+    ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
+  }
+  return {ask,askText,undo};
+})();
+</script>
 <script>
 /* ---------- storage adapter ---------- */
 const KEY = "points-app-state-v1";
@@ -757,12 +920,15 @@ function buildPrizes(){
 function editRow(kind,item,i,K){
   const row=document.createElement("div"); row.className="editrow";
   const valField=kind==="b"?"val":"cost";
-  row.innerHTML=`<input class="em" type="text" value="${escapeHtml(item.emoji)}" maxlength="2" aria-label="Emoji"/><input class="nm" type="text" value="${escapeHtml(item.name)}" aria-label="Name"/><input class="vl" type="number" value="${item[valField]}" inputmode="numeric" aria-label="Points"/><button class="del" aria-label="Delete">×</button>`;
+  row.innerHTML=`<input class="em" type="text" value="${escapeHtml(item.emoji)}" maxlength="2" aria-label="Emoji"/><input class="nm" type="text" value="${escapeHtml(item.name)}" aria-label="Name"/><label class="vlwrap"><input class="vl" type="number" value="${item[valField]}" inputmode="numeric" aria-label="Points"/> points</label><button class="del" type="button" aria-label="Remove ${escapeHtml(item.name)}">×</button>`;
   const [em,nm,vl]=row.querySelectorAll("input");
   em.oninput=e=>{item.emoji=e.target.value;save();};
   nm.oninput=e=>{item.name=e.target.value;save();};
   vl.oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;if(kind==="p"||!K.responseCost)n=Math.max(0,n);item[valField]=n;save();};
-  row.querySelector(".del").onclick=()=>{ const arr=kind==="b"?K.behaviors:K.prizes; arr.splice(i,1); save(); kind==="b"?buildSetup():buildPrizes(); };
+  row.querySelector(".del").onclick=()=>{ const arr=kind==="b"?K.behaviors:K.prizes; const k=arr.indexOf(item); if(k<0) return;
+    const rebuild=()=>{ kind==="b"?buildSetup():buildPrizes(); };
+    arr.splice(k,1); save(); rebuild();
+    PBHUI.undo("Removed “"+(item.name||(kind==="b"?"behavior":"prize"))+"”",()=>{ arr.splice(Math.min(k,arr.length),0,item); save(); rebuild(); renderAll(); }); };
   return row;
 }
 function buildLog(){
@@ -774,9 +940,9 @@ function buildLog(){
   const wrap=document.createElement("div"); wrap.className="row"; wrap.style.marginTop="14px";
   const who=state.children.length>1?kidName(K)+"'s ":"";
   const clr=document.createElement("button"); clr.className="btn ghost"; clr.textContent="Clear log";
-  clr.onclick=()=>{ if(confirm("Clear "+(who||"the ")+"activity log? Points stay the same.")){ K.log=[]; save(); buildLog(); } };
+  clr.onclick=()=>PBHUI.ask({title:"Clear "+(who||"the ")+"activity log?",body:"Points stay the same.",ok:"Clear log"}).then(ok=>{ if(ok){ K.log=[]; save(); buildLog(); } });
   const rst=document.createElement("button"); rst.className="btn warn"; rst.textContent="Reset points to 0";
-  rst.onclick=()=>{ if(confirm("Set "+(who||"")+"points back to 0?")){ K.points=0; logTo(K,{ts:Date.now(),type:"spend",name:"Reset to 0",emoji:"🔄",delta:0}); save(); animateTotal(0); updateJar(true); renderPrizes(); renderKids(); } };
+  rst.onclick=()=>PBHUI.ask({title:"Reset "+(who||"")+"points to 0?",body:"Has "+K.points+" now. This is noted in the log.",ok:"Reset to 0"}).then(ok=>{ if(ok){ K.points=0; logTo(K,{ts:Date.now(),type:"spend",name:"Reset to 0",emoji:"🔄",delta:0}); save(); animateTotal(0); updateJar(true); renderPrizes(); renderKids(); } });
   wrap.appendChild(clr); wrap.appendChild(rst); c.appendChild(wrap);
 }
 
@@ -786,10 +952,10 @@ function buildKids(){
   const lab=document.createElement("label"); lab.className="lab-h"; lab.textContent="Children"; c.appendChild(lab);
   state.children.forEach(K=>{
     const r=document.createElement("div"); r.className="kidrow"; r.style.cssText=themeVars(K);
-    r.innerHTML=`${avatarHtml(K,"kav")}<div class="kr-t"><div class="kr-n">${escapeHtml(kidName(K))}</div><div class="kr-s">★ ${K.points} · ${K.behaviors.length} behaviors · ${K.prizes.length} prizes</div></div><button class="btn ghost kr-e">Edit</button>${state.children.length>1?'<button class="del" aria-label="Remove">×</button>':''}`;
+    r.innerHTML=`${avatarHtml(K,"kav")}<div class="kr-t"><div class="kr-n">${escapeHtml(kidName(K))}</div><div class="kr-s">★ ${K.points} · ${K.behaviors.length} behaviors · ${K.prizes.length} prizes</div></div><button class="btn ghost kr-e">Edit</button>${state.children.length>1?`<button class="del" type="button" aria-label="Remove ${escapeHtml(kidName(K))}">×</button>`:''}`;
     r.querySelector(".kr-e").onclick=()=>{ setKid(K.id); renderAll(); showTab("setup"); };
     const d=r.querySelector(".del");
-    if(d) d.onclick=()=>{ if(!confirm("Remove "+kidName(K)+" and their points, behaviors, prizes, and log? This can't be undone.")) return;
+    if(d) d.onclick=async()=>{ if(!await PBHUI.ask({title:"Remove "+kidName(K)+"?",body:"Their points, behaviors, prizes, and log are deleted from this phone. This can't be undone.",ok:"Remove "+kidName(K)})) return;
       const sub=K.id==="c1"?"":K.id;
       state.children=state.children.filter(x=>x!==K); if(curId===K.id) setKid(state.children[0].id);
       save(); renderAll(); buildKids(); PBHSync.dropScreen(sub); toast(kidName(K)+" removed"); };
@@ -805,7 +971,7 @@ function buildKids(){
   c.appendChild(hint);
 
   const pinF=document.createElement("div"); pinF.className="field"; pinF.style.marginTop="18px";
-  pinF.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="text" id="pinSet" inputmode="numeric" value="${escapeHtml(state.pin)}" placeholder="e.g. 1234"/>`;
+  pinF.innerHTML=`<label>Parent PIN (blank = no lock)</label><input type="password" id="pinSet" inputmode="numeric" autocomplete="off" value="${escapeHtml(state.pin)}" placeholder="e.g. 1234"/>`;
   c.appendChild(pinF);
   pinF.querySelector("#pinSet").oninput=e=>{ state.pin=e.target.value.trim(); save(); };
 }
@@ -1229,7 +1395,7 @@ const PBHSync=(()=>{
       else if(act==="copy") b.onclick=()=>copy(link,nm+" link copied");
       else if(act==="watch") b.onclick=()=>copy(location.origin+"/api/watch?s="+S.id,(many?nm+"'s w":"W")+"atch link copied");
       else if(act==="send") b.onclick=()=>share(link,(many?nm+"'s ":"Your ")+A.name+" — live view:",nm+" link copied");
-      else if(act==="off") b.onclick=()=>{ if(confirm("Turn off "+(many?nm+"'s":"the "+KID+"'s")+" screen? It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.")) busy(async()=>{ await screenOff(sub); setScr(sub,false,""); A.toast(nm+"'s screen turned off"); })(); };
+      else if(act==="off") b.onclick=()=>{ PBHUI.ask({title:"Turn off "+(many?nm+"'s":"the "+KID+"'s")+" screen?",body:"It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.",ok:"Turn off screen"}).then(ok=>{ if(ok) busy(async()=>{ await screenOff(sub); setScr(sub,false,""); A.toast(nm+"'s screen turned off"); })(); }); };
     });
   }
 
@@ -1330,7 +1496,7 @@ const PBHSync=(()=>{
       add('<div class="pbhs-title">'+h(KIDC)+'\'s screen</div><div class="pbhs-status" id="pbhsStatus"></div><div class="pbhs-err" id="pbhsErr" hidden></div>'
         +'<p class="pbhs-note">This device is a view-only screen. It shows what the parents\' phones have, and can\'t change anything.</p>'
         +'<button class="'+B.danger+' pbhs-full" id="pbhsLeave">Stop showing it on this device</button>');
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop showing the live screen on this device?")) leave(); };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop showing the live screen on this device?",ok:"Stop live screen"}).then(ok=>{ if(ok) leave(); });
       paint(); return;
     }
     if(!meta.code){
@@ -1366,7 +1532,7 @@ const PBHSync=(()=>{
       const cp=c.querySelector("#pbhsCopy"); if(cp) cp.onclick=()=>copy(pretty(meta.code),"Family code copied");
       const iv=c.querySelector("#pbhsInvite"); if(iv) iv.onclick=()=>share(link,"Join our family's "+A.name+" — open this on your phone:","Invite link copied — send it to the other parent");
       if(!meta.viewOnly){ scrEl=c.querySelector("#pbhsExtra"); paintScr(); mirror(); }
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop syncing on this phone? It keeps its current copy and works on its own again.")){ leave(); A.toast("Family Sync turned off on this phone"); } };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop syncing on this phone?",body:"It keeps its current copy and works on its own again.",ok:"Stop syncing"}).then(ok=>{ if(ok){ leave(); A.toast("Family Sync turned off on this phone"); } });
     }
     paint();
   }

@@ -15,7 +15,7 @@
 <title>Allowance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Figtree:wght@400;500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#121829; --bg2:#182038; --panel:#1F2843; --panel-hi:#2A3556; --line:rgba(255,255,255,.08);
@@ -42,14 +42,14 @@
   .weekpill{font-size:.76rem;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap;}
   .gear{background:var(--panel);border:1px solid var(--line);color:var(--muted);width:44px;height:44px;border-radius:13px;font-size:1.2rem;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;}
   .gear:active{transform:scale(.94);}
-  .synced{font-size:.68rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
+  .synced{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:5px;}
   .synced .d{width:7px;height:7px;border-radius:50%;background:var(--muted);}
   .synced.live .d{background:var(--mint);box-shadow:0 0 8px var(--mint);}
 
   /* balance hero */
   .hero{position:relative;border-radius:22px;padding:24px 22px 20px;margin-bottom:14px;overflow:hidden;
     background:linear-gradient(180deg,var(--panel-hi),var(--panel));border:1px solid var(--line);box-shadow:var(--shadow);}
-  .hero .cap{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .hero .cap{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
   .amount{font-family:"Space Mono";font-weight:700;font-size:3.7rem;line-height:1;margin:8px 0 2px;color:var(--money);letter-spacing:-1px;}
   .amount.bump{animation:bump .4s cubic-bezier(.2,1.4,.4,1);}
   .amount .cts{font-size:2rem;opacity:.8;}
@@ -67,7 +67,7 @@
   /* meters row */
   .meters{display:flex;gap:10px;margin-bottom:18px;}
   .meter{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px 14px;}
-  .meter .ml{font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .meter .ml{font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:600;}
   .meter .mv{font-family:"Figtree";font-weight:600;font-size:1.15rem;margin-top:4px;}
   .capdots{display:flex;gap:5px;margin-top:8px;}
   .capdot{width:100%;height:7px;border-radius:3px;background:rgba(255,255,255,.1);}
@@ -99,7 +99,7 @@
   .logrow .lt{display:flex;gap:9px;align-items:center;min-width:0;}
   .logrow .lt .e{flex:0 0 auto;}
   .logrow .lt .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .logrow .when{color:var(--muted);font-size:.74rem;}
+  .logrow .when{color:var(--muted);font-size:.75rem;}
   .logrow .d{font-family:"Space Mono";font-weight:700;font-size:.92rem;flex:0 0 auto;}
   .logrow .d.plus{color:var(--mint);} .logrow .d.minus{color:var(--fine);} .logrow .d.stick{color:var(--viol);}
   .undo{margin:10px auto 0;display:block;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:inherit;font-weight:600;font-size:.9rem;padding:9px 18px;border-radius:11px;cursor:pointer;}
@@ -123,25 +123,29 @@
   .tabbar{display:flex;gap:5px;margin:2px 0 16px;background:var(--panel);padding:5px;border-radius:13px;flex-wrap:wrap;}
   .tab{flex:1;text-align:center;padding:9px 4px;border-radius:9px;font-weight:600;font-size:.8rem;color:var(--muted);cursor:pointer;min-width:60px;}
   .tab.active{background:var(--panel-hi);color:var(--text);}
-  .field{margin-bottom:14px;} .field label{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .field{margin-bottom:14px;} .field label{display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600;}
   input[type=text],input[type=number],input[type=password]{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-family:inherit;font-size:1rem;padding:12px 13px;border-radius:11px;}
   input:focus{outline:2px solid var(--money);}
-  .editrow{display:flex;gap:7px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px;margin-bottom:8px;}
-  .editrow .em{width:42px;height:42px;font-size:1.3rem;text-align:center;padding:0;} .editrow .nm{flex:1;} .editrow .vl{width:66px;text-align:center;}
-  .editrow .del{background:transparent;border:none;color:var(--viol);font-size:1.3rem;cursor:pointer;width:30px;}
+  .editrow{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px;margin-bottom:8px;}
+  .editrow .em{width:44px;height:44px;font-size:1.3rem;text-align:center;padding:0;} .editrow .nm{grid-column:2 / -1;}
+  .editrow .vlwrap{grid-column:2;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.875rem;}
+  .editrow .vlwrap .prefix{display:block;width:96px;} .editrow .vl{text-align:center;}
+  .editrow .del{grid-column:3;width:44px;height:44px;background:transparent;border:none;border-radius:10px;color:var(--viol);font-size:1.3rem;cursor:pointer;}
+  input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
   .add{width:100%;background:var(--panel);border:1px dashed var(--line);color:var(--muted);padding:12px;border-radius:13px;font-family:inherit;font-weight:600;cursor:pointer;margin-top:2px;}
   .hint{font-size:.82rem;color:var(--muted);margin:2px 2px 14px;line-height:1.45;}
   .toggle{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px;}
   .toggle .ti{font-size:.8rem;color:var(--muted);margin-top:3px;max-width:74%;}
   .sw{width:50px;height:29px;border-radius:999px;background:#3A4766;position:relative;flex:0 0 auto;cursor:pointer;}
-  .sw::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.18s;}
-  .sw.on{background:var(--money);} .sw.on::after{left:24px;}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .15s ease-out;}
+  .sw.on{background:var(--money);} .sw.on::after{transform:translateX(21px);}
   .prefix{position:relative;} .prefix input{padding-left:26px;} .prefix::before{content:"$";position:absolute;left:12px;top:12px;color:var(--muted);font-family:"Space Mono";}
 
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(18px);background:var(--panel-hi);border:1px solid var(--line);color:var(--text);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.22s;z-index:80;max-width:88%;text-align:center;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(18px);background:var(--panel-hi);border:1px solid var(--line);color:var(--text);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease-out,transform .2s ease-out;z-index:80;max-width:88%;text-align:center;}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   .childbanner{background:var(--money-wash);border:1px solid rgba(125,180,245,.3);color:var(--money);font-weight:600;font-size:.82rem;text-align:center;padding:8px;border-radius:10px;margin-bottom:12px;}
-  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;}}
+  @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms !important;transition-duration:.001ms !important;}}
 </style>
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
@@ -150,18 +154,18 @@
 .pbh-mark{width:30px;height:auto;flex:0 0 auto;}
 .pbh-txt{display:flex;flex-direction:column;line-height:1.3;}
 .pbh-name{font-weight:700;font-size:.84rem;color:#EEF6F3;letter-spacing:.2px;}
-.pbh-cc{font-size:.72rem;color:#9FB0C8;}
+.pbh-cc{font-size:.75rem;color:#9FB0C8;}
 </style>
 <style>
 .pbh-about{text-align:center;margin:16px 0 4px;padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);}
 .pbh-about-mark{width:48px;height:auto;margin-bottom:8px;}
-.pbh-about-name{font-weight:800;font-size:1.02rem;color:#EEF6F3;letter-spacing:.2px;}
+.pbh-about-name{font-weight:700;font-size:1.02rem;color:#EEF6F3;letter-spacing:.2px;}
 .pbh-about-by{font-size:.92rem;color:#9FB0C8;margin-top:3px;}
 .pbh-about-cc{font-size:.76rem;color:#9FB0C8;margin-top:7px;}
 </style>
 <style>
 /* ---- PBH Family Sync (only visible to families who turn it on) ---- */
-.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;white-space:nowrap;}
+.pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;white-space:nowrap;}
 .pbhs-pill[hidden],.pbhs-err[hidden]{display:none!important;}
 .pbhs-pill .d,.pbhs-status .d{width:8px;height:8px;border-radius:50%;background:#9FB0C8;flex:0 0 auto;}
 .pbhs-pill.live .d,.pbhs-status.live .d{background:#AEE1D2;box-shadow:0 0 6px #AEE1D2;}
@@ -169,10 +173,10 @@
 .pbhs-pill.error .d,.pbhs-status.error .d{background:#FB7185;}
 .pbhs-pill.connecting .d,.pbhs-status.connecting .d{background:#FBBF24;animation:pbhsPulse 1s infinite;}
 @keyframes pbhsPulse{50%{opacity:.3}}
-.pbhs-title{font-weight:800;font-size:1.08rem;color:#EEF6F3;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
-.pbhs-tag{font-size:.64rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;}
+.pbhs-title{font-weight:700;font-size:1.08rem;color:#EEF6F3;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
+.pbhs-tag{font-size:.75rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;}
 .pbhs-note{font-size:.84rem;line-height:1.45;color:#9FB0C8;margin:0 2px 14px;}
-.pbhs-lab{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:#9FB0C8;margin:4px 2px 8px;font-weight:700;}
+.pbhs-lab{display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#9FB0C8;margin:4px 2px 8px;font-weight:700;}
 .pbhs-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.3rem;font-weight:700;letter-spacing:2px;text-align:center;padding:14px 10px;border-radius:13px;background:#1F2843;border:1px dashed rgba(255,255,255,.22);color:#EEF6F3;margin:0 0 12px;-webkit-user-select:all;user-select:all;}
 .pbhs-status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:#EEF6F3;margin:0 2px 14px;}
 .pbhs-when{font-weight:500;color:#9FB0C8;}
@@ -182,7 +186,7 @@
 .pbhs-row{margin-bottom:10px;}
 .pbhs-cmp{display:flex;gap:10px;margin:4px 0 16px;}
 .pbhs-cmp>div{flex:1;background:#1F2843;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;text-align:center;}
-.pbhs-cmp b{display:block;font-size:.74rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
+.pbhs-cmp b{display:block;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
 .pbhs-cmp span{font-weight:700;color:#EEF6F3;font-size:.92rem;}
 </style>
 </head>
@@ -223,10 +227,10 @@
   </div>
 
   <div id="parentActions">
-    <div class="lbl viol">Rule violations — fine</div>
-    <div class="list" id="violList"></div>
     <div class="lbl bonus">Caught being good — bonus</div>
     <div class="list" id="bonusList"></div>
+    <div class="lbl viol">Rule violations — fine</div>
+    <div class="list" id="violList"></div>
   </div>
 
   <div class="lbl">This week's activity</div>
@@ -248,7 +252,7 @@
     <div class="cEmoji" id="cEmoji">⚠️</div>
     <div class="cLine" id="cLine"></div>
     <div class="cSub" id="cSub"></div>
-    <div class="row"><button class="btn ghost" id="cCancel">Cancel</button><button class="btn viol" id="cOk">Confirm</button></div>
+    <div class="row"><button class="btn ghost" id="cCancel" data-cancel data-autofocus>Cancel</button><button class="btn viol" id="cOk">Apply fine</button></div>
   </div>
 </div>
 
@@ -259,8 +263,8 @@
     <p class="sub">Set the weekly amount, rules, fines, and bonuses.</p>
     <div class="tabbar">
       <div class="tab active" data-tab="week">Week</div>
-      <div class="tab" data-tab="rules">Rules</div>
       <div class="tab" data-tab="bonus">Bonuses</div>
+      <div class="tab" data-tab="rules">Rules</div>
       <div class="tab" data-tab="share">Sharing</div>
     </div>
     <div id="tab-week"></div>
@@ -273,7 +277,7 @@
       <div class="pbh-about-by">Created by <b>Greg Snyder, Ph.D.</b></div>
       <div class="pbh-about-cc">© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
     </div>
-        <div class="row" style="margin-top:14px"><button class="btn ghost" id="setClose">Done</button></div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="setClose" data-cancel>Done</button></div>
   </div>
 </div>
 
@@ -283,13 +287,173 @@
     <h2>Parent PIN</h2>
     <p class="sub">Keeps settings and fines out of the wrong hands.</p>
     <div class="field"><input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="8" /></div>
-    <div class="row"><button class="btn ghost" id="pinCancel">Cancel</button><button class="btn money" id="pinOk">Unlock</button></div>
+    <div class="row"><button class="btn ghost" id="pinCancel" data-cancel>Cancel</button><button class="btn money" id="pinOk">Unlock</button></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 
+<script>window.PBHUI_CFG={primary:"btn money",danger:"btn viol",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
+<script>
+/* =====================================================================
+   PBH UI helpers — shared by the PBH family tools (same code in each file)
+   © 2026 Greg Snyder, Ph.D. · Perspective Behavioral Health
+   - Sheets (.scrim.open) become real dialogs: focus moves in, Tab stays
+     inside, Escape closes, focus returns to the button that opened it.
+   - PBHUI.ask()     : in-app confirm (replaces the browser's confirm()).
+   - PBHUI.askText() : in-app text prompt (replaces prompt()).
+   - PBHUI.undo()    : "Removed X · Undo" toast for small deletes.
+   - Labels in .field blocks are tied to their inputs for screen readers;
+     div tabs and switches get keyboard access.
+   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   ===================================================================== */
+const PBHUI=(()=>{
+  const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
+  const css=document.createElement("style");
+  css.textContent=`
+  :focus-visible{outline:3px solid ${C.ring}; outline-offset:2px;}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.ring}; outline-offset:1px;}
+  .sheet:focus{outline:none;}
+  .pbhui-t{font-weight:700; font-size:1.12rem; line-height:1.3; text-align:center; margin:6px 4px 6px;}
+  .pbhui-b{text-align:center; font-size:.95rem; line-height:1.45; opacity:.8; margin:0 4px 18px;}
+  .pbhui-b:empty{display:none;}
+  .pbhui-ask .pbhui-field{margin:0 0 16px;}
+  .pbhui-ask .pbhui-field label{display:block; font-size:.875rem; font-weight:600; margin:0 0 6px;}
+  .pbhui-ask .pbhui-field input{width:100%;}
+  .pbhui-undo{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%,16px); opacity:0;
+    display:flex; align-items:center; gap:8px; max-width:92%; padding:6px 6px 6px 16px; border-radius:12px; z-index:300;
+    background:${C.toastBg}; color:${C.toastFg}; font-weight:600; font-size:.95rem; box-shadow:0 8px 24px rgba(0,0,0,.25);
+    transition:opacity .2s ease-out, transform .2s ease-out; pointer-events:none;}
+  .pbhui-undo.show{opacity:1; transform:translate(-50%,0); pointer-events:auto;}
+  .pbhui-undo span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pbhui-undo button{flex:0 0 auto; min-height:44px; min-width:64px; padding:0 14px; border:none; border-radius:9px; background:transparent;
+    color:${C.undoFg}; font:inherit; font-weight:700; cursor:pointer;}
+  @media (prefers-reduced-motion: reduce){ .pbhui-undo{transition:opacity .15s linear; transform:translate(-50%,0);} }`;
+  document.head.appendChild(css);
+
+  const FOC='button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const shown=el=>!!(el.offsetWidth||el.offsetHeight||el.getClientRects().length);
+  const stack=[]; let seq=0;
+  const sheetOf=s=>s.querySelector(".sheet")||s.firstElementChild||s;
+
+  function opened(s){
+    const sh=sheetOf(s);
+    sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true");
+    const h=sh.querySelector("h2,h3,.pbhui-t,.cLine");
+    if(h){ if(!h.id) h.id="pbhui-h"+(++seq); sh.setAttribute("aria-labelledby",h.id); }
+    if(!sh.hasAttribute("tabindex")) sh.tabIndex=-1;
+    s._pbhOpener=document.activeElement; stack.push(s);
+    requestAnimationFrame(()=>{ if(sh.contains(document.activeElement)) return;
+      const pref=sh.querySelector("[data-autofocus]"); (pref&&shown(pref)?pref:sh).focus({preventScroll:true}); });
+  }
+  function closed(s){
+    const i=stack.indexOf(s); if(i>=0) stack.splice(i,1);
+    const o=s._pbhOpener; s._pbhOpener=null;
+    const top=stack[stack.length-1];
+    if(o&&document.contains(o)&&shown(o)&&(!top||top.contains(o))) o.focus({preventScroll:true});
+    else if(top) sheetOf(top).focus({preventScroll:true});
+  }
+  function enhance(root){
+    root.querySelectorAll(".field").forEach(f=>{
+      const lab=f.querySelector(":scope > label"); const inp=f.querySelector("input,select,textarea");
+      if(!lab||!inp||lab.htmlFor||lab.contains(inp)||(inp.labels&&inp.labels.length)) return;
+      if(!inp.id) inp.id="pbhui-f"+(++seq); lab.htmlFor=inp.id;
+    });
+    root.querySelectorAll("div.tab:not([tabindex])").forEach(t=>{ t.tabIndex=0; t.setAttribute("role","tab"); });
+    root.querySelectorAll(".tab[role=tab]").forEach(t=>t.setAttribute("aria-selected",t.classList.contains("active")?"true":"false"));
+    root.querySelectorAll("div.sw").forEach(sw=>{
+      if(!sw.hasAttribute("tabindex")){ sw.tabIndex=0; sw.setAttribute("role","switch");
+        const t=sw.parentElement&&sw.parentElement.querySelector("div > div"); if(t&&!sw.getAttribute("aria-label")) sw.setAttribute("aria-label",t.textContent.trim()); }
+      sw.setAttribute("aria-checked",sw.classList.contains("on")?"true":"false");
+    });
+  }
+  let pend=false;
+  const mo=new MutationObserver(ms=>{
+    for(const m of ms){ const t=m.target;
+      if(m.type==="attributes"&&t.classList&&t.classList.contains("scrim")){
+        const o=t.classList.contains("open");
+        if(o&&!t._pbhOpen){t._pbhOpen=true;opened(t);} else if(!o&&t._pbhOpen){t._pbhOpen=false;closed(t);}
+      }
+    }
+    if(!pend){pend=true; requestAnimationFrame(()=>{pend=false; enhance(document.body);});}
+  });
+  mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+  enhance(document.body);
+
+  document.addEventListener("keydown",e=>{
+    // keyboard for div tabs / switches
+    const a=document.activeElement;
+    if((e.key==="Enter"||e.key===" ")&&a&&a.tagName==="DIV"&&(a.getAttribute("role")==="tab"||a.getAttribute("role")==="switch")){ e.preventDefault(); a.click(); return; }
+    const s=stack[stack.length-1]; if(!s||!s.classList.contains("open")) return;
+    const sh=sheetOf(s);
+    if(e.key==="Escape"){
+      if(s.dataset.noEscape) return;
+      e.preventDefault();
+      const c=sh.querySelector("[data-cancel]")||[...sh.querySelectorAll("button")].find(b=>/^(cancel|done|close|not yet)$/i.test(b.textContent.trim()));
+      if(c) c.click(); else s.classList.remove("open");
+      return;
+    }
+    if(e.key!=="Tab") return;
+    const f=[...sh.querySelectorAll(FOC)].filter(shown); if(!f.length){e.preventDefault();sh.focus();return;}
+    const first=f[0], last=f[f.length-1];
+    if(!sh.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
+    else if(e.shiftKey&&(document.activeElement===first||document.activeElement===sh)){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+  });
+
+  function dialog(build){
+    return new Promise(res=>{
+      const s=document.createElement("div"); s.className="scrim pbhui-ask"; s.style.zIndex="250";
+      const sh=document.createElement("div"); sh.className="sheet"; s.appendChild(sh);
+      const finish=v=>{ if(s._done) return; s._done=true; s.classList.remove("open"); setTimeout(()=>s.remove(),60); res(v); };
+      build(sh,finish);
+      s.addEventListener("click",e=>{ if(e.target===s) finish(null); });
+      document.body.appendChild(s); void s.offsetWidth; s.classList.add("open");
+    });
+  }
+  function buttons(sh,finish,{ok,cancel,danger},getVal){
+    const row=document.createElement("div"); row.className="row";
+    const c=document.createElement("button"); c.type="button"; c.className=C.ghost; c.textContent=cancel||"Cancel"; c.setAttribute("data-cancel","");
+    const k=document.createElement("button"); k.type="button"; k.className=danger?C.danger:C.primary; k.textContent=ok;
+    c.onclick=()=>finish(null); k.onclick=()=>finish(getVal());
+    row.append(c,k); sh.appendChild(row); return {c,k};
+  }
+  function head(sh,title,body){
+    const t=document.createElement("div"); t.className="pbhui-t"; t.textContent=title;
+    const b=document.createElement("div"); b.className="pbhui-b"; b.textContent=body||"";
+    sh.append(t,b);
+  }
+  /** Confirm. Resolves true / false. Cancel gets focus, so Enter never destroys by accident. */
+  function ask({title,body="",ok,cancel="Cancel",danger=true}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
+    }).then(v=>v===true);
+  }
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
+    return dialog((sh,finish)=>{ head(sh,title,body);
+      const f=document.createElement("div"); f.className="field pbhui-field";
+      const id="pbhui-f"+(++seq);
+      f.innerHTML=`<label for="${id}"></label><input type="text" id="${id}" maxlength="${maxlength}" autocomplete="off" data-autofocus/>`;
+      f.querySelector("label").textContent=label; const inp=f.querySelector("input"); inp.value=value; inp.placeholder=placeholder;
+      sh.appendChild(f);
+      const {k}=buttons(sh,finish,{ok,cancel,danger:false},()=>inp.value.trim()||null);
+      inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); k.click(); } });
+    });
+  }
+  /** Undo toast: shows msg with an Undo button for 6 s. */
+  let ut=null, utTimer=null;
+  function undo(msg,fn){
+    if(!ut){ ut=document.createElement("div"); ut.className="pbhui-undo"; ut.setAttribute("role","status");
+      ut.innerHTML='<span></span><button type="button">Undo</button>'; document.body.appendChild(ut); }
+    ut.querySelector("span").textContent=msg;
+    ut.querySelector("button").onclick=()=>{ clearTimeout(utTimer); ut.classList.remove("show"); fn(); };
+    ut.classList.add("show"); clearTimeout(utTimer); utTimer=setTimeout(()=>ut.classList.remove("show"),6000);
+  }
+  return {ask,askText,undo};
+})();
+</script>
 <script>
 /* ============================ MODE DETECTION ============================ */
 const LOCAL_KEY="teen-allowance-v1";
@@ -485,19 +649,19 @@ function buildWeek(){
   c.querySelector("#capIn").oninput=e=>{cfg.dailyFineCapCents=dollarsToCents(e.target.value);persist();};
   c.querySelector("#stepIn").oninput=e=>{cfg.fineStepCents=dollarsToCents(e.target.value);persist();};
   // adjust now
-  add(c,`<label style="display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:8px 2px 8px;font-weight:600;">Adjust balance now (have ${money(wk.balanceCents)})</label>`);
-  const adj=el(`<div class="row" style="margin-bottom:14px"><div class="prefix" style="flex:1"><input type="number" id="adjIn" step="0.01" placeholder="e.g. 2 or -2"/></div><button class="btn ghost" id="adjBtn" style="flex:0 0 92px">Apply</button></div>`);
+  add(c,`<label style="display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:8px 2px 8px;font-weight:600;">Adjust balance now (have ${money(wk.balanceCents)})</label>`);
+  const adj=el(`<div class="row" style="margin-bottom:14px"><div class="prefix" style="flex:1"><input type="number" id="adjIn" step="0.01" placeholder="e.g. 2 or -2" aria-label="Adjust balance by, in dollars"/></div><button class="btn ghost" id="adjBtn" style="flex:0 0 92px">Apply</button></div>`);
   c.appendChild(adj);
   adj.querySelector("#adjBtn").onclick=()=>{ const v=dollarsToCents(adj.querySelector("#adjIn").value); if(!v)return; mutate(s=>{ s.week.balanceCents=Math.max(0,s.week.balanceCents+v); s.week.log.unshift({ts:Date.now(),type:"adjust",name:"Manual adjust",emoji:"✏️",delta:v,stick:false,moneyApplied:true}); s.week.log=s.week.log.slice(0,120); }).then(()=>buildWeek()); };
   // new week
-  add(c,`<label style="display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:8px 2px 8px;font-weight:600;">Start a new week</label>`);
+  add(c,`<label style="display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:8px 2px 8px;font-weight:600;">Start a new week</label>`);
   add(c,`<p class="hint">Front-loads the weekly amount (${money(cfg.weekBaseCents)}), clears sticks and the daily fine, and starts a fresh log. Do this on payout day.</p>`);
   const nw=el(`<button class="btn money" id="newWeekBtn" style="margin-bottom:14px;width:100%">Pay out &amp; start new week</button>`);
   c.appendChild(nw);
   nw.querySelector? null:null;
-  nw.onclick=()=>{ if(confirm("Start a new week? This front-loads "+money(cfg.weekBaseCents)+", clears sticks, and starts a fresh log.")){ mutate(s=>{ s.week={startISO:mondayISO(),balanceCents:s.config.weekBaseCents,sticks:0,fineDate:todayISO(),fineTodayCents:0,log:[{ts:Date.now(),type:"newweek",name:"New week started",emoji:"🗓️",delta:s.config.weekBaseCents,stick:false,moneyApplied:true}]}; }).then(()=>{ $("#setScrim").classList.remove("open"); render(); toast("New week — "+money(cfg.weekBaseCents)+" loaded"); }); } };
+  nw.onclick=()=>PBHUI.ask({title:"Pay out and start a new week?",body:"Loads "+money(cfg.weekBaseCents)+", clears sticks and today's fines, and starts a fresh log. This week's log is replaced.",ok:"Start new week",danger:false}).then(ok=>{ if(ok){ mutate(s=>{ s.week={startISO:mondayISO(),balanceCents:s.config.weekBaseCents,sticks:0,fineDate:todayISO(),fineTodayCents:0,log:[{ts:Date.now(),type:"newweek",name:"New week started",emoji:"🗓️",delta:s.config.weekBaseCents,stick:false,moneyApplied:true}]}; }).then(()=>{ $("#setScrim").classList.remove("open"); render(); toast("New week — "+money(cfg.weekBaseCents)+" loaded"); }); } });
   // PIN
-  add(c,`<div class="field" style="margin-top:6px"><label>Parent PIN (blank = no lock)</label><input type="text" id="pinSet" inputmode="numeric" value="${esc(cfg.pin)}" placeholder="e.g. 1234"/></div>`);
+  add(c,`<div class="field" style="margin-top:6px"><label>Parent PIN (blank = no lock)</label><input type="password" id="pinSet" inputmode="numeric" autocomplete="off" value="${esc(cfg.pin)}" placeholder="e.g. 1234"/></div>`);
   c.querySelector("#pinSet").oninput=e=>{cfg.pin=e.target.value.trim();persist();};
 }
 function buildItems(kind){
@@ -512,15 +676,17 @@ function buildItems(kind){
 }
 function itemRow(kind,it,i,valKey){
   const row=el(`<div class="editrow">
-    <input class="em" type="text" value="${esc(it.emoji)}" maxlength="2"/>
-    <input class="nm" type="text" value="${esc(it.name)}"/>
-    <div class="prefix" style="width:74px"><input class="vl" type="number" step="0.01" value="${(it[valKey]/100).toFixed(2)}"/></div>
-    <button class="del">×</button></div>`);
+    <input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
+    <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
+    <label class="vlwrap"><span class="prefix"><input class="vl" type="number" step="0.01" inputmode="decimal" value="${(it[valKey]/100).toFixed(2)}" aria-label="${kind==="rules"?"Fine amount":"Bonus amount"}"/></span> ${kind==="rules"?"fine":"bonus"}</label>
+    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button></div>`);
   const em=row.querySelector(".em"), nm=row.querySelector(".nm"), vl=row.querySelector(".vl");
   em.oninput=e=>{it.emoji=e.target.value;persist();};
   nm.oninput=e=>{it.name=e.target.value;persist();};
   vl.oninput=e=>{it[valKey]=dollarsToCents(e.target.value);persist();};
-  row.querySelector(".del").onclick=()=>{ (kind==="rules"?state.config.rules:state.config.bonuses).splice(i,1); persist(); buildItems(kind); };
+  row.querySelector(".del").onclick=()=>{ const arr=kind==="rules"?state.config.rules:state.config.bonuses; const k=arr.indexOf(it); if(k<0) return;
+    arr.splice(k,1); persist(); buildItems(kind);
+    PBHUI.undo("Removed “"+(it.name||(kind==="rules"?"rule":"bonus"))+"”",()=>{ arr.splice(Math.min(k,arr.length),0,it); persist(); buildItems(kind); render(); }); };
   return row;
 }
 function buildShare(){ PBHSync.panel($("#tab-share")); }
@@ -901,7 +1067,7 @@ const PBHSync=(()=>{
     const cp=el.querySelector("#pbhsScrCopy"); if(cp) cp.onclick=()=>copy(link,KIDC+" link copied");
     const wc=el.querySelector("#pbhsWatchCopy"); if(wc) wc.onclick=()=>copy(location.origin+"/api/watch?s="+scr.id,"Watch link copied");
     const sd=el.querySelector("#pbhsScrSend"); if(sd) sd.onclick=()=>share(link,"Your "+A.name+" — live view:",KIDC+" link copied");
-    const off=el.querySelector("#pbhsScrOff"); if(off) off.onclick=()=>{ if(confirm("Turn off the "+KID+"'s screen? It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.")) busy(off,async()=>{ await screenOff(); setScr(false,""); A.toast(KIDC+"'s screen turned off"); })(); };
+    const off=el.querySelector("#pbhsScrOff"); if(off) off.onclick=()=>{ PBHUI.ask({title:"Turn off the "+KID+"'s screen?",body:"It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.",ok:"Turn off screen"}).then(ok=>{ if(ok) busy(off,async()=>{ await screenOff(); setScr(false,""); A.toast(KIDC+"'s screen turned off"); })(); }); };
   }
 
   /* ---------- start / join / leave ---------- */
@@ -1001,7 +1167,7 @@ const PBHSync=(()=>{
       add('<div class="pbhs-title">'+h(KIDC)+'\'s screen</div><div class="pbhs-status" id="pbhsStatus"></div><div class="pbhs-err" id="pbhsErr" hidden></div>'
         +'<p class="pbhs-note">This device is a view-only screen. It shows what the parents\' phones have, and can\'t change anything.</p>'
         +'<button class="'+B.danger+' pbhs-full" id="pbhsLeave">Stop showing it on this device</button>');
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop showing the live screen on this device?")) leave(); };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop showing the live screen on this device?",ok:"Stop live screen"}).then(ok=>{ if(ok) leave(); });
       paint(); return;
     }
     if(!meta.code){
@@ -1037,7 +1203,7 @@ const PBHSync=(()=>{
       const cp=c.querySelector("#pbhsCopy"); if(cp) cp.onclick=()=>copy(pretty(meta.code),"Family code copied");
       const iv=c.querySelector("#pbhsInvite"); if(iv) iv.onclick=()=>share(link,"Join our family's "+A.name+" — open this on your phone:","Invite link copied — send it to the other parent");
       if(!meta.viewOnly){ scrEl=c.querySelector("#pbhsExtra"); paintScr(); mirror(); }
-      c.querySelector("#pbhsLeave").onclick=()=>{ if(confirm("Stop syncing on this phone? It keeps its current copy and works on its own again.")){ leave(); A.toast("Family Sync turned off on this phone"); } };
+      c.querySelector("#pbhsLeave").onclick=()=>PBHUI.ask({title:"Stop syncing on this phone?",body:"It keeps its current copy and works on its own again.",ok:"Stop syncing"}).then(ok=>{ if(ok){ leave(); A.toast("Family Sync turned off on this phone"); } });
     }
     paint();
   }
