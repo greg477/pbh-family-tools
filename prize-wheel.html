@@ -148,13 +148,17 @@
   .scrim.center .sheet{border-radius:28px; width:calc(100% - 32px); max-width:420px; text-align:center;}
   @keyframes rise{from{transform:translateY(32px); opacity:.5} to{transform:none; opacity:1}}
   .sheet h2{font-family:"Caveat","Figtree",cursive; margin:2px 0 4px; font-size:2.1rem; line-height:1; font-weight:700; color:var(--accent);}
+  /* settings header stays put while the tab scrolls, so Done is always in reach */
+  .sethead{position:sticky; top:-22px; z-index:3; background:var(--bg2); margin:-22px -18px 0; padding:22px 18px 2px;}
+  .sethead-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .sethead .setdone{flex:0 0 auto; width:auto; min-height:44px; padding:0 18px; margin:0;}
   .sheet .sub{color:var(--ink-soft); font-size:.92rem; margin:0 0 14px; font-weight:600;}
   .row{display:flex; gap:10px;}
   .btn{border:none; border-radius:16px; padding:14px; font-family:"Figtree"; font-weight:700; font-size:1.05rem; cursor:pointer; flex:1; color:#fff;}
   .btn:active{transform:scale(.97);}
   .btn.primary{background:var(--navy); box-shadow:0 4px 0 var(--navy-deep);}
   .btn.gold{background:var(--teal-deep); box-shadow:0 4px 0 #226B69;}
-  .btn.green{background:var(--teal-deep); box-shadow:0 4px 0 var(--teal-dark);}
+  .btn.green{background:var(--teal-dark); box-shadow:0 4px 0 #17504E;}   /* white text 6.2:1 (teal-deep was 4.1:1) */
   .btn.ghost{background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:var(--shadow-sm);}
   .btn.small{padding:9px 12px; font-size:.92rem; flex:0 0 auto;}
   .btn.danger{background:var(--card); color:var(--danger-deep); border:2px solid #F2C4C8;}
@@ -300,13 +304,15 @@
 <!-- SETTINGS -->
 <div class="scrim" id="setScrim">
   <div class="sheet">
-    <h2>Parent settings</h2>
+    <div class="sethead">
+    <div class="sethead-top"><h2>Parent settings</h2><button type="button" class="btn ghost setdone" onclick="document.getElementById('setClose').click()">Done</button></div>
     <p class="sub" id="setSub">Editing: </p>
     <div class="tabbar" role="tablist">
-      <button class="tab active" data-tab="slices">Prizes</button>
-      <button class="tab" data-tab="wheels">Wheels</button>
-      <button class="tab" data-tab="history">History</button>
-      <button class="tab" data-tab="more">More</button>
+      <button role="tab" class="tab active" data-tab="slices">Prizes</button>
+      <button role="tab" class="tab" data-tab="wheels">Wheels</button>
+      <button role="tab" class="tab" data-tab="history">History</button>
+      <button role="tab" class="tab" data-tab="more">More</button>
+    </div>
     </div>
     <div id="tab-slices"></div>
     <div id="tab-wheels" style="display:none"></div>
