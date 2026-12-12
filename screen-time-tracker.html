@@ -261,6 +261,15 @@
 .pbhs-cmp>div{flex:1;background:#1F2843;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;text-align:center;}
 .pbhs-cmp b{display:block;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
 .pbhs-cmp span{font-weight:700;color:#EEF6F3;font-size:.92rem;}
+.praise{margin:-8px 0 20px;}
+/* long earn lists: after a tap, the praise line and Undo stay in view at the bottom until scrolled to */
+.praise.on{position:sticky; bottom:10px; z-index:5; background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.praise .tip{margin:0 2px; color:var(--muted); font-size:.9rem; line-height:1.45;}
+.praise .say{margin:0 2px 8px; color:#9CC3F7; font-weight:700; font-size:1rem; line-height:1.4;}
+.praise .ubar{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--panel-hi); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:2px 2px 2px 14px; font-weight:600; font-size:.9rem;}
+.praise .ubar span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.praise .ubar button{flex:0 0 auto; min-height:44px; padding:0 16px; border:none; background:none; color:var(--cyan); font-family:inherit; font-weight:700; font-size:.95rem; cursor:pointer;}
+.editrow .sy{grid-column:1 / -1; font-size:.9rem;}
 .childbanner{background:rgba(125,180,245,.12);border:1px solid rgba(125,180,245,.35);color:var(--cyan);font-weight:700;font-size:.84rem;text-align:center;padding:8px 10px;border-radius:12px;margin:0 0 12px;}
 </style>
 </head>
@@ -286,6 +295,7 @@
   <div id="normalZone">
     <div class="lbl accent-earn">Earn time</div>
     <div class="grid" id="earnGrid"></div>
+    <div class="praise" id="praise" aria-live="polite"></div>
     <div class="lbl accent-lose">Lose time</div>
     <div class="lose" id="loseList"></div>
   </div>
@@ -355,7 +365,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>window.PBHUI_CFG={primary:"btn cyan",danger:"btn red",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
 <script>
@@ -722,7 +732,38 @@ function renderLose(){
     el.onclick=()=>askLose(it); l.appendChild(el);
   });
 }
-function renderAll(){renderHeader();renderHero();renderEarn();renderLose();}
+function renderAll(){renderHeader();renderHero();renderEarn();renderLose();renderPraise();}
+
+/* ---------- praise after a tap ----------
+   Labeled praise right after the behavior: the time is the reward, the words name what was done.
+   Each earn item can carry its own "say" line (Settings → Earn); these are the starter lines. */
+const PRAISE={
+  "Morning routine done":"You got your whole morning routine done — nice work.",
+  "Homework done independently":"You did your homework all on your own.",
+  "Afternoon chores by 4:30":"Chores done on time — thank you.",
+  "Read for 20+ minutes":"You read for twenty minutes — great focus.",
+  "Active / outside 30+ min":"You got outside and moved — good choice.",
+  "Practiced instrument":"You practiced — that's how you get better.",
+  "Extra chore (volunteered)":"You jumped in and helped without being asked.",
+  "Took care of pet":"You took care of the pet — that's responsible.",
+  "Screen-free play / hobby":"You found something fun to do without a screen.",
+  "Bonus: calmed down on own":"You calmed yourself down — that was hard, and you did it.",
+  "Bonus: kind to parents":"That was really kind — thank you.",
+  "Bonus: extra helpful":"You were extra helpful today — thank you.",
+  "Bonus: 3+ day streak":"Good days in a row — you're on a roll."
+};
+const sayFor=it=>(typeof it.say==="string"&&it.say.trim())||PRAISE[it.name]||"";
+let lastAct=null;
+function showPraise(o){ lastAct=o; renderPraise(); }
+function renderPraise(){
+  const el=$("#praise"); if(!el) return;
+  el.classList.toggle("on",!!lastAct&&!IS_CHILD);
+  if(IS_CHILD){ el.innerHTML=""; return; }
+  if(!lastAct){ el.innerHTML='<p class="tip">Tap right when you see it, then say what they did. The sooner the time follows the behavior, the better it works.</p>'; return; }
+  const a=lastAct;
+  el.innerHTML=`<p class="say">${a.say?"Say it now: “"+esc(a.say)+"”":"Say what you saw: “"+esc(a.name)+".”"}</p><div class="ubar"><span>${esc(a.label)}</span><button type="button">Undo</button></div>`;
+  el.querySelector("button").onclick=()=>{ const x=lastAct; lastAct=null; renderPraise(); if(x) x.undo(); };
+}
 
 /* ---------- earn / lose ---------- */
 function earn(it){
@@ -734,11 +775,12 @@ function earn(it){
   const applied=state.sec-before, entry={ts:Date.now(),type:"earn",name:it.name,emoji:it.emoji,delta:it.min};
   state.log.unshift(entry);
   state.log=state.log.slice(0,200); floatFx(it.min,true); save(); renderHero();
-  // a mis-tap is fixed right here
-  PBHUI.undo("+"+it.min+"m "+(it.name||"")+(capped?" · daily max reached":""),()=>{
+  // praise line + a mis-tap is fixed right here
+  showPraise({name:it.name, say:sayFor(it), label:"+"+fmtBank(applied)+" · "+(it.name||"")+(capped?" · daily max reached":""), undo:()=>{
     if(state.session){ toast("Stop gaming to change time"); return; }
-    state.sec=Math.max(0,state.sec-applied); const i=state.log.indexOf(entry); if(i>=0) state.log.splice(i,1);
-    save(); renderHero(); });
+    state.sec=Math.max(0,state.sec-applied);
+    const i=state.log.findIndex(x=>x.ts===entry.ts&&x.name===entry.name&&x.delta===entry.delta); if(i>=0) state.log.splice(i,1);
+    save(); renderHero(); }});
 }
 let pendingLose=null;
 function askLose(it){
@@ -772,7 +814,7 @@ function startSession(){
   if(IS_CHILD) return;
   if(state.sec<=0){toast("No game time banked yet");return;}
   state.session={startTs:Date.now(), startSec:state.sec};
-  save(); renderHero();
+  lastAct=null; renderPraise(); save(); renderHero();
   clearInterval(sessionInterval); sessionInterval=setInterval(tick,1000);
 }
 function tick(){
@@ -802,7 +844,7 @@ $("#pinOk").onclick=()=>{ if($("#pinInput").value===state.pin){$("#pinScrim").cl
 $("#pinCancel").onclick=()=>{$("#pinScrim").classList.remove("open");pinRes&&pinRes(false);pinRes=null;};
 
 /* ---------- settings ---------- */
-$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; if(state.session){toast("Stop gaming first");return;} const ok=await requirePin(); if(!ok)return; buildTab("earn"); $("#setScrim").classList.add("open"); };
+$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; if(state.session){toast("Stop gaming first");return;} const ok=await requirePin(); if(!ok)return; lastAct=null; renderPraise(); buildTab("earn"); $("#setScrim").classList.add("open"); };
 $("#setClose").onclick=()=>{$("#setScrim").classList.remove("open");renderAll();};
 document.querySelectorAll(".tab").forEach(t=>{ t.onclick=()=>{
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active");
@@ -815,7 +857,7 @@ function buildItems(kind){
   const c=$("#tab-"+kind); c.innerHTML="";
   const hint=document.createElement("p"); hint.className="hint";
   hint.textContent = kind==="earn"
-    ? "Things that earn game time. Tap the emoji, name, or minutes to edit."
+    ? "Things that earn game time. Tap the emoji, name, or minutes to edit. The last line is what you'll say after a tap: name what they did."
     : "Things that cost game time when an expected task is missed. Tip: keep each a little smaller than the matching earn, so a rough afternoon can't erase a good morning.";
   c.appendChild(hint);
   const arr = kind==="earn"?state.earn:state.lose;
@@ -829,8 +871,10 @@ function editRow(kind,it,i){
   row.innerHTML=`<input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
     <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
     <label class="vlwrap"><input class="vl" type="number" value="${it.min}" inputmode="numeric" aria-label="Minutes"/> minutes</label>
-    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`;
+    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`
+    +(kind==="earn"?`<input class="sy" type="text" value="${esc(it.say||"")}" placeholder="What you'll say (optional): ${esc(PRAISE[it.name]||"You did it!")}" aria-label="What you'll say when you tap ${esc(it.name)}"/>`:"");
   const [em,nm,vl]=row.querySelectorAll("input");
+  const sy=row.querySelector(".sy"); if(sy) sy.oninput=e=>{it.say=e.target.value;save();};
   em.oninput=e=>{it.emoji=e.target.value;save();};
   nm.oninput=e=>{it.name=e.target.value;save();};
   vl.oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;it.min=Math.max(0,n);save();};

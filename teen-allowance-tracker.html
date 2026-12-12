@@ -142,6 +142,13 @@
   .editrow .em{width:44px;height:44px;font-size:1.3rem;text-align:center;padding:0;} .editrow .nm{grid-column:2 / -1;}
   .editrow .vlwrap{grid-column:2;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.875rem;}
   .editrow .vlwrap .prefix{display:block;width:96px;} .editrow .vl{text-align:center;}
+  .praise{margin:-4px 0 18px;}
+  .praise .tip{margin:0 2px;color:var(--muted);font-size:.9rem;line-height:1.45;}
+  .praise .say{margin:0 2px 8px;color:var(--mint);font-weight:700;font-size:1rem;line-height:1.4;}
+  .praise .ubar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-hi);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:2px 2px 2px 14px;font-weight:600;font-size:.9rem;}
+  .praise .ubar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .praise .ubar button{flex:0 0 auto;min-height:44px;padding:0 16px;border:none;background:none;color:var(--mint);font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;}
+  .editrow .sy{grid-column:1 / -1;font-size:.9rem;}
   .editrow .del{grid-column:3;width:44px;height:44px;background:transparent;border:none;border-radius:10px;color:var(--viol);font-size:1.3rem;cursor:pointer;}
   input[type=number]{-moz-appearance:textfield;appearance:textfield;}
   input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
@@ -242,6 +249,7 @@
   <div id="parentActions">
     <div class="lbl bonus">Caught being good — bonus</div>
     <div class="list" id="bonusList"></div>
+    <div class="praise" id="praise" aria-live="polite"></div>
     <div class="lbl viol">Rule violations — fine</div>
     <div class="list" id="violList"></div>
   </div>
@@ -306,7 +314,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 
 <script>window.PBHUI_CFG={primary:"btn money",danger:"btn viol",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
@@ -632,7 +640,7 @@ function render(){
   // lists
   renderList("#violList","violitem",c.rules,r=>"−"+money(r.fine),applyFineAsk,"No rules yet. Add some in ⚙️.");
   renderList("#bonusList","bonusitem",c.bonuses,b=>"+"+money(b.amt),applyBonus,"No bonuses yet. Add some in ⚙️.");
-  renderLog();
+  renderLog(); renderPraise();
   // child mode chrome
   if(IS_CHILD){ $("#gearBtn").style.display="none"; $("#parentActions").style.display="none"; $("#childBanner").style.display="block"; $("#undoBtn").style.display="none"; $("#heroCap").textContent="You're keeping this week"; }
   // sync badge
@@ -677,6 +685,7 @@ function applyFineAsk(rule){
   $("#confirmScrim").classList.add("open");
 }
 function doFine(rule){
+  lastAct=null;
   mutate(s=>{
     const w=s.week,c=s.config;
     const capLeft = c.dailyFineCapCents - w.fineTodayCents;
@@ -687,17 +696,44 @@ function doFine(rule){
     w.log=w.log.slice(0,120);
   }).then(()=>{ floatFx(-rule.fine,false); });
 }
+/* Praise after a bonus tap: the money is the reward, the words name what was done.
+   With teens, brief, specific and sincere lands better than big praise. Each bonus can carry its own line. */
+const PRAISE={
+  "Genuine repair / made it right":"Thanks for making that right. That took maturity.",
+  "Kind, thoughtful gesture":"That was thoughtful. I noticed.",
+  "Went above and beyond":"You went above and beyond. I appreciate it."
+};
+const sayFor=it=>(typeof it.say==="string"&&it.say.trim())||PRAISE[it.name]||"";
+let lastAct=null;
+function renderPraise(){
+  const el=$("#praise"); if(!el) return;
+  if(IS_CHILD){ el.innerHTML=""; return; }
+  if(!lastAct){ el.innerHTML='<p class="tip">Catch it when it happens: tap, then name what they did, briefly and sincerely.</p>'; return; }
+  const a=lastAct;
+  el.innerHTML=`<p class="say">${a.say?"Say it now: “"+esc(a.say)+"”":"Say what you saw: “"+esc(a.name)+".”"}</p><div class="ubar"><span>${esc(a.label)}</span><button type="button">Undo</button></div>`;
+  el.querySelector("button").onclick=()=>{ const x=lastAct; lastAct=null; render(); if(x) x.undo(); };
+}
 function applyBonus(bonus){
   if(IS_CHILD) return;
+  const ts=Date.now();
+  lastAct=null;
   mutate(s=>{
     const w=s.week,c=s.config;
     let add=bonus.amt;
     if(c.bonusCapAtBase){ add=Math.min(add, Math.max(0,c.weekBaseCents - w.balanceCents)); }
     w.balanceCents+=add;
-    w.log.unshift({ts:Date.now(),type:"bonus",name:bonus.name,emoji:bonus.emoji,delta:add,stick:false,moneyApplied:add>0});
+    w.log.unshift({ts,type:"bonus",name:bonus.name,emoji:bonus.emoji,delta:add,stick:false,moneyApplied:add>0});
     w.log=w.log.slice(0,120);
     if(add<bonus.amt && c.bonusCapAtBase) w._cap=true; else delete w._cap;
-  }).then(()=>{ floatFx(bonus.amt,true); if(state.week._cap) toast("At the weekly max — no more to add back"); });
+  }).then(()=>{
+    floatFx(bonus.amt,true);
+    const e=state.week.log.find(x=>x.ts===ts&&x.type==="bonus"&&x.name===bonus.name), got=e?e.delta:0;
+    lastAct={name:bonus.name, say:sayFor(bonus), label:"+"+money(got)+" · "+bonus.name+(state.week._cap?" · at the weekly max":""), undo:()=>mutate(s=>{
+      const i=s.week.log.findIndex(x=>x.ts===ts&&x.type==="bonus"&&x.name===bonus.name); if(i<0) return;
+      s.week.balanceCents-=s.week.log[i].delta; s.week.log.splice(i,1); })};
+    renderPraise();
+    if(state.week._cap) toast("At the weekly max — no more to add back");
+  });
 }
 let pending=null;
 $("#cCancel").onclick=()=>{ $("#confirmScrim").classList.remove("open"); pending=null; };
@@ -706,6 +742,7 @@ $("#confirmScrim").onclick=e=>{ if(e.target===$("#confirmScrim")){ $("#confirmSc
 
 $("#undoBtn").onclick=()=>{
   if(IS_CHILD) return;
+  lastAct=null;
   mutate(s=>{
     const w=s.week; if(!w.log.length) return;
     const last=w.log.shift();
@@ -716,7 +753,7 @@ $("#undoBtn").onclick=()=>{
 };
 
 /* ============================ SETTINGS ============================ */
-$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; const ok=await requirePin(); if(!ok)return; buildTab("week"); $("#setScrim").classList.add("open"); };
+$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; const ok=await requirePin(); if(!ok)return; lastAct=null; renderPraise(); buildTab("week"); $("#setScrim").classList.add("open"); };
 $("#setClose").onclick=()=>{ $("#setScrim").classList.remove("open"); render(); };
 document.querySelectorAll(".tab").forEach(t=>{ t.onclick=()=>{ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active"); ["week","rules","bonus","share"].forEach(n=>$("#tab-"+n).style.display=(n===t.dataset.tab)?"block":"none"); buildTab(t.dataset.tab); }; });
 function buildTab(w){ if(w==="week")buildWeek(); else if(w==="rules")buildItems("rules"); else if(w==="bonus")buildItems("bonus"); else buildShare(); }
@@ -770,8 +807,9 @@ function itemRow(kind,it,i,valKey){
     <input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
     <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
     <label class="vlwrap"><span class="prefix"><input class="vl" type="number" step="0.01" inputmode="decimal" value="${(it[valKey]/100).toFixed(2)}" aria-label="${kind==="rules"?"Fine amount":"Bonus amount"}"/></span> ${kind==="rules"?"fine":"bonus"}</label>
-    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button></div>`);
+    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>${kind==="bonus"?`<input class="sy" type="text" value="${esc(it.say||"")}" placeholder="What you'll say (optional): ${esc(PRAISE[it.name]||"I noticed. Thank you.")}" aria-label="What you'll say when you tap ${esc(it.name)}"/>`:""}</div>`);
   const em=row.querySelector(".em"), nm=row.querySelector(".nm"), vl=row.querySelector(".vl");
+  const sy=row.querySelector(".sy"); if(sy) sy.oninput=e=>{it.say=e.target.value;persist();};
   em.oninput=e=>{it.emoji=e.target.value;persist();};
   nm.oninput=e=>{it.name=e.target.value;persist();};
   vl.oninput=e=>{it[valKey]=dollarsToCents(e.target.value);persist();};

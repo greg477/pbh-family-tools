@@ -140,6 +140,18 @@
   .spinsleft .gh{display:block; font-size:.85em; opacity:.8; margin-top:2px;}
   .spinsleft b{color:var(--accent); font-size:1.15rem;}
   .last{text-align:center; color:var(--ink-soft); font-weight:700; font-size:.92rem; margin-top:4px; min-height:1.4em;}
+  /* grown-ups give an earned spin right here (no trip to settings): one hold, or the PIN when one is set */
+  .give{width:min(100%,360px); margin:10px auto 0;}
+  .givebtn{position:relative; overflow:hidden; display:block; width:100%; min-height:48px; border:2px dashed var(--teal); border-radius:16px; background:var(--card); color:var(--teal-dark); font-family:"Figtree"; font-weight:700; font-size:1rem; cursor:pointer; -webkit-user-select:none; user-select:none; touch-action:manipulation;}
+  .givebtn .gf{position:absolute; inset:0; width:0; background:var(--teal-wash);}
+  .givebtn.holding .gf{width:100%; transition:width .6s linear;}
+  .givebtn .gt{position:relative;}
+  .givebtn:disabled{opacity:.5; cursor:default;}
+  .praise{margin-top:10px;}
+  .praise .say{margin:0 2px 8px; color:var(--teal-dark); font-weight:700; font-size:1rem; line-height:1.4; text-align:center;}
+  .praise .ubar{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--navy); color:#fff; border-radius:14px; padding:2px 2px 2px 14px; font-weight:600; font-size:.92rem;}
+  .praise .ubar span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .praise .ubar button{flex:0 0 auto; min-height:44px; padding:0 16px; border:none; background:none; color:#C3D4EE; font-family:"Figtree"; font-weight:700; font-size:.95rem; cursor:pointer;}
 
   /* ===== sheets ===== */
   .scrim{position:fixed; inset:0; background:rgba(30,38,64,.32); backdrop-filter:blur(3px); display:none; align-items:flex-end; justify-content:center; z-index:100;}
@@ -283,6 +295,10 @@
   <button class="spinbtn" id="spinBtn">SPIN!</button>
   <div class="spinsleft" id="spinsLeft"></div>
   <div class="last" id="lastResult" aria-live="polite"></div>
+  <div class="give" id="giveBox">
+    <button class="givebtn" id="giveBtn" type="button"><span class="gf"></span><span class="gt" id="giveTxt">Grown-ups: hold to give a spin ⭐</span></button>
+    <div class="praise" id="praise" aria-live="polite"></div>
+  </div>
 
   <div class="viz">
     <span class="vl">Change visualization</span>
@@ -343,7 +359,7 @@
 </div>
 
 <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>window.PBHUI_CFG={primary:"btn primary",danger:"btn destroy",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#AEE1D2"};</script>
 <script>
@@ -849,7 +865,8 @@ function play(){
   const w=cur();
   audio(); // unlock audio inside the tap gesture (iOS)
   if(w.useSpins){ w.spins--; }
-  spinning=true; $("#spinBtn").disabled=true; $("#gear").disabled=true; $("#lastResult").textContent="";
+  lastAct=null; renderPraise();
+  spinning=true; $("#spinBtn").disabled=true; $("#giveBtn").disabled=true; $("#gear").disabled=true; $("#lastResult").textContent="";
   document.querySelectorAll("#vizSeg button").forEach(b=>b.disabled=true);
   // The prize is always decided first, from the weights. The animation only shows it.
   if(w.style==="slots"){
@@ -1080,7 +1097,11 @@ function renderControls(){
   const none=!spinning&&w.useSpins&&w.spins<=0&&activeSlices(w).length>=2;
   btn.classList.toggle("nospins",none); if(none) btn.textContent=w.history.length?"Earn another spin ⭐":"Earn a spin ⭐";
   lever.classList.toggle("off",btn.disabled);
-  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"<span class=\"gh\">Grown-ups: add spins in ⚙️ settings.</span>"):"";
+  $("#giveBox").style.display=w.useSpins?"":"none";
+  $("#giveBtn").disabled=spinning;
+  $("#giveTxt").textContent=state.pin?"Grown-ups: give a spin ⭐":"Grown-ups: hold to give a spin ⭐";
+  renderPraise();
+  $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"<span class=\"gh\">Grown-ups: give one below when it's earned.</span>"):"";
 }
 function renderAll(){
   const slots=cur().style==="slots";
@@ -1088,16 +1109,46 @@ function renderAll(){
   $("#slotStage").style.display=slots?"":"none";
   renderChips(); drawWheel(); if(slots) drawSlots(); renderControls(); const h=cur().history; const l=h[h.length-1]; $("#lastResult").textContent=l?`Last spin: ${l.emoji||""} ${l.name}`:""; }
 
+/* ================= give an earned spin ================= */
+/* Response effort matters: the spin is given the moment it's earned, from the main screen,
+   and the parent names what the child did. A hold (or the PIN) keeps it from being a child's free button. */
+let lastAct=null, pinOkUntil=0, holdT=null, gaveAt=0;
+function renderPraise(){
+  const el=$("#praise"); if(!el) return;
+  if(!lastAct||lastAct.wid!==cur().id){ el.innerHTML=""; return; }
+  el.innerHTML=`<p class="say">Now say what they did: “You … — that earned you a spin!”</p><div class="ubar"><span>+1 spin · ${escapeHtml(cur().name)}</span><button type="button">Undo</button></div>`;
+  el.querySelector("button").onclick=()=>{ const w=cur(); if(lastAct&&lastAct.wid===w.id&&w.spins>0&&!spinning){ w.spins--; save(); } lastAct=null; renderControls(); };
+}
+function giveSpin(){
+  const w=cur(); if(spinning||!w.useSpins) return;
+  w.spins=Math.min(99,w.spins+1); lastAct={wid:w.id}; gaveAt=Date.now(); save(); renderControls();
+}
+(function(){
+  const b=$("#giveBtn");
+  const cancel=()=>{ clearTimeout(holdT); holdT=null; b.classList.remove("holding"); };
+  const startHold=()=>{ if(state.pin||b.disabled||holdT) return; b.classList.add("holding"); holdT=setTimeout(()=>{ cancel(); giveSpin(); },600); };
+  b.addEventListener("pointerdown",e=>{ if(e.button===0||e.pointerType!=="mouse") startHold(); });
+  ["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,cancel));
+  b.addEventListener("keydown",e=>{ if(state.pin) return; /* with a PIN, a normal press opens the PIN prompt */ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); if(!e.repeat) startHold(); } });
+  b.addEventListener("keyup",e=>{ if(e.key==="Enter"||e.key===" ") cancel(); });
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+  b.onclick=()=>{
+    if(!state.pin){ if(Date.now()-gaveAt>500) toast("Press and hold to give a spin"); return; }
+    if(Date.now()<pinOkUntil){ giveSpin(); return; }
+    requirePin().then(ok=>{ if(ok){ pinOkUntil=Date.now()+120000; giveSpin(); } });
+  };
+})();
+
 /* ================= PIN ================= */
 let pinResolver=null;
 function requirePin(){ return new Promise(res=>{ if(!state.pin){res(true);return;} pinResolver=res; $("#pinInput").value=""; $("#pinScrim").classList.add("open"); setTimeout(()=>$("#pinInput").focus(),60); }); }
 $("#pinOk").onclick=()=>{ if($("#pinInput").value===state.pin){ $("#pinScrim").classList.remove("open"); pinResolver&&pinResolver(true); pinResolver=null; } else toast("Wrong PIN"); };
-$("#pinInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#pinOk").click(); });
+$("#pinInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#pinOk").click(); } });
 $("#pinCancel").onclick=()=>{ $("#pinScrim").classList.remove("open"); pinResolver&&pinResolver(false); pinResolver=null; };
 
 /* ================= settings ================= */
 let tab="slices";
-function openSettings(){ requirePin().then(ok=>{ if(!ok) return; renderSettings(); $("#setScrim").classList.add("open"); }); }
+function openSettings(){ requirePin().then(ok=>{ if(!ok) return; lastAct=null; renderSettings(); $("#setScrim").classList.add("open"); }); }
 function closeSettings(){ $("#setScrim").classList.remove("open"); renderAll(); }
 $("#gear").onclick=()=>{ if(!spinning) openSettings(); };
 $("#setClose").onclick=closeSettings;
