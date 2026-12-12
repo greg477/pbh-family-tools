@@ -261,6 +261,40 @@
 .pbhs-cmp>div{flex:1;background:#1F2843;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;text-align:center;}
 .pbhs-cmp b{display:block;font-size:.75rem;letter-spacing:.5px;text-transform:uppercase;color:#9FB0C8;margin-bottom:4px;}
 .pbhs-cmp span{font-weight:700;color:#EEF6F3;font-size:.92rem;}
+/* children row + Together tiles */
+.kidrow-top{display:flex; gap:8px; overflow-x:auto; padding:0 0 12px; margin-top:-4px; scrollbar-width:none;}
+.kidrow-top[hidden]{display:none;}
+.kidchip{flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-family:inherit; font-weight:700; font-size:.92rem; cursor:pointer; max-width:60vw;}
+.kidchip .kn{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.kidchip .kp{font-weight:600; color:var(--muted); font-size:.82rem; white-space:nowrap;}
+.kidchip.on{background:var(--cyan); border-color:var(--cyan); color:#0E1A33;}
+.kidchip.on .kp{color:#1E2F55;}
+.kidadd{flex:0 0 auto; min-height:44px; padding:0 14px; border-radius:999px; border:1.5px dashed rgba(125,180,245,.55); background:transparent; color:var(--cyan); font-family:inherit; font-weight:700; font-size:.92rem; cursor:pointer;}
+.kidadd[hidden]{display:none;}
+.together{display:grid; gap:10px; margin:-8px 0 20px;}
+.together[hidden]{display:none;}
+.together .tlbl{color:#8FD9C9; font-weight:700; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; margin:0 2px;}
+.ttile{display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 12px; border-radius:16px; border:1px solid rgba(143,217,201,.45); background:rgba(58,167,163,.14); color:var(--text); font-family:inherit; text-align:left; cursor:pointer;}
+.ttile:active{transform:scale(.98);}
+.ttile .emoji{font-size:1.4rem;}
+.ttile .nm{flex:1; min-width:0; font-weight:700; font-size:.95rem;}
+.ttile .amt{background:#8FD9C9; color:#0E2E2A; border-radius:10px; padding:4px 9px; font-weight:700; font-size:.85rem; white-space:nowrap;}
+.kidrow{display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:8px 8px 8px 14px; margin-bottom:8px;}
+.kidrow .kr-t{flex:1; min-width:0;} .kidrow .kr-n{font-weight:700;} .kidrow .kr-s{color:var(--muted); font-size:.85rem;}
+.kidrow .del{width:44px; height:44px; background:transparent; border:none; border-radius:10px; color:var(--red-text); font-size:1.3rem; cursor:pointer;}
+.kidrow .btn{flex:0 0 auto; width:auto; padding:0 16px; min-height:44px;}
+.addform{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:12px; margin-bottom:10px;}
+.startopt{display:block; width:100%; text-align:left; margin-bottom:8px; padding:12px 14px; min-height:44px;}
+.startopt span{display:block; font-weight:500; font-size:.82rem; color:var(--muted); margin-top:2px;}
+.praise{margin:-8px 0 20px;}
+/* long earn lists: after a tap, the praise line and Undo stay in view at the bottom until scrolled to */
+.praise.on{position:sticky; bottom:10px; z-index:5; background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.praise .tip{margin:0 2px; color:var(--muted); font-size:.9rem; line-height:1.45;}
+.praise .say{margin:0 2px 8px; color:#9CC3F7; font-weight:700; font-size:1rem; line-height:1.4;}
+.praise .ubar{display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--panel-hi); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:2px 2px 2px 14px; font-weight:600; font-size:.9rem;}
+.praise .ubar span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.praise .ubar button{flex:0 0 auto; min-height:44px; padding:0 16px; border:none; background:none; color:var(--cyan); font-family:inherit; font-weight:700; font-size:.95rem; cursor:pointer;}
+.editrow .sy{grid-column:1 / -1; font-size:.9rem;}
 .childbanner{background:rgba(125,180,245,.12);border:1px solid rgba(125,180,245,.35);color:var(--cyan);font-weight:700;font-size:.84rem;text-align:center;padding:8px 10px;border-radius:12px;margin:0 0 12px;}
 </style>
 </head>
@@ -272,6 +306,7 @@
     <span class="pbhs-pill" id="pbhsPill" hidden></span><button class="gear" id="gearBtn" aria-label="Parent settings">⚙️</button>
   </div>
 
+  <nav class="kidrow-top" id="kidRow" aria-label="Children" hidden></nav>
   <div id="childBanner" class="childbanner" style="display:none">Look-only screen — parents add and take away time on their phones.</div>
 
   <div class="hero">
@@ -286,6 +321,8 @@
   <div id="normalZone">
     <div class="lbl accent-earn">Earn time</div>
     <div class="grid" id="earnGrid"></div>
+    <div class="together" id="togetherGrid" hidden></div>
+    <div class="praise" id="praise" aria-live="polite"></div>
     <div class="lbl accent-lose">Lose time</div>
     <div class="lose" id="loseList"></div>
   </div>
@@ -321,11 +358,12 @@
   <div class="sheet">
     <div class="sethead">
     <div class="sethead-top"><h2>Parent settings</h2><button type="button" class="btn ghost setdone" onclick="document.getElementById('setClose').click()">Done</button></div>
-    <p class="sub">Set up what earns and loses time, and manage the day.</p>
+    <p class="sub" id="setSub">Set up what earns and loses time, and manage the day.</p>
     <div class="tabbar">
       <div class="tab active" data-tab="earn">Earn</div>
       <div class="tab" data-tab="lose">Lose</div>
       <div class="tab" data-tab="day">Day</div>
+      <div class="tab" data-tab="kids">Kids</div>
       <div class="tab" data-tab="log">Log</div>
       <div class="tab" data-tab="sync">Sync</div>
     </div>
@@ -333,6 +371,7 @@
     <div id="tab-earn"></div>
     <div id="tab-lose" style="display:none"></div>
     <div id="tab-day" style="display:none"></div>
+    <div id="tab-kids" style="display:none"></div>
     <div id="tab-log" style="display:none"></div>
     <div id="tab-sync" style="display:none"></div>
 <div class="pbh-about">
@@ -355,7 +394,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>window.PBHUI_CFG={primary:"btn cyan",danger:"btn red",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
 <script>
@@ -605,16 +644,12 @@ const store=(()=>{
   }catch(e){let m=null;return{async get(){return m;},async set(v){m=v;}};}
 })();
 
-/* ---------- default state ---------- */
-const DEFAULT={
-  name:"Game Time",
-  sec:0,
-  streak:0,
-  dailyCap:180,          // minutes; 0 = no cap
-  carryOver:false,
-  pin:"",
-  session:null,
-  earn:[
+/* ---------- default state ----------
+   v2: one family file, {pin, children:[…]}. Each child has their own bank, streak, daily cap, lists, log,
+   and their own gaming session. A v1 save (one child at the top level) becomes child "c1". */
+const clone=x=>JSON.parse(JSON.stringify(x));
+const isObj=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const DEFAULT_EARN=[
     {id:"e1",emoji:"☀️",name:"Morning routine done",min:45},
     {id:"e2",emoji:"📖",name:"Homework done independently",min:60},
     {id:"e3",emoji:"🧺",name:"Afternoon chores by 4:30",min:45},
@@ -628,14 +663,45 @@ const DEFAULT={
     {id:"e11",emoji:"❤️",name:"Bonus: kind to parents",min:30},
     {id:"e12",emoji:"🙌",name:"Bonus: extra helpful",min:30},
     {id:"e13",emoji:"🔥",name:"Bonus: 3+ day streak",min:30},
-  ],
-  lose:[
+  ];
+const DEFAULT_LOSE=[
     {id:"l1",emoji:"🌥️",name:"Morning routine skipped",min:30},
     {id:"l2",emoji:"📕",name:"Homework not done",min:45},
     {id:"l3",emoji:"🧹",name:"Chores not done",min:30},
-  ],
-  log:[]
-};
+  ];
+function newChild(o){
+  const k={id:"c1", name:"Game Time", sec:0, streak:0, dailyCap:180 /* minutes; 0 = no cap */, carryOver:false, session:null,
+    earn:clone(DEFAULT_EARN), lose:clone(DEFAULT_LOSE), log:[]};
+  if(o) Object.keys(o).forEach(f=>{ if(o[f]!==undefined) k[f]=o[f]; });
+  return k;
+}
+const DEFAULT={pin:"", children:[newChild()]};
+const numOr=(x,d)=>{ const n=Number(x); return Number.isFinite(n)?n:d; };
+function normalize(s){
+  s=isObj(s)?clone(s):{};
+  if(!Array.isArray(s.children)){
+    const v1=Array.isArray(s.earn)||("sec" in s);
+    s={pin:s.pin, children:[v1?newChild({name:s.name, sec:s.sec, streak:s.streak, dailyCap:s.dailyCap, carryOver:s.carryOver,
+      session:s.session, earn:s.earn, lose:s.lose, log:s.log}):newChild()]};
+  }
+  const kids=s.children.filter(c=>isObj(c)&&typeof c.id==="string"&&c.id).map(c=>{
+    const k=newChild(c);
+    k.sec=Math.max(0,Math.round(numOr(k.sec,0))); k.streak=Math.max(0,Math.round(numOr(k.streak,0)));
+    k.dailyCap=Math.max(0,Math.round(numOr(k.dailyCap,180))); k.carryOver=!!k.carryOver;
+    if(typeof k.name!=="string") k.name="";
+    if(!isObj(k.session)||!Number.isFinite(+k.session.startTs)) k.session=null;
+    ["earn","lose","log"].forEach(f=>{ if(!Array.isArray(k[f])) k[f]=[]; });
+    return k;
+  });
+  return {pin:typeof s.pin==="string"?s.pin:"", children:kids.length?kids:[newChild()]};
+}
+/* which child the parent is looking at (per phone, not synced) */
+const CUR_KEY=KEY+":cur";
+let curId=(()=>{ try{ return localStorage.getItem(CUR_KEY)||""; }catch(e){ return ""; } })();
+function K(){ return state.children.find(c=>c.id===curId)||state.children[0]; }
+function setKid(id){ curId=id; try{ localStorage.setItem(CUR_KEY,id); }catch(e){} }
+const kidName=c=>(c.name&&c.name!=="Game Time")?c.name:"Child "+(state.children.indexOf(c)+1);
+const anySession=()=>state.children.some(c=>c.session);
 
 let state=null, saveTimer=null, sessionInterval=null;
 function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{store.set(state);PBHSync.changed();},120);}
@@ -675,23 +741,23 @@ function floatFx(min,up){
 
 /* ---------- render ---------- */
 function renderHeader(){
-  $("#nameLabel").textContent=state.name||"Game Time";
-  $("#streakChip").textContent="🔥 "+state.streak;
+  $("#nameLabel").textContent=(state.children.length>1?kidName(K()):K().name)||"Game Time";
+  $("#streakChip").textContent="🔥 "+K().streak;
 }
-function currentSec(){ return state.session? remainingSec() : state.sec; }
+function currentSec(){ return K().session? remainingSec() : K().sec; }
 function renderHero(){
-  const gaming=!!state.session;
+  const gaming=!!K().session;
   const cur=currentSec();
   const bank=$("#bankEl");
   bank.classList.toggle("live",gaming);
   bank.textContent = gaming ? fmtClock(cur) : fmtBank(cur);
   $("#heroCap").textContent = gaming ? "Time remaining" : "Game time banked";
   // bar
-  const capSec = state.dailyCap>0 ? state.dailyCap*60 : Math.max(cur,7200);
+  const capSec = K().dailyCap>0 ? K().dailyCap*60 : Math.max(cur,7200);
   const pct = capSec>0 ? Math.min(100, (cur/capSec)*100) : 0;
   const bar=$("#barEl"); bar.style.width=pct+"%";
   bar.classList.toggle("low", cur>0 && cur < 15*60);
-  $("#barLabel").textContent = state.dailyCap>0 ? ("Daily max "+fmtBank(state.dailyCap*60)) : "";
+  $("#barLabel").textContent = K().dailyCap>0 ? ("Daily max "+fmtBank(K().dailyCap*60)) : "";
   // play button
   const btn=$("#playBtn");
   if(gaming){ btn.className="playbtn stop"; btn.innerHTML='<span class="livedot"></span> Stop &amp; bank time'; }
@@ -704,10 +770,44 @@ function renderHero(){
     $("#childBanner").style.display="block"; $("#gamingNote").textContent="Gaming in progress — the clock is running.";
   }
 }
+function renderKids(){
+  const row=$("#kidRow");
+  if(IS_CHILD){ row.hidden=true; return; }
+  row.hidden=false; row.innerHTML="";
+  const cur=K(), many=state.children.length>1;
+  if(many) state.children.forEach(c=>{
+    const b=document.createElement("button"); b.type="button"; b.className="kidchip"+(c.id===cur.id?" on":"");
+    b.setAttribute("aria-pressed",c.id===cur.id?"true":"false");
+    const t=c.session?"▶ playing":fmtBank(c.sec);
+    b.setAttribute("aria-label",kidName(c)+", "+(c.session?"playing now":fmtBank(c.sec)+" banked"));
+    b.innerHTML=`<span class="kn">${esc(kidName(c))}</span><span class="kp">${t}</span>`;
+    b.onclick=()=>{ if(c.id===K().id) return; setKid(c.id); lastAct=null; renderAll(); };
+    row.appendChild(b);
+  });
+  const add=document.createElement("button"); add.type="button"; add.className="kidadd";
+  add.innerHTML='<span aria-hidden="true">+</span>'+(many?" Add":" Add a child"); add.setAttribute("aria-label","Add a child");
+  add.hidden=state.children.length>=6; add.onclick=addKidFlow; row.appendChild(add);
+}
+async function addKidFlow(){ if(anySession()){ toast("Stop gaming first"); return; } if(!(await requirePin())) return; addFormOpen=true; showTab("kids"); $("#setScrim").classList.add("open"); }
+function renderTogether(){
+  const t=$("#togetherGrid"), list=state.children.length>1?togetherList():[];
+  t.hidden=!list.length; t.innerHTML="";
+  if(!list.length) return;
+  const names=state.children.map(kidName), who=names.length===2?names.join(" & "):"everyone";
+  t.insertAdjacentHTML("beforeend",`<div class="tlbl">Together · one tap adds for ${esc(who)}</div>`);
+  list.forEach(it=>{
+    const el=document.createElement("button"); el.type="button"; el.className="ttile";
+    el.setAttribute("aria-label","Add "+it.min+" minutes for every child: "+it.name);
+    el.innerHTML=`<span class="emoji" aria-hidden="true">${esc(it.emoji||"🤝")}</span><span class="nm">${esc(it.name)}</span><span class="amt" aria-hidden="true">+${it.min}m each</span>`;
+    el.onclick=()=>earn(it); t.appendChild(el);
+  });
+}
 function renderEarn(){
   const g=$("#earnGrid"); g.innerHTML="";
-  if(!state.earn.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">No earn items. Add some in ⚙️.</div>';return;}
-  state.earn.forEach(it=>{
+  renderTogether();
+  const mine=K().earn.filter(it=>!it.together);
+  if(!mine.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">No earn items. Add some in ⚙️.</div>';return;}
+  mine.forEach(it=>{
     const el=document.createElement("button"); el.className="earn";
     el.innerHTML=`<span class="emoji">${it.emoji||"⭐"}</span><span class="nm">${esc(it.name)}</span><span class="amt">+${it.min}m</span>`;
     el.onclick=()=>earn(it); g.appendChild(el);
@@ -715,84 +815,163 @@ function renderEarn(){
 }
 function renderLose(){
   const l=$("#loseList"); l.innerHTML="";
-  if(!state.lose.length){l.innerHTML='<div class="empty">No take-away items. Add some in ⚙️.</div>';return;}
-  state.lose.forEach(it=>{
+  if(!K().lose.length){l.innerHTML='<div class="empty">No take-away items. Add some in ⚙️.</div>';return;}
+  K().lose.forEach(it=>{
     const el=document.createElement("button"); el.className="loseitem";
     el.innerHTML=`<span class="emoji">${it.emoji||"⛔"}</span><span class="nm">${esc(it.name)}</span><span class="amt">−${it.min}m</span>`;
     el.onclick=()=>askLose(it); l.appendChild(el);
   });
 }
-function renderAll(){renderHeader();renderHero();renderEarn();renderLose();}
+function renderAll(){renderKids();renderHeader();renderHero();renderEarn();renderLose();renderPraise();}
+
+/* ---------- praise after a tap ----------
+   Labeled praise right after the behavior: the time is the reward, the words name what was done.
+   Each earn item can carry its own "say" line (Settings → Earn); these are the starter lines. */
+const PRAISE={
+  "Morning routine done":"You got your whole morning routine done — nice work.",
+  "Homework done independently":"You did your homework all on your own.",
+  "Afternoon chores by 4:30":"Chores done on time — thank you.",
+  "Read for 20+ minutes":"You read for twenty minutes — great focus.",
+  "Active / outside 30+ min":"You got outside and moved — good choice.",
+  "Practiced instrument":"You practiced — that's how you get better.",
+  "Extra chore (volunteered)":"You jumped in and helped without being asked.",
+  "Took care of pet":"You took care of the pet — that's responsible.",
+  "Screen-free play / hobby":"You found something fun to do without a screen.",
+  "Bonus: calmed down on own":"You calmed yourself down — that was hard, and you did it.",
+  "Bonus: kind to parents":"That was really kind — thank you.",
+  "Bonus: extra helpful":"You were extra helpful today — thank you.",
+  "Bonus: 3+ day streak":"Good days in a row — you're on a roll."
+};
+const sayFor=it=>(typeof it.say==="string"&&it.say.trim())||PRAISE[it.name]||"";
+let lastAct=null;
+function showPraise(o){ lastAct=o; renderPraise(); }
+function renderPraise(){
+  const el=$("#praise"); if(!el) return;
+  el.classList.toggle("on",!!lastAct&&!IS_CHILD);
+  if(IS_CHILD){ el.innerHTML=""; return; }
+  if(!lastAct){ el.innerHTML='<p class="tip">Tap right when you see it, then say what they did. The sooner the time follows the behavior, the better it works.</p>'; return; }
+  const a=lastAct;
+  el.innerHTML=`<p class="say">${a.say?"Say it now: “"+esc(a.say)+"”":"Say what you saw: “"+esc(a.name)+".”"}</p><div class="ubar"><span>${esc(a.label)}</span><button type="button">Undo</button></div>`;
+  el.querySelector("button").onclick=()=>{ const x=lastAct; lastAct=null; renderPraise(); if(x) x.undo(); };
+}
 
 /* ---------- earn / lose ---------- */
+/* add minutes to one child; returns what was actually added (the daily cap can trim it) */
+function credit(k,it,ts){
+  const before=k.sec;
+  k.sec += it.min*60;
+  if(k.dailyCap>0 && k.sec>k.dailyCap*60) k.sec=k.dailyCap*60;
+  const entry={ts,type:"earn",name:it.name,emoji:it.emoji,delta:it.min};
+  k.log.unshift(entry); k.log=k.log.slice(0,200);
+  return {k, applied:k.sec-before, capped:k.sec-before<it.min*60, entry};
+}
+function uncredit(d){
+  if(!state.children.includes(d.k)||d.k.session) return false;
+  d.k.sec=Math.max(0,d.k.sec-d.applied);
+  const i=d.k.log.findIndex(x=>x.ts===d.entry.ts&&x.name===d.entry.name&&x.delta===d.entry.delta); if(i>=0) d.k.log.splice(i,1);
+  return true;
+}
 function earn(it){
   if(IS_CHILD) return;
-  if(state.session){toast("Stop gaming to change time");return;}
-  const before=state.sec; let capped=false;
-  state.sec += it.min*60;
-  if(state.dailyCap>0 && state.sec>state.dailyCap*60){ state.sec=state.dailyCap*60; capped=true; }
-  const applied=state.sec-before, entry={ts:Date.now(),type:"earn",name:it.name,emoji:it.emoji,delta:it.min};
-  state.log.unshift(entry);
-  state.log=state.log.slice(0,200); floatFx(it.min,true); save(); renderHero();
-  // a mis-tap is fixed right here
-  PBHUI.undo("+"+it.min+"m "+(it.name||"")+(capped?" · daily max reached":""),()=>{
-    if(state.session){ toast("Stop gaming to change time"); return; }
-    state.sec=Math.max(0,state.sec-applied); const i=state.log.indexOf(entry); if(i>=0) state.log.splice(i,1);
-    save(); renderHero(); });
+  if(it.together) return earnTogether(it);
+  const k=K();
+  if(k.session){toast("Stop gaming to change time");return;}
+  const d=credit(k,it,Date.now());
+  floatFx(it.min,true); save(); renderHero(); renderKids();
+  // praise line + a mis-tap is fixed right here
+  showPraise({name:it.name, say:sayFor(it), label:"+"+fmtBank(d.applied)+(state.children.length>1?" "+kidName(k):"")+" · "+(it.name||"")+(d.capped?" · daily max reached":""), undo:()=>{
+    if(!uncredit(d)){ if(d.k.session) toast("Stop gaming to change time"); return; }
+    save(); renderHero(); renderKids(); }});
 }
+/* Together: a copy lives in every child's earn list (together:true, same tid), so each child's data stays
+   self-contained. One tap credits every child who isn't playing right now. */
+function togetherList(){
+  const seen=new Map();
+  state.children.forEach(c=>c.earn.forEach(b=>{ if(b.together&&b.tid&&!seen.has(b.tid)) seen.set(b.tid,b); }));
+  return [...seen.values()];
+}
+function earnTogether(t){
+  state.children.forEach(c=>{ if(!c.earn.some(x=>x.together&&x.tid===t.tid)) c.earn.push(clone(t)); });
+  const ts=Date.now(), done=[], playing=[];
+  state.children.forEach(c=>{ const it=c.earn.find(x=>x.together&&x.tid===t.tid);
+    if(c.session){ playing.push(kidName(c)); return; }
+    done.push(credit(c,it,ts)); });
+  if(!done.length){ toast("Everyone is playing. Stop gaming to add time"); return; }
+  floatFx(t.min,true); save(); renderHero(); renderKids();
+  showPraise({name:t.name, say:sayFor(t), label:"+"+t.min+"m "+(playing.length?done.map(d=>kidName(d.k)).join(" & "):"everyone")+" · "+t.name,
+    undo:()=>{ done.forEach(uncredit); save(); renderHero(); renderKids(); }});
+  if(playing.length) toast(playing.join(" & ")+(playing.length>1?" are":" is")+" playing, so not added");
+}
+function addTogether(o){
+  const tid="t"+uid();
+  state.children.forEach(c=>c.earn.push({id:tid, tid, together:true, emoji:o.emoji||"🤝", name:o.name, min:Math.max(1,o.min||15), say:o.say||""}));
+}
+function removeTogether(tid){ state.children.forEach(c=>{ c.earn=c.earn.filter(b=>b.tid!==tid); }); }
+function setTogether(tid,f,v){ state.children.forEach(c=>c.earn.forEach(b=>{ if(b.tid===tid) b[f]=v; })); }
 let pendingLose=null;
 function askLose(it){
   if(IS_CHILD) return;
-  if(state.session){toast("Stop gaming to change time");return;}
+  if(K().session){toast("Stop gaming to change time");return;}
   pendingLose=it;
   $("#cEmoji").textContent=it.emoji||"⚠️";
   $("#cLine").textContent="Take away "+it.min+" minutes?";
-  $("#cSub").textContent=it.name+" · "+fmtBank(state.sec)+" banked now";
+  $("#cSub").textContent=it.name+" · "+fmtBank(K().sec)+" banked now";
   $("#cOk").textContent="Take it away"; $("#cOk").className="btn red";
   $("#confirmScrim").classList.add("open");
 }
 function doLose(it){
   if(IS_CHILD) return;
-  state.sec=Math.max(0, state.sec - it.min*60);
-  state.log.unshift({ts:Date.now(),type:"lose",name:it.name,emoji:it.emoji,delta:-it.min});
-  state.log=state.log.slice(0,200); floatFx(it.min,false); save(); renderHero();
+  K().sec=Math.max(0, K().sec - it.min*60);
+  K().log.unshift({ts:Date.now(),type:"lose",name:it.name,emoji:it.emoji,delta:-it.min});
+  K().log=K().log.slice(0,200); floatFx(it.min,false); save(); renderHero();
 }
 $("#cCancel").onclick=()=>{$("#confirmScrim").classList.remove("open");pendingLose=null;};
 $("#cOk").onclick=()=>{ if(pendingLose){doLose(pendingLose);} $("#confirmScrim").classList.remove("open"); pendingLose=null; };
 $("#confirmScrim").onclick=e=>{if(e.target===$("#confirmScrim")){$("#confirmScrim").classList.remove("open");pendingLose=null;}};
 
 /* ---------- gaming timer ---------- */
-function remainingSec(){
-  if(!state.session) return state.sec;
-  const el=Math.floor((Date.now()-state.session.startTs)/1000);
-  return Math.max(0, state.session.startSec - el);
+function remainingSec(k){
+  k=k||K();
+  if(!k.session) return k.sec;
+  const el=Math.floor((Date.now()-k.session.startTs)/1000);
+  return Math.max(0, k.session.startSec - el);
 }
-$("#playBtn").onclick=()=>{ if(IS_CHILD) return; state.session? stopSession(false) : startSession(); };
+/* one clock for every child who is playing */
+function ensureTick(){
+  if(anySession()&&!sessionInterval) sessionInterval=setInterval(tick,1000);
+  else if(!anySession()&&sessionInterval){ clearInterval(sessionInterval); sessionInterval=null; }
+}
+$("#playBtn").onclick=()=>{ if(IS_CHILD) return; K().session? stopSession(false) : startSession(); };
 function startSession(){
   if(IS_CHILD) return;
-  if(state.sec<=0){toast("No game time banked yet");return;}
-  state.session={startTs:Date.now(), startSec:state.sec};
-  save(); renderHero();
-  clearInterval(sessionInterval); sessionInterval=setInterval(tick,1000);
+  if(K().sec<=0){toast("No game time banked yet");return;}
+  K().session={startTs:Date.now(), startSec:K().sec};
+  lastAct=null; renderPraise(); save(); renderHero(); renderKids();
+  ensureTick();
 }
 function tick(){
-  const r=remainingSec();
-  $("#bankEl").textContent=fmtClock(r);
-  const capSec=state.dailyCap>0?state.dailyCap*60:Math.max(state.session?state.session.startSec:r,7200);
-  $("#barEl").style.width=Math.min(100,(r/capSec)*100)+"%";
-  $("#barEl").classList.toggle("low", r>0 && r<15*60);
-  if(r<=0){ if(IS_CHILD){ clearInterval(sessionInterval); sessionInterval=null; return; } stopSession(true); }
+  if(!IS_CHILD) state.children.forEach(c=>{ if(c.session&&remainingSec(c)<=0) stopSession(true,c); });
+  const k=K();
+  if(k.session){
+    const r=remainingSec(k);
+    $("#bankEl").textContent=fmtClock(r);
+    const capSec=k.dailyCap>0?k.dailyCap*60:Math.max(k.session.startSec,7200);
+    $("#barEl").style.width=Math.min(100,(r/capSec)*100)+"%";
+    $("#barEl").classList.toggle("low", r>0 && r<15*60);
+  }
+  if(IS_CHILD&&!state.children.some(c=>c.session&&remainingSec(c)>0)){ clearInterval(sessionInterval); sessionInterval=null; }
+  else ensureTick();
 }
-function stopSession(ranOut){
+function stopSession(ranOut,k){
   if(IS_CHILD) return;
-  clearInterval(sessionInterval); sessionInterval=null;
-  const r=remainingSec();
-  const used = state.session ? (state.session.startSec - r) : 0;
-  state.sec=Math.max(0,r);
-  if(used>0) state.log.unshift({ts:Date.now(),type:"use",name:"Game time used",emoji:"🎮",delta:-Math.round(used/60)});
-  state.log=state.log.slice(0,200);
-  state.session=null; save(); renderAll();
-  if(ranOut) toast("⏰ Time's up!");
+  k=k||K();
+  const r=remainingSec(k);
+  const used = k.session ? (k.session.startSec - r) : 0;
+  k.sec=Math.max(0,r);
+  if(used>0) k.log.unshift({ts:Date.now(),type:"use",name:"Game time used",emoji:"🎮",delta:-Math.round(used/60)});
+  k.log=k.log.slice(0,200);
+  k.session=null; save(); renderAll(); ensureTick();
+  if(ranOut) toast("⏰ "+(state.children.length>1?kidName(k)+": time's up!":"Time's up!"));
 }
 
 /* ---------- PIN ---------- */
@@ -802,24 +981,29 @@ $("#pinOk").onclick=()=>{ if($("#pinInput").value===state.pin){$("#pinScrim").cl
 $("#pinCancel").onclick=()=>{$("#pinScrim").classList.remove("open");pinRes&&pinRes(false);pinRes=null;};
 
 /* ---------- settings ---------- */
-$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; if(state.session){toast("Stop gaming first");return;} const ok=await requirePin(); if(!ok)return; buildTab("earn"); $("#setScrim").classList.add("open"); };
+$("#gearBtn").onclick=async()=>{ if(IS_CHILD) return; if(anySession()){toast("Stop gaming first");return;} const ok=await requirePin(); if(!ok)return; lastAct=null; renderPraise(); showTab("earn"); $("#setScrim").classList.add("open"); };
 $("#setClose").onclick=()=>{$("#setScrim").classList.remove("open");renderAll();};
+function setSub(){ $("#setSub").textContent=state.children.length>1?"Editing "+kidName(K())+" · switch in the Kids tab":"Set up what earns and loses time, and manage the day."; }
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
+  ["earn","lose","day","kids","log","sync"].forEach(n=>$("#tab-"+n).style.display=(n===name)?"block":"none");
+  setSub(); buildTab(name);
+}
 document.querySelectorAll(".tab").forEach(t=>{ t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active")); t.classList.add("active");
-  ["earn","lose","day","log","sync"].forEach(n=>$("#tab-"+n).style.display=(n===t.dataset.tab)?"block":"none");
-  buildTab(t.dataset.tab);
+  showTab(t.dataset.tab);
 };});
-function buildTab(w){ if(w==="earn")buildItems("earn"); else if(w==="lose")buildItems("lose"); else if(w==="day")buildDay(); else if(w==="sync")PBHSync.panel($("#tab-sync")); else buildLog(); }
+function buildTab(w){ if(w==="earn")buildItems("earn"); else if(w==="lose")buildItems("lose"); else if(w==="day")buildDay(); else if(w==="kids")buildKids(); else if(w==="sync")PBHSync.panel($("#tab-sync")); else buildLog(); }
 
 function buildItems(kind){
   const c=$("#tab-"+kind); c.innerHTML="";
   const hint=document.createElement("p"); hint.className="hint";
   hint.textContent = kind==="earn"
-    ? "Things that earn game time. Tap the emoji, name, or minutes to edit."
+    ? "Things that earn game time. Tap the emoji, name, or minutes to edit. The last line is what you'll say after a tap: name what they did."
     : "Things that cost game time when an expected task is missed. Tip: keep each a little smaller than the matching earn, so a rough afternoon can't erase a good morning.";
   c.appendChild(hint);
-  const arr = kind==="earn"?state.earn:state.lose;
-  arr.forEach((it,i)=>c.appendChild(editRow(kind,it,i)));
+  const arr = kind==="earn"?K().earn:K().lose;
+  arr.forEach((it,i)=>{ if(!it.together) c.appendChild(editRow(kind,it,i)); });
+  if(kind==="earn"&&state.children.length>1){ const n=document.createElement("p"); n.className="hint"; n.textContent="Together buttons (one tap for every child) are set up in the Kids tab."; c.appendChild(n); }
   const add=document.createElement("button"); add.className="add"; add.textContent=kind==="earn"?"+ Add earn item":"+ Add take-away item";
   add.onclick=()=>{ arr.push({id:uid(),emoji:kind==="earn"?"⭐":"⛔",name:"New item",min:kind==="earn"?15:15}); save(); buildItems(kind); };
   c.appendChild(add);
@@ -829,12 +1013,14 @@ function editRow(kind,it,i){
   row.innerHTML=`<input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
     <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
     <label class="vlwrap"><input class="vl" type="number" value="${it.min}" inputmode="numeric" aria-label="Minutes"/> minutes</label>
-    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`;
+    <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`
+    +(kind==="earn"?`<input class="sy" type="text" value="${esc(it.say||"")}" placeholder="What you'll say (optional): ${esc(PRAISE[it.name]||"You did it!")}" aria-label="What you'll say when you tap ${esc(it.name)}"/>`:"");
   const [em,nm,vl]=row.querySelectorAll("input");
+  const sy=row.querySelector(".sy"); if(sy) sy.oninput=e=>{it.say=e.target.value;save();};
   em.oninput=e=>{it.emoji=e.target.value;save();};
   nm.oninput=e=>{it.name=e.target.value;save();};
   vl.oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;it.min=Math.max(0,n);save();};
-  row.querySelector(".del").onclick=()=>{ const arr=kind==="earn"?state.earn:state.lose; const k=arr.indexOf(it); if(k<0) return;
+  row.querySelector(".del").onclick=()=>{ const arr=kind==="earn"?K().earn:K().lose; const k=arr.indexOf(it); if(k<0) return;
     arr.splice(k,1); save(); buildItems(kind);
     PBHUI.undo("Removed “"+(it.name||"item")+"”",()=>{ arr.splice(Math.min(k,arr.length),0,it); save(); buildItems(kind); renderAll(); }); };
   return row;
@@ -844,44 +1030,44 @@ function buildDay(){
   const c=$("#tab-day"); c.innerHTML="";
   // name
   const nf=document.createElement("div"); nf.className="field";
-  nf.innerHTML=`<label>Child's name / title</label><input type="text" id="nameIn" value="${esc(state.name)}"/>`;
+  nf.innerHTML=`<label>${state.children.length>1?"Name":"Child's name / title"}</label><input type="text" id="nameIn" value="${esc(K().name)}"/>`;
   c.appendChild(nf);
-  nf.querySelector("#nameIn").oninput=e=>{state.name=e.target.value;save();$("#nameLabel").textContent=state.name||"Game Time";};
+  nf.querySelector("#nameIn").oninput=e=>{K().name=e.target.value;save();renderHeader();renderKids();setSub();};
 
   // daily cap
   const cf=document.createElement("div"); cf.className="field";
-  cf.innerHTML=`<label>Daily cap in minutes (0 = no cap)</label><input type="number" id="capIn" value="${state.dailyCap}" inputmode="numeric"/>`;
+  cf.innerHTML=`<label>Daily cap in minutes (0 = no cap)</label><input type="number" id="capIn" value="${K().dailyCap}" inputmode="numeric"/>`;
   c.appendChild(cf);
-  cf.querySelector("#capIn").oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;state.dailyCap=Math.max(0,n);save();};
+  cf.querySelector("#capIn").oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;K().dailyCap=Math.max(0,n);save();};
 
   // streak control
   const sl=document.createElement("label"); sl.style.cssText="display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 2px 8px;font-weight:600;"; sl.textContent="Good-day streak";
   c.appendChild(sl);
   const sc=document.createElement("div"); sc.className="streakctl";
-  sc.innerHTML=`<button class="stepbtn" id="sDown">−</button><div class="val">🔥 ${state.streak}</div><button class="stepbtn" id="sUp">+</button>`;
+  sc.innerHTML=`<button class="stepbtn" id="sDown">−</button><div class="val">🔥 ${K().streak}</div><button class="stepbtn" id="sUp">+</button>`;
   c.appendChild(sc);
-  sc.querySelector("#sUp").onclick=()=>{state.streak++;save();buildDay();renderHeader();};
-  sc.querySelector("#sDown").onclick=()=>{state.streak=Math.max(0,state.streak-1);save();buildDay();renderHeader();};
+  sc.querySelector("#sUp").onclick=()=>{K().streak++;save();buildDay();renderHeader();};
+  sc.querySelector("#sDown").onclick=()=>{K().streak=Math.max(0,K().streak-1);save();buildDay();renderHeader();};
 
   // carry over toggle
   const tg=document.createElement("div"); tg.className="toggle";
-  tg.innerHTML=`<div><div style="font-weight:600">Carry banked time to next day</div><div class="ti">Off = each day starts at zero (a daily allowance). On = leftover time rolls over.</div></div><div class="sw ${state.carryOver?'on':''}" id="coSw"></div>`;
+  tg.innerHTML=`<div><div style="font-weight:600">Carry banked time to next day</div><div class="ti">Off = each day starts at zero (a daily allowance). On = leftover time rolls over.</div></div><div class="sw ${K().carryOver?'on':''}" id="coSw"></div>`;
   c.appendChild(tg);
-  tg.querySelector("#coSw").onclick=e=>{state.carryOver=!state.carryOver;e.target.classList.toggle("on",state.carryOver);save();};
+  tg.querySelector("#coSw").onclick=e=>{K().carryOver=!K().carryOver;e.target.classList.toggle("on",K().carryOver);save();};
 
   // manual adjust
   const af=document.createElement("div"); af.className="field";
-  af.innerHTML=`<label>Adjust time now — minutes (have ${fmtBank(state.sec)})</label>
+  af.innerHTML=`<label>Adjust time now — minutes (have ${fmtBank(K().sec)})</label>
     <div class="row"><input type="number" id="adjIn" placeholder="e.g. 15 or -15" inputmode="numeric"/><button class="btn cyan" id="adjBtn" style="flex:0 0 92px">Apply</button></div>`;
   c.appendChild(af);
   af.querySelector("#adjBtn").onclick=()=>{ let v=parseInt(af.querySelector("#adjIn").value,10); if(!v)return;
-    state.sec=Math.max(0,state.sec+v*60);
-    if(state.dailyCap>0&&state.sec>state.dailyCap*60)state.sec=state.dailyCap*60;
-    state.log.unshift({ts:Date.now(),type:v>0?"earn":"lose",name:"Manual adjust",emoji:"✏️",delta:v}); save(); buildDay(); };
+    K().sec=Math.max(0,K().sec+v*60);
+    if(K().dailyCap>0&&K().sec>K().dailyCap*60)K().sec=K().dailyCap*60;
+    K().log.unshift({ts:Date.now(),type:v>0?"earn":"lose",name:"Manual adjust",emoji:"✏️",delta:v}); save(); buildDay(); };
 
   // end-of-day
   const el=document.createElement("label"); el.style.cssText=sl.style.cssText; el.textContent="End the day"; c.appendChild(el);
-  const eh=document.createElement("p"); eh.className="hint"; eh.textContent="Mark how the day went (updates the streak), then the balance "+(state.carryOver?"carries over":"resets to zero")+"."; c.appendChild(eh);
+  const eh=document.createElement("p"); eh.className="hint"; eh.textContent="Mark how the day went (updates the streak), then the balance "+(K().carryOver?"carries over":"resets to zero")+"."; c.appendChild(eh);
   const er=document.createElement("div"); er.className="row"; er.style.marginBottom="10px";
   const good=document.createElement("button"); good.className="btn lime"; good.textContent="Good day 👍";
   const rough=document.createElement("button"); rough.className="btn red"; rough.textContent="Rough day 👎";
@@ -894,17 +1080,17 @@ function buildDay(){
   c.appendChild(pf);
   pf.querySelector("#pinSet").oninput=e=>{state.pin=e.target.value.trim();save();};
   PBHUI.backupTools(c,{app:"pbh-game-time",file:"game-time",toast,get:()=>state,
-    check:s=>!!s&&typeof s==="object"&&Array.isArray(s.earn)&&Array.isArray(s.lose),
+    check:s=>isObj(s)&&(Array.isArray(s.children)||(Array.isArray(s.earn)&&Array.isArray(s.lose))),
     restore:s=>{ clearInterval(sessionInterval); sessionInterval=null;
-      state=Object.assign(JSON.parse(JSON.stringify(DEFAULT)),s,{session:null}); if(!Array.isArray(state.log)) state.log=[];
+      state=normalize(s); state.children.forEach(c=>c.session=null); lastAct=null;
       save(); renderAll(); buildDay(); }});
 }
 function endDay(wasGood){
-  state.streak = wasGood ? state.streak+1 : 0;
-  state.log.unshift({ts:Date.now(),type:"day",name:wasGood?"Good day logged":"Rough day logged",emoji:wasGood?"🔥":"🔁",delta:0});
-  if(!state.carryOver) state.sec=0;
+  K().streak = wasGood ? K().streak+1 : 0;
+  K().log.unshift({ts:Date.now(),type:"day",name:wasGood?"Good day logged":"Rough day logged",emoji:wasGood?"🔥":"🔁",delta:0});
+  if(!K().carryOver) K().sec=0;
   save(); renderAll(); buildDay();
-  toast(wasGood ? ("Nice — "+state.streak+" day streak"+(state.streak>=3?"! Tap the streak bonus.":"")) : "New day, fresh start");
+  toast(wasGood ? ("Nice — "+K().streak+" day streak"+(K().streak>=3?"! Tap the streak bonus.":"")) : "New day, fresh start");
 }
 
 
@@ -918,7 +1104,7 @@ function weekData(){
   const today=new Date(); today.setHours(0,0,0,0);
   const days=[]; for(let i=6;i>=0;i--){ const d=new Date(today); d.setDate(today.getDate()-i); days.push({date:d,earned:0,lost:0,played:0,mark:null}); }
   const at={}; days.forEach((d,i)=>at[dayKey(d.date)]=i);
-  state.log.forEach(e=>{ const i=at[dayKey(e.ts)]; if(i===undefined) return; const d=days[i];
+  K().log.forEach(e=>{ const i=at[dayKey(e.ts)]; if(i===undefined) return; const d=days[i];
     if(e.name==="Manual adjust") return;
     if(e.type==="earn"&&e.delta>0) d.earned+=e.delta;
     else if(e.type==="lose"&&e.delta<0) d.lost-=e.delta;
@@ -997,8 +1183,8 @@ function buildLog(){
   const c=$("#tab-log"); c.innerHTML="";
   buildWeek(c);
   const lh=document.createElement("div"); lh.className="loghead"; lh.textContent="Activity"; c.appendChild(lh);
-  if(!state.log.length){ c.insertAdjacentHTML("beforeend",'<div class="empty">Nothing logged yet. Tap an earn item on the main screen and it shows up here.</div>'); }
-  else state.log.slice(0,60).forEach(e=>{
+  if(!K().log.length){ c.insertAdjacentHTML("beforeend",'<div class="empty">Nothing logged yet. Tap an earn item on the main screen and it shows up here.</div>'); }
+  else K().log.slice(0,60).forEach(e=>{
     const r=document.createElement("div"); r.className="logrow";
     const d = e.delta>0?`<div class="d plus">+${e.delta}m</div>` : (e.delta<0?`<div class="d minus">${e.delta}m</div>`:`<div class="d" style="color:var(--muted)">—</div>`);
     r.innerHTML=`<div><div>${e.emoji||""} ${esc(e.name)}</div><div class="when">${fmtTime(e.ts)}</div></div>${d}`;
@@ -1006,39 +1192,112 @@ function buildLog(){
   });
   const wrap=document.createElement("div"); wrap.className="row"; wrap.style.marginTop="14px";
   const clr=document.createElement("button"); clr.className="btn ghost"; clr.textContent="Clear log";
-  clr.onclick=()=>PBHUI.ask({title:"Clear the activity log?",body:"Banked time and the streak stay the same. The 7-day chart starts over.",ok:"Clear log"}).then(ok=>{ if(ok){state.log=[];save();buildLog();} });
+  clr.onclick=()=>PBHUI.ask({title:"Clear the activity log?",body:"Banked time and the streak stay the same. The 7-day chart starts over.",ok:"Clear log"}).then(ok=>{ if(ok){K().log=[];save();buildLog();} });
   const rst=document.createElement("button"); rst.className="btn red"; rst.textContent="Reset time to 0";
-  rst.onclick=()=>PBHUI.ask({title:"Reset banked time to 0?",body:fmtBank(state.sec)+" banked now. This is noted in the log.",ok:"Reset to 0"}).then(ok=>{ if(ok){state.sec=0;state.log.unshift({ts:Date.now(),type:"lose",name:"Reset to 0",emoji:"🔄",delta:0});save();renderHero();buildLog();} });
+  rst.onclick=()=>PBHUI.ask({title:"Reset banked time to 0?",body:fmtBank(K().sec)+" banked now. This is noted in the log.",ok:"Reset to 0"}).then(ok=>{ if(ok){K().sec=0;K().log.unshift({ts:Date.now(),type:"lose",name:"Reset to 0",emoji:"🔄",delta:0});save();renderHero();buildLog();} });
   wrap.appendChild(clr); wrap.appendChild(rst); c.appendChild(wrap);
+}
+let addFormOpen=false;
+function buildKids(){
+  const c=$("#tab-kids"); c.innerHTML="";
+  const hint=document.createElement("p"); hint.className="hint";
+  hint.textContent="Each child has their own bank, daily cap, streak, and lists. Tap Edit to set one up; the Earn, Lose, Day, and Log tabs then show that child.";
+  c.appendChild(hint);
+  state.children.forEach(k=>{
+    const r=document.createElement("div"); r.className="kidrow";
+    r.innerHTML=`<div class="kr-t"><div class="kr-n">${esc(kidName(k))}${k.id===K().id?" · editing":""}</div><div class="kr-s">${fmtBank(k.sec)} banked · 🔥 ${k.streak} · ${k.earn.filter(x=>!x.together).length} earn items</div></div><button class="btn ghost kr-e">Edit</button>${state.children.length>1?`<button class="del" type="button" aria-label="Remove ${esc(kidName(k))}">×</button>`:""}`;
+    r.querySelector(".kr-e").onclick=()=>{ setKid(k.id); lastAct=null; renderAll(); showTab("earn"); };
+    const d=r.querySelector(".del");
+    if(d) d.onclick=async()=>{ if(!await PBHUI.ask({title:"Remove "+kidName(k)+"?",body:"Their banked time, lists, and log are deleted. This can't be undone.",ok:"Remove "+kidName(k)})) return;
+      const sub=childSub(k), nm=kidName(k);
+      state.children=state.children.filter(x=>x!==k); if(curId===k.id) setKid(state.children[0].id); lastAct=null;
+      save(); renderAll(); buildKids(); setSub(); PBHSync.dropScreen(sub); toast(nm+" removed"); };
+    c.appendChild(r);
+  });
+  if(state.children.length<6){
+    const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a child";
+    add.onclick=()=>addChildForm(c,add); c.appendChild(add);
+    if(addFormOpen){ addFormOpen=false; addChildForm(c,add); }
+  }
+  if(state.children.length>1) buildTogether(c);
+}
+function buildTogether(c){
+  const lab=document.createElement("div"); lab.className="loghead"; lab.textContent="Together: one tap adds for every child"; c.appendChild(lab);
+  const hint=document.createElement("p"); hint.className="hint"; hint.textContent="For things siblings really do together, like playing nicely. Rewarding one child for another's effort can breed resentment, so keep these to what they all did.";
+  c.appendChild(hint);
+  const list=togetherList();
+  list.forEach(t=>{
+    const row=document.createElement("div"); row.className="editrow";
+    row.innerHTML=`<input class="em" type="text" value="${esc(t.emoji)}" maxlength="2" aria-label="Emoji"/><input class="nm" type="text" value="${esc(t.name)}" aria-label="Name"/><label class="vlwrap"><input class="vl" type="number" min="1" value="${t.min}" inputmode="numeric" aria-label="Minutes each"/> minutes each</label><button class="del" type="button" aria-label="Remove ${esc(t.name)}">×</button><input class="sy" type="text" value="${esc(t.say||"")}" placeholder="What you'll say (optional): You played so nicely together." aria-label="What you'll say when you tap ${esc(t.name)}"/>`;
+    const [em,nm,vl,sy]=row.querySelectorAll("input");
+    em.oninput=e=>{ setTogether(t.tid,"emoji",e.target.value); save(); };
+    nm.oninput=e=>{ setTogether(t.tid,"name",e.target.value); save(); };
+    vl.oninput=e=>{ let n=parseInt(e.target.value,10); if(isNaN(n)||n<1) n=1; setTogether(t.tid,"min",n); save(); };
+    sy.oninput=e=>{ setTogether(t.tid,"say",e.target.value); save(); };
+    row.querySelector(".del").onclick=()=>{ removeTogether(t.tid); save(); buildKids(); renderAll(); toast("Removed “"+t.name+"”"); };
+    c.appendChild(row);
+  });
+  if(list.length<2){
+    const add=document.createElement("button"); add.className="add"; add.textContent="+ Add a Together button";
+    add.onclick=()=>{ addTogether(list.length?{name:"Cleaned up together",emoji:"🧹",min:15,say:"You cleaned up as a team — thank you."}:{name:"Played nicely together",emoji:"🤝",min:15,say:"You played so nicely together."}); save(); buildKids(); renderAll(); };
+    c.appendChild(add);
+  }
+}
+function addChildForm(c,addBtn){
+  const src=K();
+  const f=document.createElement("div"); f.className="addform";
+  f.innerHTML=`<div class="field"><label for="newKidName">Name</label><input type="text" id="newKidName" placeholder="e.g. Sam" maxlength="24"/></div>
+    <div class="loghead" style="margin-top:0">Start with</div>
+    <button class="btn ghost startopt" data-s="copy">Copy ${esc(kidName(src))}'s lists and daily cap<span>Then change what's different</span></button>
+    <button class="btn ghost startopt" data-s="default">The starter lists<span>Routines, homework, chores, reading, and bonuses</span></button>
+    <button class="btn ghost startopt" data-s="blank">Blank<span>Add their own from scratch</span></button>
+    <button class="btn ghost" id="addCancel" style="width:100%;margin-top:4px">Cancel</button>`;
+  addBtn.replaceWith(f);
+  setTimeout(()=>f.querySelector("#newKidName").focus(),50);
+  f.querySelector("#addCancel").onclick=()=>buildKids();
+  f.querySelectorAll(".startopt").forEach(b=>b.onclick=()=>{
+    const name=f.querySelector("#newKidName").value.trim();
+    if(!name){ toast("Add a name first"); f.querySelector("#newKidName").focus(); return; }
+    const sel=b.dataset.s, own=x=>clone(x.filter(i=>!i.together));
+    const k=newChild({id:"k"+uid(), name,
+      earn:(sel==="copy"?own(src.earn):sel==="default"?clone(DEFAULT_EARN):[]).concat(togetherList().map(clone)),
+      lose:sel==="copy"?own(src.lose):sel==="default"?clone(DEFAULT_LOSE):[],
+      dailyCap:sel==="copy"?src.dailyCap:180, carryOver:sel==="copy"?src.carryOver:false});
+    state.children.push(k); setKid(k.id); lastAct=null; save(); renderAll(); showTab("earn"); toast(name+" added — set up their list");
+  });
 }
 $("#setScrim").onclick=e=>{if(e.target===$("#setScrim")){$("#setScrim").classList.remove("open");renderAll();}};
 
 /* ---------- PBH Family Sync: settings for this app ---------- */
+const childSub=c=>c.id==="c1"?"":c.id;   // child "c1" keeps the screen link families already have
 const SYNC_APP={
   id:"gametime", name:"Game Time", unit:"game-time bank", localKey:KEY,
-  counters:["sec"],
+  counters:["children[].sec"],
   get:()=>state, writeLocal:s=>store.set(s),
-  normalize:s=>Object.assign(JSON.parse(JSON.stringify(DEFAULT)),s||{}),
-  isFresh:s=>!s.sec&&!s.streak&&!s.session&&!(s.log||[]).length&&JSON.stringify([s.name,s.pin,s.earn,s.lose,s.dailyCap,!!s.carryOver])===JSON.stringify([DEFAULT.name,DEFAULT.pin,DEFAULT.earn,DEFAULT.lose,DEFAULT.dailyCap,!!DEFAULT.carryOver]),
-  summary:s=>fmtBank(s.sec||0)+" banked · 🔥 "+(s.streak||0)+" day streak",
-  clamp:m=>{
-    m.sec=Math.max(0,Math.round(Number(m.sec)||0));
-    if(m.dailyCap>0&&m.sec>m.dailyCap*60) m.sec=m.dailyCap*60;
-    m.streak=Math.max(0,Math.round(Number(m.streak)||0));
-    if(m.session&&typeof m.session==="object") m.session.startSec=m.sec;   // a running session always starts from the banked total
-  },
-  afterRemote:()=>{
-    if(state.session&&!sessionInterval) sessionInterval=setInterval(tick,1000);
-    else if(!state.session&&sessionInterval){ clearInterval(sessionInterval); sessionInterval=null; }
-    renderAll();
-  },
+  normalize:s=>normalize(s),
+  isFresh:s=>{ if(s.pin||s.children.length!==1) return false; const c=s.children[0], d=newChild();
+    return !c.sec&&!c.streak&&!c.session&&!c.log.length&&JSON.stringify([c.name,c.earn,c.lose,c.dailyCap,!!c.carryOver])===JSON.stringify([d.name,d.earn,d.lose,d.dailyCap,!!d.carryOver]); },
+  summary:s=>s.children.map(c=>(s.children.length>1?kidName(c)+" ":"")+fmtBank(c.sec||0)+" · 🔥 "+(c.streak||0)).join(" · "),
+  clamp:m=>{ (m.children||[]).forEach(c=>{
+    c.sec=Math.max(0,Math.round(Number(c.sec)||0));
+    if(c.dailyCap>0&&c.sec>c.dailyCap*60) c.sec=c.dailyCap*60;
+    c.streak=Math.max(0,Math.round(Number(c.streak)||0));
+    if(c.session&&typeof c.session==="object") c.session.startSec=c.sec;   // a running session always starts from the banked total
+  }); },
+  afterRemote:()=>{ ensureTick(); renderAll(); },
+  // one view-only screen per child, showing only that child
+  screens:s=>s.children.map(c=>({sub:childSub(c), label:s.children.length>1?kidName(c):""})),
+  screenState:(s,sub)=>({children:s.children.filter(c=>childSub(c)===sub)}),
   btn:{primary:"btn cyan",ghost:"btn ghost",danger:"btn red"},
   isChild:IS_CHILD, childWord:"child", childShows:"banked game time, the live countdown while they play, and their streak",
-  watchText:s=>{ if(s.session&&s.session.startTs){ const end=new Date(s.session.startTs+(s.session.startSec||0)*1000);
+  // the watch line for one child's screen (s is that screen's copy: just that child)
+  watchText:s=>{ const c=(s.children||[])[0]; if(!c) return "";
+    if(c.session&&c.session.startTs){ const end=new Date(c.session.startTs+(c.session.startSec||0)*1000);
       return "Playing now · time's up at "+end.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}); }
-    return fmtBank(s.sec||0)+" banked · "+(s.streak||0)+"-day streak"; },
+    return fmtBank(c.sec||0)+" banked · "+(c.streak||0)+"-day streak"; },
   toast:m=>toast(m)
 };
+
 /* =====================================================================
    PBH FAMILY SYNC v1.2 — optional sharing between a family's phones
    © 2026 Greg Snyder, Ph.D. · Perspective Behavioral Health
@@ -1077,9 +1336,9 @@ const PBHSync=(()=>{
   /* the child's copy never carries a PIN (any key named "pin", at any depth) */
   function redact(x){ if(Array.isArray(x)) return x.map(redact); if(!isObj(x)) return x; const o={}; for(const k of Object.keys(x)) if(k!=="pin") o[k]=redact(x[k]); return o; }
   /* screen id = SHA-256 of the family code + app. One-way: the id can't be turned back into the code. */
-  async function screenId(code){
+  async function screenId(code,sub){
     if(!(window.crypto&&crypto.subtle)) throw err("insecure");
-    const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pbh-view:"+norm(code)+":"+A.id));
+    const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("pbh-view:"+norm(code)+":"+A.id+(sub?":"+sub:"")));
     return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");
   }
 
@@ -1311,71 +1570,98 @@ const PBHSync=(()=>{
     }
   }
 
-  /* ---------- child's view-only screen (parents' phones keep it current) ---------- */
-  let mirT=null, mirBusy=false, mirAgain=false, scrEl=null;
-  const scr={on:null,err:"",id:"",busy:false};
+  /* ---------- child's view-only screen(s) (parents' phones keep them current) ---------- */
+  // sub "" is the one screen a v1.1 app has; other subs are extra children (see SYNC_APP.screens)
+  const SCREENS=st=>{ try{ const l=A.screens&&st?A.screens(st):null; if(Array.isArray(l)&&l.length) return l; }catch(e){} return [{sub:"",label:""}]; };
+  const SCRSTATE=(st,sub)=>A.screenState?A.screenState(st,sub):st;
+  let mirT=null, mirBusy=false, mirAgain=false, scrEl=null, scrBusy=false;
+  const scrs={};                                       // sub → {on,err,id}
+  const scrOf=sub=>scrs[sub]||(scrs[sub]={on:null,err:"",id:""});
   function mirrorSoon(ms){ if(!meta.code||meta.viewOnly) return; clearTimeout(mirT); mirT=setTimeout(mirror,ms==null?600:ms); }
-  async function ensureKey(v){                       // one-time: this phone proves it knows the family code (stored where no phone can read it)
-    const u=await auth();
-    if(meta.key===u.uid+":"+v) return;
-    try{ await screenDoc(v).collection("keys").doc(u.uid).set({code:meta.code,app:A.id}); }
+  async function ensureKey(v,sub){                   // one-time: this phone proves it knows the family code (stored where no phone can read it)
+    const u=await auth(), tag=u.uid+":"+v;
+    if(meta.key===tag||(isObj(meta.keys)&&meta.keys[tag])) return;
+    const k={code:meta.code,app:A.id}; if(sub) k.sub=sub;
+    try{ await screenDoc(v).collection("keys").doc(u.uid).set(k); }
     catch(e){ if(!(e&&e.code==="permission-denied")) throw e; }   // already registered on an earlier visit (keys can't be rewritten)
-    meta.key=u.uid+":"+v; saveMeta();
+    if(!isObj(meta.keys)) meta.keys={}; meta.keys[tag]=1; saveMeta();
   }
-  function screenState(s){                         // the child's copy: no PIN, plus a one-line summary for the watch
-    const o=redact(cl(s));
-    try{ const w=A.watchText&&A.watchText(s); if(w) o._show=String(w).replace(/["\\\n\r]/g,"").slice(0,140); }catch(e){}
+  function screenState(s,sub){                     // one screen's copy: only its child (SCRSTATE), no PIN, plus a one-line summary for the watch
+    const f=SCRSTATE(s,sub), o=redact(cl(f));
+    try{ const w=A.watchText&&A.watchText(f); if(w) o._show=String(w).replace(/["\\\n\r]/g,"").slice(0,140); }catch(e){}
     return o;
   }
+  const WATCH_NOTE='<p class="pbhs-note">For a watch paired with its own iPhone (not a Family Setup watch). Copy the watch link and follow the "Child\'s screen &amp; watch" guide (next to Phone Sync on our website) to make a one-tap watch shortcut.</p>';
   const scrWhy=e=>e&&e.code==="permission-denied"?"Couldn't update the "+KID+"'s screen. (Site owner: publish the latest firestore.rules.)":why(e);
   async function mirror(){
     if(!meta.code||meta.viewOnly||!meta.base||!navigator.onLine) return;
     if(mirBusy){ mirAgain=true; return; }
     mirBusy=true;
+    try{ await fb(); for(const x of SCREENS(meta.base)) await mirrorOne(x.sub); }
+    catch(e){}
+    finally{ mirBusy=false; if(mirAgain){ mirAgain=false; mirrorSoon(300); } }
+  }
+  async function mirrorOne(sub){
+    const S=scrOf(sub);
     try{
-      await fb(); const v=await screenId(meta.code); scr.id=v;
+      const v=await screenId(meta.code,sub); S.id=v;
       const r=screenDoc(v), s=await r.get({source:"server"});
-      if(!s.exists){ setScr(false,""); return; }         // no child's screen in this family — nothing to do
+      if(!s.exists){ setScr(sub,false,""); return; }     // no screen for this child — nothing to do
       const rev=meta.rev||0;
-      if((+s.data().rev||0)>=rev){ setScr(true,""); return; }
-      await ensureKey(v);
-      const st=screenState(meta.base);
+      if((+s.data().rev||0)>=rev){ setScr(sub,true,""); return; }
+      await ensureKey(v,sub);
+      const st=screenState(meta.base,sub);
       await db.runTransaction(async tx=>{ const x=await tx.get(r);
         if(!x.exists||(+x.data().rev||0)>=rev) return;     // turned off meanwhile, or another parent's phone already sent this
         tx.set(r,{state:st,app:A.id,rev,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); });
-      setScr(true,"");
-    }catch(e){ setScr(scr.on,scrWhy(e)); }
-    finally{ mirBusy=false; if(mirAgain){ mirAgain=false; mirrorSoon(300); } }
+      setScr(sub,true,"");
+    }catch(e){ setScr(sub,S.on,scrWhy(e)); }
   }
-  async function screenOn(){
-    await fb(); const v=await screenId(meta.code); scr.id=v; await ensureKey(v);
-    await screenDoc(v).set({state:screenState(meta.base||A.get()),app:A.id,rev:meta.rev||0,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  async function screenOn(sub){
+    await fb(); const v=await screenId(meta.code,sub); scrOf(sub).id=v; await ensureKey(v,sub);
+    await screenDoc(v).set({state:screenState(meta.base||A.get(),sub),app:A.id,rev:meta.rev||0,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   }
-  async function screenOff(){ await fb(); const v=await screenId(meta.code); await ensureKey(v); await screenDoc(v).delete(); }
-  function setScr(on,e){ scr.on=on; scr.err=e||""; paintScr(); }
+  async function screenOff(sub){ await fb(); const v=await screenId(meta.code,sub); await ensureKey(v,sub); await screenDoc(v).delete(); }
+  /* a child was removed from the app: take their screen down too (best effort; nothing to do when not syncing) */
+  async function dropScreen(sub){
+    if(!meta.code||meta.viewOnly||!navigator.onLine) return;
+    try{ await fb(); const v=await screenId(meta.code,sub), s=await screenDoc(v).get({source:"server"}); if(s.exists) await screenOff(sub); }catch(e){}
+    delete scrs[sub]; paintScr();
+  }
+  function setScr(sub,on,e){ const S=scrOf(sub); S.on=on; S.err=e||""; paintScr(); }
   function paintScr(){
     const el=scrEl; if(!el||!el.isConnected) return;
-    const B=A.btn;
-    let x='<label class="pbhs-lab">'+h(KIDC)+'\'s screen (view only)</label>'
-      +'<p class="pbhs-note">A live, look-but-don\'t-touch copy of '+h(A.childShows||"the total")+' for your '+h(KID)+'\'s iPhone, iPad, or iPod touch. It updates by itself when a parent taps, but it can\'t add, take away, or change anything — and it never gets your family code or PIN.</p>';
-    if(scr.on===null) x+='<p class="pbhs-note">Checking…</p>';
-    else if(!scr.on) x+='<button class="'+B.primary+' pbhs-full" id="pbhsScrOn">Set up '+h(KID)+'\'s screen</button>';
-    else x+='<div class="row pbhs-row"><button class="'+B.ghost+'" id="pbhsScrCopy">Copy link</button><button class="'+B.primary+'" id="pbhsScrSend">Send '+h(KID)+' link</button></div>'
-      +'<p class="pbhs-note">Open the link on your '+h(KID)+'\'s device in Safari, then tap Share → Add to Home Screen.</p>'
-      +'<label class="pbhs-lab" style="margin-top:14px">Apple Watch (optional)</label>'
-      +'<p class="pbhs-note">For a watch paired with its own iPhone (not a Family Setup watch). Copy the watch link and follow the "Child\'s screen &amp; watch" guide (next to Phone Sync on our website) to make a one-tap watch shortcut.</p>'
-      +'<button class="'+B.ghost+' pbhs-full" id="pbhsWatchCopy" style="margin-bottom:14px">Copy watch link</button>'
-      +'<button class="'+B.ghost+' pbhs-full" id="pbhsScrOff">Turn off '+h(KID)+'\'s screen</button>';
-    if(scr.err) x+='<div class="pbhs-err" style="margin-top:10px">'+h(scr.err)+'</div>';
+    const B=A.btn, list=SCREENS(meta.base||A.get()), many=list.length>1;
+    let x='<label class="pbhs-lab">'+(many?'Each '+h(KID)+'\'s screen (view only)':h(KIDC)+'\'s screen (view only)')+'</label>'
+      +'<p class="pbhs-note">A live, look-but-don\'t-touch copy of '+h(A.childShows||"the total")+' for your '+h(KID)+'\'s iPhone, iPad, or iPod touch. It updates by itself when a parent taps, but it can\'t add, take away, or change anything — and it never gets your family code or PIN.'
+      +(many?' Each '+h(KID)+' gets their own link, and it shows only their own.':'')+'</p>';
+    list.forEach((it,i)=>{
+      const S=scrOf(it.sub), who=many?h(it.label||KIDC):h(KID), whoC=many?h(it.label||KIDC):h(KIDC);
+      if(many) x+='<div class="pbhs-scr"><div class="pbhs-scrname">'+(it.avatar?h(it.avatar)+' ':'')+whoC+'</div>';
+      if(S.on===null) x+='<p class="pbhs-note">Checking…</p>';
+      else if(!S.on) x+='<button class="'+B.primary+' pbhs-full" data-act="on" data-i="'+i+'">Set up '+who+'\'s screen</button>';
+      else x+='<div class="row pbhs-row"><button class="'+B.ghost+'" data-act="copy" data-i="'+i+'">Copy link</button><button class="'+B.primary+'" data-act="send" data-i="'+i+'">Send '+who+' link</button></div>'
+        +(many?'':'<p class="pbhs-note">Open the link on your '+h(KID)+'\'s device in Safari, then tap Share → Add to Home Screen.</p>'
+          +'<label class="pbhs-lab" style="margin-top:14px">Apple Watch (optional)</label>'+WATCH_NOTE)
+        +'<button class="'+B.ghost+' pbhs-full" data-act="watch" data-i="'+i+'" style="margin-bottom:'+(many?'10':'14')+'px">Copy '+(many?who+'\'s ':'')+'watch link</button>'
+        +'<button class="'+B.ghost+' pbhs-full" data-act="off" data-i="'+i+'">Turn off '+who+'\'s screen</button>';
+      if(S.err) x+='<div class="pbhs-err" style="margin-top:10px">'+h(S.err)+'</div>';
+      if(many) x+='</div>';
+    });
+    if(many) x+='<p class="pbhs-note">Open each link on that '+h(KID)+'\'s device in Safari, then tap Share → Add to Home Screen.</p>';
+    if(many&&list.some(it=>scrOf(it.sub).on)) x+='<label class="pbhs-lab" style="margin-top:4px">Apple Watch (optional)</label>'+WATCH_NOTE.replace("Copy the watch link","Each "+h(KID)+" has their own watch link. Copy it");
     el.innerHTML=x+'<div style="height:16px"></div>';
-    const link=location.origin+location.pathname+"?view=child&screen="+scr.id;
-    const busy=(b,fn)=>async()=>{ if(scr.busy) return; scr.busy=true; b.disabled=true; b.textContent="Working…";
-      try{ await fn(); }catch(e){ scr.err=scrWhy(e); } finally{ scr.busy=false; paintScr(); } };
-    const on=el.querySelector("#pbhsScrOn"); if(on) on.onclick=busy(on,async()=>{ await screenOn(); setScr(true,""); A.toast(KIDC+"'s screen is on — now send the link"); });
-    const cp=el.querySelector("#pbhsScrCopy"); if(cp) cp.onclick=()=>copy(link,KIDC+" link copied");
-    const wc=el.querySelector("#pbhsWatchCopy"); if(wc) wc.onclick=()=>copy(location.origin+"/api/watch?s="+scr.id,"Watch link copied");
-    const sd=el.querySelector("#pbhsScrSend"); if(sd) sd.onclick=()=>share(link,"Your "+A.name+" — live view:",KIDC+" link copied");
-    const off=el.querySelector("#pbhsScrOff"); if(off) off.onclick=()=>{ PBHUI.ask({title:"Turn off the "+KID+"'s screen?",body:"It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.",ok:"Turn off screen"}).then(ok=>{ if(ok) busy(off,async()=>{ await screenOff(); setScr(false,""); A.toast(KIDC+"'s screen turned off"); })(); }); };
+    el.querySelectorAll("[data-act]").forEach(b=>{
+      const it=list[+b.dataset.i], sub=it.sub, S=scrOf(sub), nm=many?(it.label||KIDC):KIDC, link=location.origin+location.pathname+"?view=child&screen="+S.id;
+      const busy=fn=>async()=>{ if(scrBusy) return; scrBusy=true; b.disabled=true; b.textContent="Working…";
+        try{ await fn(); }catch(e){ S.err=scrWhy(e); } finally{ scrBusy=false; paintScr(); } };
+      const act=b.dataset.act;
+      if(act==="on") b.onclick=busy(async()=>{ await screenOn(sub); setScr(sub,true,""); A.toast(nm+"'s screen is on — now send the link"); });
+      else if(act==="copy") b.onclick=()=>copy(link,nm+" link copied");
+      else if(act==="watch") b.onclick=()=>copy(location.origin+"/api/watch?s="+S.id,(many?nm+"'s w":"W")+"atch link copied");
+      else if(act==="send") b.onclick=()=>share(link,(many?nm+"'s ":"Your ")+A.name+" — live view:",nm+" link copied");
+      else if(act==="off") b.onclick=()=>{ PBHUI.ask({title:"Turn off "+(many?nm+"'s":"the "+KID+"'s")+" screen?",body:"It stops updating and shows a \"not switched on\" message. Turning it back on later uses the same link.",ok:"Turn off screen"}).then(ok=>{ if(ok) busy(async()=>{ await screenOff(sub); setScr(sub,false,""); A.toast(nm+"'s screen turned off"); })(); }); };
+    });
   }
 
   /* ---------- start / join / leave ---------- */
@@ -1413,7 +1699,7 @@ const PBHSync=(()=>{
     start(code,L,false,nrev); return {joined:true,replaced:true};
   }
   function leave(){
-    if(unsub){ unsub(); unsub=null; } clearTimeout(pushT); clearTimeout(retryT); clearTimeout(mirT); ref=null; scr.on=null; scr.err=""; scr.id="";
+    if(unsub){ unsub(); unsub=null; } clearTimeout(pushT); clearTimeout(retryT); clearTimeout(mirT); ref=null; for(const k of Object.keys(scrs)) delete scrs[k];
     meta={}; saveMeta(); status="off"; msg=""; paint(); repaint();
     try{ const q=new URLSearchParams(location.search); if(q.has("family")){ q.delete("family"); const t=q.toString(); history.replaceState(null,"",location.pathname+(t?"?"+t:"")+location.hash); } }catch(e){}
   }
@@ -1538,6 +1824,8 @@ const PBHSync=(()=>{
     if(booted) return; booted=true;
     // v1.0 teen screens joined with the family code itself; move them to the read-only copy and forget the code
     if(meta.code&&meta.viewOnly){ try{ meta={screen:await screenId(meta.code),viewOnly:true,rev:0,since:meta.since||Date.now()}; saveMeta(); }catch(e){} }
+    // the last agreed copy is compared with the app's current shape — bring one saved by an older version up to date
+    if(isObj(meta.base)){ try{ meta.base=A.normalize(cl(meta.base)); saveMeta(); }catch(e){} }
     paint();
     addEventListener("online",()=>{ if(!joined()) return; if(!unsub) connect(); else if(meta.dirty) later(500); });
     addEventListener("offline",()=>{ if(joined()) setStatus("offline"); });
@@ -1549,7 +1837,7 @@ const PBHSync=(()=>{
   /* called by the app's own save() — the only hook into the app */
   function changed(){ if(!meta.code||meta.viewOnly) return; if(!meta.dirty){ meta.dirty=true; saveMeta(); } later(400); paint(); }
 
-  return {boot,changed,panel,leave,
+  return {boot,changed,panel,leave,dropScreen,
     get joined(){ return joined(); }, get viewOnly(){ return !!meta.viewOnly; }, get screen(){ return !!meta.screen; }, get status(){ return status; },
     _t:{merge3,patch,deq}};
 })();
@@ -1557,14 +1845,13 @@ const PBHSync=(()=>{
 /* ---------- init ---------- */
 (async function init(){
   const saved=await store.get();
-  state = saved && saved.earn ? Object.assign({},DEFAULT,saved) : JSON.parse(JSON.stringify(DEFAULT));
-  // resume or expire an in-progress session
-  if(state.session){
-    const r=remainingSec();
-    if(r<=0&&IS_CHILD){ /* child screen: wait for the parents' phone to bank it */ }
-    else if(r<=0){ state.sec=0; state.log.unshift({ts:Date.now(),type:"use",name:"Game time used (ran out)",emoji:"🎮",delta:-Math.round(state.session.startSec/60)}); state.session=null; save(); }
-    else { sessionInterval=setInterval(tick,1000); }
-  }
+  state = normalize(saved);
+  // resume or expire in-progress sessions
+  state.children.forEach(c=>{
+    if(!c.session||IS_CHILD) return;   // child screen: wait for the parents' phone to bank it
+    if(remainingSec(c)<=0){ c.sec=0; c.log.unshift({ts:Date.now(),type:"use",name:"Game time used (ran out)",emoji:"🎮",delta:-Math.round(c.session.startSec/60)}); c.session=null; save(); }
+  });
+  ensureTick();
   renderAll();
   PBHSync.boot();
   if(!IS_CHILD) PBHUI.homeScreenNudge("banked game time and streak");
