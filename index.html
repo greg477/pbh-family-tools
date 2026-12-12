@@ -87,7 +87,7 @@
   .actions{display:flex; gap:10px; flex-wrap:wrap;}
   .btn{display:inline-flex; align-items:center; gap:7px; text-decoration:none; font-weight:700; font-size:.94rem; padding:11px 18px; border-radius:12px; border:2px solid transparent; transition:transform .08s;}
   .btn:active{transform:scale(.97);}
-  .btn .ic{font-size:1rem;}
+  .btn .bi{font-size:1rem;}
   .btn.go{background:var(--action); color:#fff;} .btn.go:hover{background:var(--accent);}
   .btn.dl{background:var(--paper2); color:var(--ink); border-color:var(--line);}
   .btn.dl:hover{border-color:var(--accent);}
@@ -154,6 +154,23 @@
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
 <style>.logo-img{height:50px;width:auto;flex:0 0 auto;}</style>
+<style>/*PBHICON-CSS*/
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:0 0 auto;overflow:visible;}
+.ic-emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+.ict{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:.42em;vertical-align:middle;line-height:1;flex:0 0 auto;}
+.ict .ic{width:.92em;height:.92em;}
+.ict.emo{font-size:.95em;width:1.63em;height:1.63em;}
+.ict.t0{background:#DCE8F8;color:#2F5FA8;}.ict.t1{background:#D3EEE6;color:#1F6461;}.ict.t2{background:#FFEFC2;color:#8A5A00;}.ict.t3{background:#FBE1E5;color:#A8324B;}.ict.t4{background:#E8E2F7;color:#5443A0;}.ict.t5{background:#DDF1D3;color:#386E22;}
+.emb{display:grid;place-items:center;padding:0;cursor:pointer;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font-size:1.05rem;}
+.pbhic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin:6px 0 14px;}
+.pbhic-o{height:50px;border-radius:14px;border:2px solid transparent;background:transparent;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;padding:0;color:inherit;}
+.pbhic-o[aria-pressed="true"]{border-color:currentColor;}
+.pbhic-own label{display:block;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;opacity:.8;}
+.pbhic-ownrow{display:flex;gap:8px;} .pbhic-ownrow input{flex:1;min-width:0;font-size:1.3rem;} .pbhic-ownrow .btn{flex:0 0 auto;padding:12px 18px;}
+.pbhic-act{display:flex;gap:10px;margin-top:14px;}
+.pbhic-scrim{z-index:300;}
+.pbh-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+/*/PBHICON-CSS*/</style>
 </head>
 <body>
 <div class="wrap">
@@ -172,10 +189,10 @@
     <h1>Simple tools that make <span class="script">the good stuff</span> add up.</h1>
     <p>Phone-based reward tools, each built for a different age or job — grounded in the same behavioral science we use every day, and designed to stay out of your way. Pick the one that fits your kid, add it to your home screen, and you're running in a minute.</p>
     <div class="pillrow">
-      <span class="pill">⭐ Built on positive reinforcement</span>
+      <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg> Built on positive reinforcement</span>
       <span class="pill"><span class="d">●</span> Private by default</span>
-      <span class="pill">🔄 Optional sync between phones</span>
-      <span class="pill">🎁 Fully customizable</span>
+      <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg> Optional sync between phones</span>
+      <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z"/></svg> Fully customizable</span>
     </div>
     <nav class="chooser" aria-label="Find the tool for your child's age">
       <p class="cq">How old is your child?</p>
@@ -185,7 +202,7 @@
         <a class="copt" href="#tool-game"><span class="ca">Ages 8–13</span><span class="cn">Game Time</span></a>
         <a class="copt" href="#tool-allow"><span class="ca">Ages 13+</span><span class="cn">Weekly Allowance</span></a>
       </div>
-      <p class="installnote">📱 Before you start: <a href="#howto">add the tool to your Home Screen</a>. On iPhone, that's what keeps your data from being erased.</p>
+      <p class="installnote"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> Before you start: <a href="#howto">add the tool to your Home Screen</a>. On iPhone, that's what keeps your data from being erased.</p>
     </nav>
   </section>
 
@@ -210,7 +227,7 @@
         <p class="mech"><b>How it works:</b> tap a behavior to add a point and say what you saw · watch the jar fill · hand your child the phone to choose a prize from the shelf. Earn-only, no point loss.</p>
         <div class="actions">
           <a class="btn go" href="points-tracker.html"><span class="ic">▶</span> Open the app</a>
-          <a class="btn dl" href="points-parent-guide.pdf" target="_blank" rel="noopener"><span class="ic">📄</span> Parent guide (PDF)</a>
+          <a class="btn dl" href="points-parent-guide.pdf" target="_blank" rel="noopener"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/></svg></span> Parent guide (PDF)</a>
         </div>
         <a class="glink" href="#guides">Phone sync &amp; child's screen guides ↓</a>
       </div>
@@ -228,7 +245,7 @@
         <p class="mech"><b>How it works:</b> you fill in the prizes and set how likely each one is · bigger rewards can be rarer · choose a wheel (slice sizes can show the odds) or a reward machine where every pull wins · one per child · each spin or pull is earned by the one behavior you're working on: give it right away from the main screen and say what they did. Saved on this phone only (no sync).</p>
         <div class="actions">
           <a class="btn go" href="prize-wheel.html"><span class="ic">▶</span> Open the app</a>
-          <a class="btn dl" href="prize-wheel-parent-guide.pdf" target="_blank" rel="noopener"><span class="ic">📄</span> Parent guide (PDF)</a>
+          <a class="btn dl" href="prize-wheel-parent-guide.pdf" target="_blank" rel="noopener"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/></svg></span> Parent guide (PDF)</a>
         </div>
       </div>
     </article>
@@ -248,7 +265,7 @@
         <p class="mech"><b>How it works:</b> tap to earn minutes for routines and chores, and say what they did · lose a few for missed tasks · tap Start to play and watch the clock tick down. Includes a daily cap. Add brothers and sisters, each with their own bank, plus Together buttons that add time for all of them in one tap.</p>
         <div class="actions">
           <a class="btn go" href="screen-time-tracker.html"><span class="ic">▶</span> Open the app</a>
-          <a class="btn dl" href="game-time-parent-guide.pdf" target="_blank" rel="noopener"><span class="ic">📄</span> Parent guide (PDF)</a>
+          <a class="btn dl" href="game-time-parent-guide.pdf" target="_blank" rel="noopener"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/></svg></span> Parent guide (PDF)</a>
         </div>
         <a class="glink" href="#guides">Phone sync &amp; child's screen guides ↓</a>
       </div>
@@ -270,7 +287,7 @@
         <p class="mech"><b>How it works:</b> allowance front-loaded Monday · small fines (with a daily cap) for agreed rules · bonuses for genuine repair, named out loud when you tap · more than one teen, each with their own amount and rules · optional sync across both parents' phones, plus a live view for each teen.</p>
         <div class="actions">
           <a class="btn go" href="teen-allowance-tracker.html"><span class="ic">▶</span> Open the app</a>
-          <a class="btn dl" href="allowance-family-guide.pdf" target="_blank" rel="noopener"><span class="ic">📄</span> Family guide (PDF)</a>
+          <a class="btn dl" href="allowance-family-guide.pdf" target="_blank" rel="noopener"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/></svg></span> Family guide (PDF)</a>
         </div>
         <a class="glink" href="#guides">Phone sync &amp; child's screen guides ↓</a>
       </div>
@@ -282,11 +299,11 @@
     <div class="progress-note">Guides for Family Sync</div>
     <div class="glist">
       <a class="guide" href="phone-sync-how-to.pdf" target="_blank" rel="noopener">
-        <span class="gi">🔄</span>
+        <span class="gi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg></span>
         <span><span class="gt">Phone sync how-to (PDF)</span><br><span class="gd">Share one app between your family's phones. For Points &amp; Prize Jar, Game Time and Weekly Allowance.</span></span>
       </a>
       <a class="guide" href="child-screen-how-to.pdf" target="_blank" rel="noopener">
-        <span class="gi">⌚</span>
+        <span class="gi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v2.2l1.6 1M0 0m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05M0 0m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/></svg></span>
         <span><span class="gt">Child's screen &amp; watch (PDF)</span><br><span class="gd">Give your child a look-only screen or a watch read-out of their progress. Same three apps.</span></span>
       </a>
     </div>
@@ -297,16 +314,16 @@
     <p class="hsub">Each tool is a web page that installs like an app — no app store, nothing to pay for.</p>
     <div class="steps">
       <div>
-        <h4>📱 iPhone &amp; iPad</h4>
+        <h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> iPhone &amp; iPad</h4>
         <ol>
           <li>Open the tool's link in <b>Safari</b>.</li>
           <li>Tap the <b>Share</b> button (the square with an up arrow).</li>
           <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
         </ol>
-        <p class="warn"><b>Important:</b> always open the tool from its Home Screen icon. If you use it in a regular Safari tab, iPhone erases its saved data after 7 days without a visit. The Home Screen app and Safari don't share data, so if you already set things up in Safari, use ⚙️ Settings → Save backup there, then Restore backup in the Home Screen app.</p>
+        <p class="warn"><b>Important:</b> always open the tool from its Home Screen icon. If you use it in a regular Safari tab, iPhone erases its saved data after 7 days without a visit. The Home Screen app and Safari don't share data, so if you already set things up in Safari, use <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> Settings → Save backup there, then Restore backup in the Home Screen app.</p>
       </div>
       <div>
-        <h4>🤖 Android</h4>
+        <h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> Android</h4>
         <ol>
           <li>Open the tool's link in <b>Chrome</b>.</li>
           <li>Tap the <b>⋮ menu</b> (three dots).</li>
@@ -319,7 +336,7 @@
 
   <footer>
     <div class="privacy">
-      <b>Your family's privacy:</b> these tools keep everything on your own device by default — nothing about your child is collected or sent anywhere. The three trackers also have an optional <b>Family Sync</b> (⚙️ → Sync) for sharing one app between your family's phones. If you turn it on, that app's numbers are stored in a private family record on Perspective Behavioral Health's Google Firebase database, and only phones with your family code can open it. Turn it off any time; each phone keeps its own copy.
+      <b>Your family's privacy:</b> these tools keep everything on your own device by default — nothing about your child is collected or sent anywhere. The three trackers also have an optional <b>Family Sync</b> (<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> → Sync) for sharing one app between your family's phones. If you turn it on, that app's numbers are stored in a private family record on Perspective Behavioral Health's Google Firebase database, and only phones with your family code can open it. Turn it off any time; each phone keeps its own copy.
     </div>
     <div class="frow">
       <div>Created by <b>Greg Snyder, Ph.D.</b> · A <b>Perspective Behavioral Health</b> program · Omaha, NE</div>
