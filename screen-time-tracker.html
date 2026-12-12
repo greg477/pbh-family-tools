@@ -297,13 +297,30 @@
 .editrow .sy{grid-column:1 / -1; font-size:.9rem;}
 .childbanner{background:rgba(125,180,245,.12);border:1px solid rgba(125,180,245,.35);color:var(--cyan);font-weight:700;font-size:.84rem;text-align:center;padding:8px 10px;border-radius:12px;margin:0 0 12px;}
 </style>
+<style>/*PBHICON-CSS*/
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:0 0 auto;overflow:visible;}
+.ic-emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;}
+.ict{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:.42em;vertical-align:middle;line-height:1;flex:0 0 auto;}
+.ict .ic{width:.92em;height:.92em;}
+.ict.emo{font-size:.95em;width:1.63em;height:1.63em;}
+.ict.t0{background:rgba(125,180,245,.17);color:#A9CBF6;}.ict.t1{background:rgba(58,167,163,.2);color:#86D9D2;}.ict.t2{background:rgba(255,196,77,.17);color:#FFD584;}.ict.t3{background:rgba(255,120,140,.17);color:#FFA6B5;}.ict.t4{background:rgba(170,150,255,.18);color:#C9BDFF;}.ict.t5{background:rgba(140,220,110,.17);color:#AEE696;}
+.emb{display:grid;place-items:center;padding:0;cursor:pointer;border:2px solid var(--line);border-radius:12px;background:transparent;color:inherit;font-size:1.05rem;}
+.pbhic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin:6px 0 14px;}
+.pbhic-o{height:50px;border-radius:14px;border:2px solid transparent;background:transparent;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;padding:0;color:inherit;}
+.pbhic-o[aria-pressed="true"]{border-color:currentColor;}
+.pbhic-own label{display:block;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;opacity:.8;}
+.pbhic-ownrow{display:flex;gap:8px;} .pbhic-ownrow input{flex:1;min-width:0;font-size:1.3rem;} .pbhic-ownrow .btn{flex:0 0 auto;padding:12px 18px;}
+.pbhic-act{display:flex;gap:10px;margin-top:14px;}
+.pbhic-scrim{z-index:300;}
+.pbh-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+/*/PBHICON-CSS*/</style>
 </head>
 <body>
 <div class="app" role="main">
   <div class="top">
     <div class="name" role="heading" aria-level="1"><span id="nameLabel">Game Time</span></div>
-    <div class="streak" id="streakChip">🔥 0</div>
-    <span class="pbhs-pill" id="pbhsPill" hidden></span><button class="gear" id="gearBtn" aria-label="Parent settings">⚙️</button>
+    <div class="streak" id="streakChip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg> 0</div>
+    <span class="pbhs-pill" id="pbhsPill" hidden></span><button class="gear" id="gearBtn" aria-label="Parent settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg></button>
   </div>
 
   <nav class="kidrow-top" id="kidRow" aria-label="Children" hidden></nav>
@@ -343,7 +360,7 @@
 <!-- generic confirm -->
 <div class="scrim" id="confirmScrim">
   <div class="sheet">
-    <div class="cEmoji" id="cEmoji">⚠️</div>
+    <div class="cEmoji" id="cEmoji" aria-hidden="true"></div>
     <div class="cLine" id="cLine"></div>
     <div class="cSub" id="cSub"></div>
     <div class="row">
@@ -396,6 +413,110 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script>/*PBHICON*/
+/* Line icons from Lucide (lucide.dev), used under the ISC License:
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/* One icon set for every phone. Items still store an emoji (so older copies of the app, backups and
+   Family Sync keep working); the emoji is only a key into this table. An emoji with no icon here
+   (typed by a parent, or an old avatar) is shown as the emoji itself. */
+const PBHICON=(()=>{
+  const P={"star":"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z","gift":"M12 7v14M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z","sparkles":"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594zM20 2v4M22 4h-4M2 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","trophy":"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3M4 22h16M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zM6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3","medal":"M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15M11 12 5.12 2.2M0 0m13 12 5.88-9.8M8 7h8M7 17a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M12 18v-2h-.5","crown":"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14","gem":"M10.5 3 8 9l4 13 4-13-2.5-6M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3zM2 9h20","party-popper":"M10 2.015a3 3 0 0 1 .836 3.216M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2M15 2h.01M21 16h.01M22 11.764a3 3 0 0 0-4.246.247M22 7h.01M3.828 15.828 8.13 20.13M0 0m5.46 11.462 7.001 7M6 3h.01M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z","balloon":"M12 16v1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v1M12 6a2 2 0 0 1 2 2M18 8c0 4-3.5 8-6 8s-6-4-6-8a6 6 0 0 1 12 0","coins":"M13.744 17.736a6 6 0 1 1-7.48-7.48M15 6h1v4M0 0m6.134 14.768.866-.5 2 3.464M10 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0","piggy-bank":"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1zM16 10h.01M2 8v1a2 2 0 0 0 2 2h1","wallet":"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4","ice-cream-cone":"M0 0m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11M17 7A5 5 0 0 0 7 7M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4","ice-cream-bowl":"M12 17c5 0 8-2.69 8-6H4c0 3.31 3 6 8 6m-4 4h8m-4-3v3M5.14 11a3.5 3.5 0 1 1 6.71 0M12.14 11a3.5 3.5 0 1 1 6.71 0M15.5 6.5a3.5 3.5 0 1 0-7 0","cookie":"M11 17h.01M11.496 2c.324-.016.558.292.529.615a4 4 0 0 0 4.235 4.368.713.713 0 0 1 .758.757 4 4 0 0 0 4.366 4.237c.323-.03.63.204.614.527a10 10 0 0 1-2.915 6.566A1 1 0 1 1 4.93 4.918 10 10 0 0 1 11.496 2M12 12h.01M16 16h.01M16 3h.01M21 4h.01M21 8h.01M7 14h.01M9 8h.01","candy":"M10 7v10.9M14 6.1V17M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4","lollipop":"M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M0 0m21 21-4.3-4.3M11 11a2 2 0 0 0 4 0 4 4 0 0 0-8 0 6 6 0 0 0 12 0","cake":"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01","pizza":"M0 0m12 14-1 1M0 0m13.75 18.25-1.25 1.42M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12M18.8 9.3a1 1 0 0 0 2.1 7.7M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z","popcorn":"M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4M10 22 9 8M0 0m14 22 1-14M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z","sandwich":"M0 0m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9M0 0m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2M3 11h18a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-18a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1Z","soup":"M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62M19.5 12 22 6M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12zM6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62M7 21h10","apple":"M12 6.528V3a1 1 0 0 1 1-1M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21","carrot":"M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7M0 0m8 15-2.58-2.58","salad":"M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12zM7 21h10M9.85 6.907A3.5 3.5 0 0 0 5.05 12","gamepad-2":"M6 11L10 11M8 9L8 13M15 12L15.01 12M18 10L18.01 10M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5","joystick":"M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM6 15v-2M12 15V9M9 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","tv":"M0 0m17 2-5 5-5-5M4 7h16a2 2 0 0 1 2 2v11a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2Z","film":"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4","music":"M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","disc-3":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M6 12c0-1.7.7-3.2 1.8-4.2M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M18 12c0 1.7-.7 3.2-1.8 4.2","mic":"M12 19v3M19 10v2a7 7 0 0 1-14 0v-2M12 2h0a3 3 0 0 1 3 3v7a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3v-7a3 3 0 0 1 3 -3Z","guitar":"M0 0m11.9 12.1 4.514-4.514M20.1 2.3a1 1 0 0 0-1.4 0l-1.114 1.114A2 2 0 0 0 17 4.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 17.828 7h1.344a2 2 0 0 0 1.414-.586L21.7 5.3a1 1 0 0 0 0-1.4zM0 0m6 16 2 2M8.23 9.85A3 3 0 0 1 11 8a5 5 0 0 1 5 5 3 3 0 0 1-1.85 2.77l-.92.38A2 2 0 0 0 12 18a4 4 0 0 1-4 4 6 6 0 0 1-6-6 4 4 0 0 1 4-4 2 2 0 0 0 1.85-1.23z","piano":"M10 13v4M14 13v4M18 13v4M2 13h20M22 11.5A3.5 3.5 0 0 0 18.5 8a3.52 3.52 0 0 1-3.173-2A7 7 0 0 0 2 9v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2zM6 13v4","drum":"M0 0m2 2 8 8M0 0m22 2-8 8M2 9a10 5 0 1 0 20 0a10 5 0 1 0 -20 0M7 13.4v7.9M12 14v8M17 13.4v7.9M2 9v8a10 5 0 0 0 20 0V9","palette":"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8zM13 6.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0M17 10.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0M6 12.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0M8 7.5a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0","puzzle":"M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z","blocks":"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2M15 2h6a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1Z","toy-brick":"M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10a1 1 0 0 1 1 -1ZM10 8V5c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v3M19 8V5c0-.6-.4-1-1-1h-3a1 1 0 0 0-1 1v3","dices":"M4 10h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2ZM0 0m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6M6 18h.01M10 14h.01M15 6h.01M18 9h.01","drama":"M10 11h.01M14 6h.01M18 6h.01M6.5 13.1h.01M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3M17.4 9.9c-.8.8-2 .8-2.8 0M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4","ferris-wheel":"M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M12 2v4M0 0m6.8 15-3.5 2M0 0m20.7 7-3.5 2M6.8 9 3.3 7M0 0m20.7 17-3.5-2M0 0m9 22 3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0","rocket":"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2zM9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05","car":"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 17h6M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","tent":"M3.5 21 14 3M20.5 21 10 3M15.5 21 12 15l-3.5 6M2 21h20","heart":"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5","hand-heart":"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16M0 0m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95M0 0m2 15 6 6M0 0m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91","heart-handshake":"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762","handshake":"M0 0m11 17 2 2a1 1 0 1 0 3-3M0 0m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4M0 0m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8","hand-helping":"M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14M0 0m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9M0 0m2 13 6 6","users":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0","smile":"M15 10V9M16.472 15a6 6 0 0 1-8.943 0M9 10V9M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","laugh":"M15 10V9M7.084 14.302a5.12 5.12 0 0 0 9.833 0 .24.24 0 0 0-.235-.302H7.32a.24.24 0 0 0-.235.302M9 10V9M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","wind":"M12.8 19.6A2 2 0 1 0 14 16H2M17.5 8a2.5 2.5 0 1 1 2 4H2M9.8 4.4A2 2 0 1 1 11 8H2","thumbs-up":"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88M7 10v12","thumbs-down":"M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88M17 14V2","angry":"M15 12v-1.584M17 10a5 5 0 0 0-3 1M7 10a5 5 0 0 1 3 1M9 12v-1.584M9 17a5 5 0 0 1 6.001 0M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","baby":"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5M15 12h.01M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1M9 12h.01","flame":"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4","zap":"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z","sun":"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M0 0m4.93 4.93 1.41 1.41M0 0m17.66 17.66 1.41 1.41M2 12h2M20 12h2M0 0m6.34 17.66-1.41 1.41M0 0m19.07 4.93-1.41 1.41","moon":"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401","bed":"M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9","alarm-clock":"M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 9v4l2 2M5 3 2 6M0 0m22 6-3-3M6.38 18.7 4 21M17.64 18.67 20 21","clock":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6v6l4 2","timer":"M10 2L14 2M12 14L15 11M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0","hourglass":"M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2","calendar":"M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM3 9h18","book-open":"M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z","book-x":"M0 0m14.5 7.5-5 5M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20M0 0m9.5 7.5 5 5","notebook-pen":"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4M2 6h4M2 10h4M2 14h4M2 18h4M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z","pencil":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM0 0m15 5 4 4","graduation-cap":"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5","school":"M14 21v-3a2 2 0 0 0-4 0v3M18 4.933V21M0 0m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6M0 0m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11M6 4.933V21M10 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0","backpack":"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 10h8M8 18h8M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2","brain":"M12 18V5M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294M17.996 5.125a4 4 0 0 1 2.526 5.77M18 18a4 4 0 0 0 2-7.465M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517M6 18a4 4 0 0 1-2-7.465M6.004 5.125a4 4 0 0 0-2.526 5.77","ear":"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4","toothbrush":"M15 11c-2 2-4 2-6 4l-7 7M0 0m22 4-7.414 7.414-2-2A2 2 0 0 1 14 6c0-.512.196-1.024.586-1.414A2 2 0 0 1 16 4a2 2 0 0 1 3.262-1.552l2.152 2.138","shower-head":"M0 0m4 4 2.5 2.5M13.5 6.5a4.95 4.95 0 0 0-7 7M15 5 5 15M14 17v.01M10 16v.01M13 13v.01M16 10v.01M11 20v.01M17 14v.01M20 11v.01","bath":"M10 4 8 6M17 19v2M2 12h20M7 19v2M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5","shirt":"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23","utensils":"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7","smartphone":"M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01","eye-off":"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M0 0m2 2 20 20","ban":"M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M4.929 4.929 19.07 19.071","triangle-alert":"M0 0m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01","rotate-ccw":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5","broom":"M13.5 10.5 22 2M14.734 13.841a2 2 0 0 0-.314-2.42L12.58 9.58a2 2 0 0 0-2.421-.314l-7.657 4.461A1 1 0 0 0 2.3 15.3l6.403 6.403a1 1 0 0 0 1.571-.204zM0 0m5 18 2-2M0 0m7.699 10.7 5.602 5.601","spray-can":"M0 0m12 19 8-3M14 6h-2M18 8.172V5a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v3.172M0 0m20 11-8 3M20 20a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-9a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3zM4 10h.01M4 2h.01M4 6h.01M8 4h.01M8 8h.01","bubbles":"M7.001 15.085A1.5 1.5 0 0 1 9 16.5M15 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M2 16.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0M5 4.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0","shopping-basket":"M0 0m15 11-1 9M0 0m19 11-4-7M2 11h20M0 0m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M0 0m5 11 4-7M0 0m9 11 1 9","house":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z","trash-2":"M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2","wrench":"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z","droplets":"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97","paw-print":"M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M18 16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z","sprout":"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4M5 21h14","trees":"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0M7 16v6M13 19v3M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5","flower":"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5M12 7.5V9M7.5 12H9M16.5 12H15M12 16.5V15M0 0m8 8 1.88 1.88M14.12 9.88 16 8M0 0m8 16 1.88-1.88M14.12 14.12 16 16","leaf":"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13","rainbow":"M22 17a10 10 0 0 0-20 0M6 17a6 6 0 0 1 12 0M10 17a2 2 0 0 1 4 0","cloud-sun":"M12 2v2M0 0m4.93 4.93 1.41 1.41M20 12h2M0 0m19.07 4.93-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6","snowflake":"M0 0m10 20-1.25-2.5L6 18M10 4 8.75 6.5 6 6M0 0m14 20 1.25-2.5L18 18M0 0m14 4 1.25 2.5L18 6M0 0m17 21-3-6h-4M0 0m17 3-3 6 1.5 3M2 12h6.5L10 9M0 0m20 10-1.5 2 1.5 2M22 12h-6.5L14 15M0 0m4 10 1.5 2L4 14M0 0m7 21 3-6-1.5-3M0 0m7 3 3 6h4","footprints":"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0M16 17h4M4 13h4","person-standing":"M12 8v6M0 0m16 21-.59-1.27A32.6 32.6 0 0 0 12 14a32.6 32.6 0 0 0-3.41 5.73L8 21M5 6s3.5 2 7 2 7-2 7-2M11 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0","bike":"M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17M15 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M2 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0","dumbbell":"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829zM0 0m2.5 21.5 1.4-1.4M0 0m20.1 3.9 1.4-1.4M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829zM0 0m9.6 14.4 4.8-4.8","volleyball":"M11 7a16 16 20 0 1 10.98 4.362M12 12a13 13 0 0 1-8.66 5M16.83 13.634a16 16 0 0 1-9.267 7.328M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10M8.17 15.366a16 16 0 0 1-1.713-11.69M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0","cat":"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7s4.72.23 6.5 2.23A9 9 0 0 1 12 5M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17z","dog":"M11.25 16.25h1.5L12 17zM16 14v.5M4.42 11.247A13.2 13.2 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.7 11.7 0 0 0-.493-3.309M8 14v.5M8.5 8.5c-.384 1.05-1.083 2.028-2.344 2.5-1.931.722-3.576-.297-3.656-1-.113-.994 1.177-6.53 4-7 1.923-.321 3.651.845 3.651 2.235A7.5 7.5 0 0 1 14 5.277c0-1.39 1.844-2.598 3.767-2.277 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5","rabbit":"M13 16a3 3 0 0 1 2.24 5M18 12h.01M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3M20 8.54V4a2 2 0 1 0-4 0v3M7.612 12.524a3 3 0 1 0-1.6 4.3","panda":"M11.25 17.25h1.5L12 18zM0 0m15 12 2 2M17.902 6.599a8 8 0 0 0-.5-.5M2 14.5C2 19.47 6.48 22 12 22s10-2.53 10-7.5a10 10 0 0 0-1.3-4.83 4.5 4.5 0 1 0-7.05-5.5 8 8 0 0 0-3.3 0 4.5 4.5 0 1 0-7.04 5.5A10 10 0 0 0 2 14.5M6.099 6.599a8 8 0 0 1 .5-.5M0 0m9 12-2 2","turtle":"M0 0m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4zM4.82 7.9 8 10M15.18 7.9 12 10M16.93 10H20a2 2 0 0 1 0 4H2","bird":"M16 7h.01M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20M0 0m20 7 2 .5-2 .5M10 18v3M14 17.75V21M7 18a6 6 0 0 0 3.84-10.61","fish":"M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6M18 12v.5M16 17.93a9.77 9.77 0 0 1 0-11.86M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4M0 0m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98","squirrel":"M15.236 22a3 3 0 0 0-2.2-5M16 20a3 3 0 0 1 3-3h1a2 2 0 0 0 2-2v-2a4 4 0 0 0-4-4V4M18 13h.01M18 6a4 4 0 0 0-4 4 7 7 0 0 0-7 7c0-5 4-5 4-10.5a4.5 4.5 0 1 0-9 0 2.5 2.5 0 0 0 5 0C7 10 3 11 3 17c0 2.8 2.2 5 5 5h10","snail":"M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0M2 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6M0 0m18 3 1.1 2.2M0 0m22 3-1.1 2.2","bug":"M12 20v-9M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4zM14.12 3.88 16 2M21 21a4 4 0 0 0-3.81-4M21 5a4 4 0 0 1-3.55 3.97M22 13h-4M3 21a4 4 0 0 1 3.81-4M3 5a4 4 0 0 0 3.55 3.97M6 13H2M0 0m8 2 1.88 1.88M9 7.13V6a3 3 0 1 1 6 0v1.13","settings":"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0","volume-2":"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728","volume-x":"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298zM0 0m16.5 14.5 5-5M0 0m16.5 9.5 5 5","undo-2":"M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11","check":"M20 6 9 17l-5-5","x":"M18 6 6 18M0 0m6 6 12 12","file-text":"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8","watch":"M12 10v2.2l1.6 1M0 0m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05M0 0m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0","plus":"M5 12h14M12 5v14"};
+  const M=[["star",2,"⭐","🌟","★","✩"],["gift",2,"🎁"],["sparkles",2,"✨"],["trophy",2,"🏆"],["medal",2,"🥇","🏅","🎖️"],["crown",2,"👑"],["gem",2,"💎"],["party-popper",2,"🎉","🎊"],["balloon",2,"🎈"],["coins",2,"💰","💵","💸","🪙"],["piggy-bank",2,"🐷"],["wallet",2,"👛","💳"],["ice-cream-cone",2,"🍦"],["ice-cream-bowl",2,"🍨"],["cookie",2,"🍪"],["candy",2,"🍬"],["lollipop",2,"🍭"],["cake",2,"🎂","🍰","🧁"],["pizza",2,"🍕"],["popcorn",2,"🍿"],["sandwich",2,"🥪"],["soup",2,"🍲"],["apple",2,"🍎","🍏"],["carrot",2,"🥕"],["salad",2,"🥗","🥦"],["gamepad-2",4,"🎮"],["joystick",4,"🕹️"],["tv",4,"📺"],["film",4,"🎬","🎥"],["music",4,"🎵","🎶","🎼"],["disc-3",4,"💃","🕺","💿"],["mic",4,"🎤"],["guitar",4,"🎸"],["piano",4,"🎹"],["drum",4,"🥁"],["palette",4,"🎨","🖍️"],["puzzle",4,"🧩"],["blocks",4,"🧸"],["toy-brick",4,"🧱"],["dices",4,"🎲"],["drama",4,"🎭"],["ferris-wheel",4,"🎡","🎠"],["rocket",4,"🚀"],["car",4,"🚗","🚙"],["tent",4,"⛺","🏕️"],["heart",3,"❤️","💛","💙","💚","💜","🧡","💗","💖","🩷"],["hand-heart",3,"🙏","🫶"],["heart-handshake",3,"🤗"],["handshake",3,"🤝"],["hand-helping",3,"🙌"],["users",3,"👫","👭","👬","👪"],["smile",3,"😊","🙆","🙂","☺️"],["laugh",3,"😄","😂","😁","😃"],["wind",3,"🧘","🌬️"],["thumbs-up",3,"👍"],["thumbs-down",3,"👎"],["angry",3,"😠","😡"],["baby",3,"👶"],["flame",3,"🔥"],["zap",3,"⚡"],["sun",0,"☀️","🌞","🌅"],["moon",0,"🌙","🌛"],["bed",0,"🛏️","😴"],["alarm-clock",0,"⏰"],["clock",0,"🕐","🕒"],["timer",0,"⏱️","⏲️"],["hourglass",0,"⏳","⌛"],["calendar",0,"🗓️","📅","📆"],["book-open",0,"📖","📚"],["book-x",0,"📕"],["notebook-pen",0,"📝","✍️"],["pencil",0,"✏️"],["graduation-cap",0,"🎓"],["school",0,"🏫"],["backpack",0,"🎒"],["brain",0,"🧠"],["ear",0,"👂"],["toothbrush",0,"🦷","🪥"],["shower-head",0,"🚿"],["bath",0,"🛁"],["shirt",0,"👕","👚","👔"],["utensils",0,"🍽️","🍴"],["smartphone",0,"📱","📲"],["eye-off",0,"🕵️","🙈"],["ban",0,"⛔","🚫"],["triangle-alert",0,"⚠️","❗"],["rotate-ccw",0,"🔄","🔁"],["broom",1,"🧹"],["spray-can",1,"🧽","🧴"],["bubbles",1,"🫧","🧼"],["shopping-basket",1,"🧺","🛒"],["house",1,"🏠","🏡"],["trash-2",1,"🗑️"],["wrench",1,"🔧","🛠️"],["droplets",1,"💧"],["paw-print",1,"🐾"],["sprout",1,"🌱","🪴"],["trees",5,"🏞️","🌳","🌲"],["flower",5,"🌸","🌼","🌺","🌷"],["leaf",5,"🍃","🍀","🌿"],["rainbow",5,"🌈"],["cloud-sun",5,"🌥️","⛅","🌤️"],["snowflake",5,"❄️","☃️"],["footprints",5,"🏃","👣","🚶"],["person-standing",5,"🤸"],["bike",5,"🚲","🚴"],["dumbbell",5,"💪","🏋️"],["volleyball",5,"🏐"],["cat",5,"🐱","🐈"],["dog",5,"🐶","🐕"],["rabbit",5,"🐰","🐇"],["panda",5,"🐼"],["turtle",5,"🐢"],["bird",5,"🐦","🐤"],["fish",5,"🐟","🐠"],["squirrel",5,"🐿️"],["snail",5,"🐌"],["bug",5,"🐞","🐛"]];
+  const LBL={"gamepad-2":"video game","disc-3":"dance","dices":"dice","blocks":"toy blocks","toy-brick":"building bricks","hand-heart":"thank you","heart-handshake":"hug","hand-helping":"helping hand","users":"together","wind":"calm breathing","book-x":"book not done","notebook-pen":"homework","eye-off":"sneaking","ban":"not allowed","triangle-alert":"warning","rotate-ccw":"again","broom":"tidy up","spray-can":"cleaning","bubbles":"washing","shopping-basket":"basket","trash-2":"trash","trees":"park","footprints":"running","person-standing":"active play","dumbbell":"strong","volleyball":"ball","ferris-wheel":"wheel","party-popper":"party","ice-cream-cone":"ice cream","ice-cream-bowl":"sundae","cloud-sun":"cloudy morning","joystick":"joystick","drama":"pretend play","salad":"vegetables","sprout":"plants","paw-print":"pet care","alarm-clock":"alarm","sun":"morning","moon":"bedtime","utensils":"mealtime","tv":"TV show"};
+  const norm=e=>String(e==null?"":e).replace(/\uFE0F/g,"").trim();
+  const E2K={}, K2E={}, TINT={};
+  M.forEach(([k,t,...es])=>{ K2E[k]=es[0]; TINT[k]=t; es.forEach(e=>{ E2K[norm(e)]=k; }); });
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const key=e=>E2K[norm(e)]||null;
+  const label=k=>LBL[k]||k.replace(/-\d+$/,"").replace(/-/g," ");
+  function svg(k,cls){ const d=P[k]; return d?`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`:""; }
+  /* html(emoji)            the icon (or the emoji) inline, sized by the surrounding font
+     html(emoji,{tile:1})   the same inside a tinted rounded square: line icons read better
+                            for young children on a coloured ground than bare strokes
+     html(emoji,{tile:1,tint:3})  force the tint (3 = red, for take-aways and fines) */
+  function html(e,o){ const k=key(e), tile=o&&o.tile;
+    if(tile) return k?`<span class="ict t${o.tint!=null?o.tint:TINT[k]}" aria-hidden="true">${svg(k)}</span>`:`<span class="ict emo" aria-hidden="true">${esc(norm(e))}</span>`;
+    return k?svg(k):(norm(e)?`<span class="ic-emo" aria-hidden="true">${esc(norm(e))}</span>`:""); }
+  function name(e){ const k=key(e); return k?label(k):norm(e); }
+  /* icon picker: a sheet of its own on top of whatever is open; resolves to an emoji, or null on cancel */
+  let sc=null, done=null;
+  function close(v){ if(!sc) return; sc.classList.remove("open"); const d=done; done=null; if(d) d(v); }
+  function build(){
+    sc=document.createElement("div"); sc.className="scrim pbhic-scrim";
+    sc.innerHTML=`<div class="sheet pbhic-sheet" aria-labelledby="pbhicH"><h2 id="pbhicH">Choose an icon</h2><p class="sub" id="pbhicFor"></p>
+      <div class="pbhic-grid">${M.map(([k])=>`<button type="button" class="pbhic-o" data-k="${k}" aria-label="${esc(label(k))}" title="${esc(label(k))}" aria-pressed="false">${html(K2E[k],{tile:1})}</button>`).join("")}</div>
+      <div class="pbhic-own"><label for="pbhicIn">Or type any emoji</label><div class="pbhic-ownrow"><input id="pbhicIn" type="text" maxlength="8" autocomplete="off" spellcheck="false"/><button type="button" class="btn ghost" id="pbhicUse">Use</button></div></div>
+      <div class="pbhic-act"><button type="button" class="btn ghost" data-cancel>Cancel</button></div></div>`;
+    document.body.appendChild(sc);
+    sc.addEventListener("click",ev=>{ if(ev.target===sc) close(null); const b=ev.target.closest(".pbhic-o"); if(b) close(K2E[b.dataset.k]); });
+    sc.querySelector("[data-cancel]").onclick=()=>close(null);
+    const inp=sc.querySelector("#pbhicIn"), use=()=>{ const v=inp.value.trim().slice(0,8); if(v) close(v); else inp.focus(); };
+    sc.querySelector("#pbhicUse").onclick=use;
+    inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); use(); } });
+  }
+  function pick(cur,what){
+    if(!sc) build(); if(done) close(null);
+    const k=key(cur);
+    sc.querySelector("#pbhicFor").textContent=what?"For “"+what+"”":"";
+    sc.querySelectorAll(".pbhic-o").forEach(b=>{ const on=b.dataset.k===k; b.setAttribute("aria-pressed",on?"true":"false"); b.toggleAttribute("data-autofocus",on); });
+    if(!k) sc.querySelector(".pbhic-o").setAttribute("data-autofocus","");
+    sc.querySelector("#pbhicIn").value=(!k&&norm(cur))?norm(cur):"";
+    return new Promise(res=>{ done=res; sc.classList.add("open"); });
+  }
+  /* emoji button for a settings row: shows the icon, opens the picker, calls set(emoji) on a choice */
+  function button(cls,cur,what,set){
+    const b=document.createElement("button"); b.type="button"; b.className=cls+" emb";
+    const w=()=>String((typeof what==="function"?what():what)||"").trim();
+    const show=v=>{ b.innerHTML=html(v,{tile:1}); b.setAttribute("aria-label","Icon"+(name(v)?": "+name(v):"")+(w()?", for "+w():"")+". Change"); };
+    show(cur); b.onclick=()=>pick(cur,w()).then(v=>{ if(v==null) return; cur=v; show(v); set(v); b.focus(); });
+    return b;
+  }
+  return {svg,html,key,name,pick,button,d:k=>P[k]||"",tint:k=>TINT[k]};
+})();
+/*/PBHICON*/</script>
 <script>window.PBHUI_CFG={primary:"btn cyan",danger:"btn red",ghost:"btn ghost",ring:"#7DB4F5",toastBg:"#2A3556",toastFg:"#EEF2FA",undoFg:"#7DB4F5"};</script>
 <script>
 /* =====================================================================
@@ -578,9 +699,9 @@ const PBHUI=(()=>{
     .pbhui-a2hs button.go{background:${C.toastFg}; color:${C.toastBg}; border-color:transparent;}`;
     document.head.appendChild(st);
     const b=document.createElement("div"); b.className="pbhui-a2hs"; b.setAttribute("role","region"); b.setAttribute("aria-label","Keep your data safe");
-    b.innerHTML=`<b>⚠️ Add this to your Home Screen</b><span></span>
+    b.innerHTML=`<b>${PBHICON.svg("triangle-alert")} Add this to your Home Screen</b><span></span>
       <ol hidden><li>Tap <strong>Share</strong> (the square with an up arrow).</li><li>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-      <li>From now on, open it from the new icon.</li><li>Already set things up here? Save a backup in ⚙️ Settings first, then restore it in the Home Screen app. The two don't share data.</li></ol>
+      <li>From now on, open it from the new icon.</li><li>Already set things up here? Save a backup in Settings first, then restore it in the Home Screen app. The two don't share data.</li></ol>
       <div class="pbhui-a2hs-row"><button type="button" class="go">Show me how</button><button type="button">Later</button></div>`;
     b.querySelector("span").textContent=`In Safari, iPhone erases your ${what||"saved data"} if the app isn't opened for 7 days. From the Home Screen, it's kept.`;
     const [how,later]=b.querySelectorAll("button");
@@ -742,7 +863,7 @@ function floatFx(min,up){
 /* ---------- render ---------- */
 function renderHeader(){
   $("#nameLabel").textContent=(state.children.length>1?kidName(K()):K().name)||"Game Time";
-  $("#streakChip").textContent="🔥 "+K().streak;
+  $("#streakChip").innerHTML=PBHICON.svg("flame")+" "+K().streak+'<span class="pbh-vh"> day streak</span>';
 }
 function currentSec(){ return K().session? remainingSec() : K().sec; }
 function renderHero(){
@@ -798,7 +919,7 @@ function renderTogether(){
   list.forEach(it=>{
     const el=document.createElement("button"); el.type="button"; el.className="ttile";
     el.setAttribute("aria-label","Add "+it.min+" minutes for every child: "+it.name);
-    el.innerHTML=`<span class="emoji" aria-hidden="true">${esc(it.emoji||"🤝")}</span><span class="nm">${esc(it.name)}</span><span class="amt" aria-hidden="true">+${it.min}m each</span>`;
+    el.innerHTML=`<span class="emoji" aria-hidden="true">${PBHICON.html(it.emoji||"🤝",{tile:1})}</span><span class="nm">${esc(it.name)}</span><span class="amt" aria-hidden="true">+${it.min}m each</span>`;
     el.onclick=()=>earn(it); t.appendChild(el);
   });
 }
@@ -806,19 +927,19 @@ function renderEarn(){
   const g=$("#earnGrid"); g.innerHTML="";
   renderTogether();
   const mine=K().earn.filter(it=>!it.together);
-  if(!mine.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">No earn items. Add some in ⚙️.</div>';return;}
+  if(!mine.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">No earn items. Add some in Settings.</div>';return;}
   mine.forEach(it=>{
     const el=document.createElement("button"); el.className="earn";
-    el.innerHTML=`<span class="emoji">${it.emoji||"⭐"}</span><span class="nm">${esc(it.name)}</span><span class="amt">+${it.min}m</span>`;
+    el.innerHTML=`<span class="emoji" aria-hidden="true">${PBHICON.html(it.emoji||"⭐",{tile:1})}</span><span class="nm">${esc(it.name)}</span><span class="amt">+${it.min}m</span>`;
     el.onclick=()=>earn(it); g.appendChild(el);
   });
 }
 function renderLose(){
   const l=$("#loseList"); l.innerHTML="";
-  if(!K().lose.length){l.innerHTML='<div class="empty">No take-away items. Add some in ⚙️.</div>';return;}
+  if(!K().lose.length){l.innerHTML='<div class="empty">No take-away items. Add some in Settings.</div>';return;}
   K().lose.forEach(it=>{
     const el=document.createElement("button"); el.className="loseitem";
-    el.innerHTML=`<span class="emoji">${it.emoji||"⛔"}</span><span class="nm">${esc(it.name)}</span><span class="amt">−${it.min}m</span>`;
+    el.innerHTML=`<span class="emoji" aria-hidden="true">${PBHICON.html(it.emoji||"⛔",{tile:1,tint:3})}</span><span class="nm">${esc(it.name)}</span><span class="amt">−${it.min}m</span>`;
     el.onclick=()=>askLose(it); l.appendChild(el);
   });
 }
@@ -913,7 +1034,7 @@ function askLose(it){
   if(IS_CHILD) return;
   if(K().session){toast("Stop gaming to change time");return;}
   pendingLose=it;
-  $("#cEmoji").textContent=it.emoji||"⚠️";
+  $("#cEmoji").innerHTML=PBHICON.html(it.emoji||"⚠️",{tile:1,tint:3});
   $("#cLine").textContent="Take away "+it.min+" minutes?";
   $("#cSub").textContent=it.name+" · "+fmtBank(K().sec)+" banked now";
   $("#cOk").textContent="Take it away"; $("#cOk").className="btn red";
@@ -971,7 +1092,7 @@ function stopSession(ranOut,k){
   if(used>0) k.log.unshift({ts:Date.now(),type:"use",name:"Game time used",emoji:"🎮",delta:-Math.round(used/60)});
   k.log=k.log.slice(0,200);
   k.session=null; save(); renderAll(); ensureTick();
-  if(ranOut) toast("⏰ "+(state.children.length>1?kidName(k)+": time's up!":"Time's up!"));
+  if(ranOut) toast((state.children.length>1?kidName(k)+": time's up!":"Time's up!"));
 }
 
 /* ---------- PIN ---------- */
@@ -1010,14 +1131,14 @@ function buildItems(kind){
 }
 function editRow(kind,it,i){
   const row=document.createElement("div"); row.className="editrow";
-  row.innerHTML=`<input class="em" type="text" value="${esc(it.emoji)}" maxlength="2" aria-label="Emoji"/>
+  row.innerHTML=`<span class="emslot"></span>
     <input class="nm" type="text" value="${esc(it.name)}" aria-label="Name"/>
     <label class="vlwrap"><input class="vl" type="number" value="${it.min}" inputmode="numeric" aria-label="Minutes"/> minutes</label>
     <button class="del" type="button" aria-label="Remove ${esc(it.name)}">×</button>`
     +(kind==="earn"?`<input class="sy" type="text" value="${esc(it.say||"")}" placeholder="What you'll say (optional): ${esc(PRAISE[it.name]||"You did it!")}" aria-label="What you'll say when you tap ${esc(it.name)}"/>`:"");
-  const [em,nm,vl]=row.querySelectorAll("input");
+  const [nm,vl]=row.querySelectorAll("input");
+  row.querySelector(".emslot").replaceWith(PBHICON.button("em",it.emoji,()=>it.name,v=>{ it.emoji=v; save(); }));
   const sy=row.querySelector(".sy"); if(sy) sy.oninput=e=>{it.say=e.target.value;save();};
-  em.oninput=e=>{it.emoji=e.target.value;save();};
   nm.oninput=e=>{it.name=e.target.value;save();};
   vl.oninput=e=>{let n=parseInt(e.target.value,10);if(isNaN(n))n=0;it.min=Math.max(0,n);save();};
   row.querySelector(".del").onclick=()=>{ const arr=kind==="earn"?K().earn:K().lose; const k=arr.indexOf(it); if(k<0) return;
@@ -1044,7 +1165,7 @@ function buildDay(){
   const sl=document.createElement("label"); sl.style.cssText="display:block;font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:6px 2px 8px;font-weight:600;"; sl.textContent="Good-day streak";
   c.appendChild(sl);
   const sc=document.createElement("div"); sc.className="streakctl";
-  sc.innerHTML=`<button class="stepbtn" id="sDown">−</button><div class="val">🔥 ${K().streak}</div><button class="stepbtn" id="sUp">+</button>`;
+  sc.innerHTML=`<button class="stepbtn" id="sDown">−</button><div class="val">${PBHICON.svg("flame")} ${K().streak}</div><button class="stepbtn" id="sUp">+</button>`;
   c.appendChild(sc);
   sc.querySelector("#sUp").onclick=()=>{K().streak++;save();buildDay();renderHeader();};
   sc.querySelector("#sDown").onclick=()=>{K().streak=Math.max(0,K().streak-1);save();buildDay();renderHeader();};
@@ -1069,8 +1190,8 @@ function buildDay(){
   const el=document.createElement("label"); el.style.cssText=sl.style.cssText; el.textContent="End the day"; c.appendChild(el);
   const eh=document.createElement("p"); eh.className="hint"; eh.textContent="Mark how the day went (updates the streak), then the balance "+(K().carryOver?"carries over":"resets to zero")+"."; c.appendChild(eh);
   const er=document.createElement("div"); er.className="row"; er.style.marginBottom="10px";
-  const good=document.createElement("button"); good.className="btn lime"; good.textContent="Good day 👍";
-  const rough=document.createElement("button"); rough.className="btn red"; rough.textContent="Rough day 👎";
+  const good=document.createElement("button"); good.className="btn lime"; good.innerHTML="Good day "+PBHICON.svg("thumbs-up");
+  const rough=document.createElement("button"); rough.className="btn red"; rough.innerHTML="Rough day "+PBHICON.svg("thumbs-down");
   er.appendChild(good); er.appendChild(rough); c.appendChild(er);
   good.onclick=()=>endDay(true); rough.onclick=()=>endDay(false);
 
@@ -1144,7 +1265,7 @@ function buildWeek(c){
     if(d.earned>0) g+=`<path d="${barUp(x,Math.max(2,d.earned*k-1))}" fill="${WK_EARN}"/>`;
     if(d.lost>0)   g+=`<path d="${barDn(x,Math.max(2,d.lost*k-1))}" fill="${WK_LOSE}"/>`;
     g+=`<text x="${cx}" y="${top+plotH+16}" text-anchor="middle" class="${isToday?"today":""}">${isToday?"Today":dn[d.date.getDay()]}</text>`;
-    if(d.mark) g+=`<text x="${cx}" y="${top+plotH+32}" text-anchor="middle">${d.mark==="good"?"👍":"👎"}</text>`;
+    if(d.mark) g+=`<svg x="${cx-7}" y="${top+plotH+32-10}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${d.mark==="good"?"#AEE1D2":"#FB7185"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PBHICON.d(d.mark==="good"?"thumbs-up":"thumbs-down")}"/></svg>`;
   });
   // baseline drawn over the bars' square ends, with a 1px surface gap either side
   g+=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--panel)" stroke-width="3"/>`;
@@ -1162,7 +1283,7 @@ function buildWeek(c){
   const show=i=>{
     const d=days[i];
     svg.querySelectorAll(".bg").forEach(b=>b.classList.toggle("hover",+b.dataset.i===i));
-    tip.innerHTML=`<b>${d.date.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}${d.mark?(d.mark==="good"?" · 👍 Good day":" · 👎 Rough day"):""}</b>
+    tip.innerHTML=`<b>${d.date.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}${d.mark?(d.mark==="good"?" · "+PBHICON.svg("thumbs-up")+" Good day":" · "+PBHICON.svg("thumbs-down")+" Rough day"):""}</b>
       <span><span class="sw2" style="background:${WK_EARN}"></span>Earned ${fmtMin(d.earned)}</span>
       <span><span class="sw2" style="background:${WK_LOSE}"></span>Lost ${fmtMin(d.lost)}</span>
       <span class="hint2">Played ${fmtMin(d.played)}</span>`;
@@ -1187,7 +1308,7 @@ function buildLog(){
   else K().log.slice(0,60).forEach(e=>{
     const r=document.createElement("div"); r.className="logrow";
     const d = e.delta>0?`<div class="d plus">+${e.delta}m</div>` : (e.delta<0?`<div class="d minus">${e.delta}m</div>`:`<div class="d" style="color:var(--muted)">—</div>`);
-    r.innerHTML=`<div><div>${e.emoji||""} ${esc(e.name)}</div><div class="when">${fmtTime(e.ts)}</div></div>${d}`;
+    r.innerHTML=`<div><div>${PBHICON.html(e.emoji)} ${esc(e.name)}</div><div class="when">${fmtTime(e.ts)}</div></div>${d}`;
     c.appendChild(r);
   });
   const wrap=document.createElement("div"); wrap.className="row"; wrap.style.marginTop="14px";
@@ -1205,7 +1326,7 @@ function buildKids(){
   c.appendChild(hint);
   state.children.forEach(k=>{
     const r=document.createElement("div"); r.className="kidrow";
-    r.innerHTML=`<div class="kr-t"><div class="kr-n">${esc(kidName(k))}${k.id===K().id?" · editing":""}</div><div class="kr-s">${fmtBank(k.sec)} banked · 🔥 ${k.streak} · ${k.earn.filter(x=>!x.together).length} earn items</div></div><button class="btn ghost kr-e">Edit</button>${state.children.length>1?`<button class="del" type="button" aria-label="Remove ${esc(kidName(k))}">×</button>`:""}`;
+    r.innerHTML=`<div class="kr-t"><div class="kr-n">${esc(kidName(k))}${k.id===K().id?" · editing":""}</div><div class="kr-s">${fmtBank(k.sec)} banked · ${PBHICON.svg("flame")} ${k.streak} · ${k.earn.filter(x=>!x.together).length} earn items</div></div><button class="btn ghost kr-e">Edit</button>${state.children.length>1?`<button class="del" type="button" aria-label="Remove ${esc(kidName(k))}">×</button>`:""}`;
     r.querySelector(".kr-e").onclick=()=>{ setKid(k.id); lastAct=null; renderAll(); showTab("earn"); };
     const d=r.querySelector(".del");
     if(d) d.onclick=async()=>{ if(!await PBHUI.ask({title:"Remove "+kidName(k)+"?",body:"Their banked time, lists, and log are deleted. This can't be undone.",ok:"Remove "+kidName(k)})) return;
@@ -1228,9 +1349,9 @@ function buildTogether(c){
   const list=togetherList();
   list.forEach(t=>{
     const row=document.createElement("div"); row.className="editrow";
-    row.innerHTML=`<input class="em" type="text" value="${esc(t.emoji)}" maxlength="2" aria-label="Emoji"/><input class="nm" type="text" value="${esc(t.name)}" aria-label="Name"/><label class="vlwrap"><input class="vl" type="number" min="1" value="${t.min}" inputmode="numeric" aria-label="Minutes each"/> minutes each</label><button class="del" type="button" aria-label="Remove ${esc(t.name)}">×</button><input class="sy" type="text" value="${esc(t.say||"")}" placeholder="What you'll say (optional): You played so nicely together." aria-label="What you'll say when you tap ${esc(t.name)}"/>`;
-    const [em,nm,vl,sy]=row.querySelectorAll("input");
-    em.oninput=e=>{ setTogether(t.tid,"emoji",e.target.value); save(); };
+    row.innerHTML=`<span class="emslot"></span><input class="nm" type="text" value="${esc(t.name)}" aria-label="Name"/><label class="vlwrap"><input class="vl" type="number" min="1" value="${t.min}" inputmode="numeric" aria-label="Minutes each"/> minutes each</label><button class="del" type="button" aria-label="Remove ${esc(t.name)}">×</button><input class="sy" type="text" value="${esc(t.say||"")}" placeholder="What you'll say (optional): You played so nicely together." aria-label="What you'll say when you tap ${esc(t.name)}"/>`;
+    const [nm,vl,sy]=row.querySelectorAll("input");
+    row.querySelector(".emslot").replaceWith(PBHICON.button("em",t.emoji,()=>nm.value,v=>{ setTogether(t.tid,"emoji",v); save(); }));
     nm.oninput=e=>{ setTogether(t.tid,"name",e.target.value); save(); };
     vl.oninput=e=>{ let n=parseInt(e.target.value,10); if(isNaN(n)||n<1) n=1; setTogether(t.tid,"min",n); save(); };
     sy.oninput=e=>{ setTogether(t.tid,"say",e.target.value); save(); };
@@ -1277,7 +1398,7 @@ const SYNC_APP={
   normalize:s=>normalize(s),
   isFresh:s=>{ if(s.pin||s.children.length!==1) return false; const c=s.children[0], d=newChild();
     return !c.sec&&!c.streak&&!c.session&&!c.log.length&&JSON.stringify([c.name,c.earn,c.lose,c.dailyCap,!!c.carryOver])===JSON.stringify([d.name,d.earn,d.lose,d.dailyCap,!!d.carryOver]); },
-  summary:s=>s.children.map(c=>(s.children.length>1?kidName(c)+" ":"")+fmtBank(c.sec||0)+" · 🔥 "+(c.streak||0)).join(" · "),
+  summary:s=>s.children.map(c=>(s.children.length>1?kidName(c)+" ":"")+fmtBank(c.sec||0)+" · streak "+(c.streak||0)).join(" · "),
   clamp:m=>{ (m.children||[]).forEach(c=>{
     c.sec=Math.max(0,Math.round(Number(c.sec)||0));
     if(c.dailyCap>0&&c.sec>c.dailyCap*60) c.sec=c.dailyCap*60;
@@ -1469,8 +1590,8 @@ const PBHSync=(()=>{
     if(c==="permission-denied") return mode()==="invite"?"That family code isn't active. Check it, or ask whoever gave it to you.":"That family code was refused. Check it and try again.";
     if(c==="bad-code") return "That doesn't look like a family code. Check it and try again.";
     if(c==="not-found") return "No family found with that code yet. Turn on Family Sync on a parent's phone first.";
-    if(c==="not-set-up") return "This screen isn't switched on right now. A parent can turn it on in ⚙ → "+TAB+" → "+KIDC+"'s screen.";
-    if(c==="old-link") return "This is an older link that's no longer used. Ask a parent to send a new one from ⚙ → "+TAB+" → "+KIDC+"'s screen.";
+    if(c==="not-set-up") return "This screen isn't switched on right now. A parent can turn it on in Settings → "+TAB+" → "+KIDC+"'s screen.";
+    if(c==="old-link") return "This is an older link that's no longer used. Ask a parent to send a new one from Settings → "+TAB+" → "+KIDC+"'s screen.";
     if(c==="insecure") return "This page needs to be opened from its https:// web address.";
     if(c==="auth/operation-not-allowed"||c==="auth/admin-restricted-operation") return "The "+KID+"'s screen needs one more switch on this website. (Site owner: Firebase console → Authentication → Sign-in method → turn on Anonymous.)";
     if(c==="auth/network-request-failed") return "Can't reach the internet right now. Connect and try again.";
@@ -1637,7 +1758,7 @@ const PBHSync=(()=>{
       +(many?' Each '+h(KID)+' gets their own link, and it shows only their own.':'')+'</p>';
     list.forEach((it,i)=>{
       const S=scrOf(it.sub), who=many?h(it.label||KIDC):h(KID), whoC=many?h(it.label||KIDC):h(KIDC);
-      if(many) x+='<div class="pbhs-scr"><div class="pbhs-scrname">'+(it.avatar?h(it.avatar)+' ':'')+whoC+'</div>';
+      if(many) x+='<div class="pbhs-scr"><div class="pbhs-scrname">'+(it.avatar?PBHICON.html(it.avatar)+' ':'')+whoC+'</div>';
       if(S.on===null) x+='<p class="pbhs-note">Checking…</p>';
       else if(!S.on) x+='<button class="'+B.primary+' pbhs-full" data-act="on" data-i="'+i+'">Set up '+who+'\'s screen</button>';
       else x+='<div class="row pbhs-row"><button class="'+B.ghost+'" data-act="copy" data-i="'+i+'">Copy link</button><button class="'+B.primary+'" data-act="send" data-i="'+i+'">Send '+who+' link</button></div>'
