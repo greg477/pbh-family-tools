@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How ERP Practice works — Clinical Toolbox</title>
+<meta name="description" content="A guide for teens, children and parents using ERP Practice with their clinician.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F7FB">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');font-weight:700 800;font-display:swap}
+:root{--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--purple:#5443A0;--purple-soft:#E8E2F7;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 48px)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.top a{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:700;color:var(--blue);text-decoration:none;padding-right:8px}
+.brand{margin-left:auto;font-size:14px;color:var(--muted);font-weight:600;text-align:right}
+h1{font-size:32px;line-height:1.12;font-weight:800;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.25;font-weight:700;margin:34px 0 10px}
+h3{font-size:17px;line-height:1.3;font-weight:700;margin:0 0 4px}
+p,li{font-size:17px;line-height:1.6}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted)}
+ul{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}
+.note{background:var(--teal-soft);color:var(--teal);border-radius:14px;padding:14px 16px;margin:12px 0}
+.note p:last-child,.card p:last-child,.warn p:last-child{margin:0}
+.warn{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.priv{background:var(--purple-soft);border-radius:14px;padding:14px 16px;margin:12px 0}
+.priv h3{color:var(--purple)}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin:18px 0 8px}
+nav.toc ul{list-style:none;padding:0;margin:0;columns:2;column-gap:16px}
+nav.toc li{margin:0;break-inside:avoid}
+nav.toc a{display:block;min-height:40px;padding:8px 0;color:var(--blue);font-weight:600;text-decoration:none;font-size:16px}
+/* The loop: a real sequence, so it is numbered */
+ol.flow{list-style:none;padding:0;margin:14px 0;counter-reset:f;position:relative}
+ol.flow::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:3px;background:var(--line);border-radius:2px}
+ol.flow>li{counter-increment:f;position:relative;padding:0 0 18px 54px;margin:0}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:0;width:37px;height:37px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+ol.flow>li.repeat::before{background:var(--teal)}
+ol.flow .who{display:block;font-size:15px;color:var(--muted);font-weight:600;margin-bottom:2px}
+ol.flow p{margin:0}
+.scale{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.scale div{border-radius:12px;padding:10px;text-align:center;font-size:15px;line-height:1.35}
+.scale b{display:block;font-size:22px}
+.s1{background:#D3EEE6;color:var(--teal)}.s2{background:#DCE8F8;color:var(--blue)}.s3{background:#FBE1E5;color:#A8324B}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.foot{margin-top:40px;font-size:15px;color:var(--muted);line-height:1.5}
+@media (max-width:420px){nav.toc ul{columns:1}h1{font-size:28px}}
+@media print{body,html{background:#fff}.top a,nav.toc{display:none}.card,.note,.warn,.priv,ol.flow>li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to app</a>
+    <div class="brand">Clinical Toolbox</div>
+  </header>
+
+  <main>
+  <h1>How ERP Practice works</h1>
+  <p class="lead">A guide for teens, children and parents who use ERP Practice with their clinician. Read it once at the start, and come back whenever something isn’t clear.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#privacy">Your privacy</a></li>
+    <li><a href="#flow">How a week goes</a></li>
+    <li><a href="#practice">Doing a practice</a></li>
+    <li><a href="#parents">For parents</a></li>
+    <li><a href="#private">Private section (13+)</a></li>
+    <li><a href="#backup">Backups and new phones</a></li>
+    <li><a href="#help">When something goes wrong</a></li>
+  </ul></nav>
+
+  <h2 id="what">What it is</h2>
+  <p>OCD sends worries that feel urgent, and pushes you to do something to make them go away: washing, checking, asking if it’s okay, saying something in your head, or avoiding things. Those rituals bring a little relief, but they teach your brain that the worry was right, so it comes back stronger.</p>
+  <p><b>Exposure and response prevention (ERP)</b> is the treatment with the strongest research support for OCD. You practise facing a feared situation on purpose (exposure) without doing the ritual (response prevention). Each time, you find out what actually happens, and your brain learns that you can handle the fear.</p>
+  <p>ERP Practice helps you do this between sessions. It holds your <b>ladder</b> of practice steps, a log of each practice, and a short record your clinician uses to plan the next step with you.</p>
+  <div class="warn"><p><b>Use it with your clinician.</b> ERP Practice supports treatment you are getting; it isn’t treatment on its own. It is not for emergencies. If you are in crisis or thinking about hurting yourself, call or text <b>988</b> (Suicide and Crisis Lifeline, US) or call <b>911</b>.</p></div>
+
+  <h2 id="privacy">Your privacy</h2>
+  <div class="note"><p><b>Everything stays on this phone.</b> There is no account and no login. Nothing you type is sent to your clinician, to Perspective Behavioral Health, or anywhere else over the internet.</p></div>
+  <ul>
+    <li>To share your progress, you show the phone in session, or print or save a summary and give it to your clinician.</li>
+    <li>Because the data lives only on the phone, it is gone if the phone is lost or its browser data is cleared. Download a backup now and then (see <a href="#backup">Backups</a>).</li>
+    <li>Use one phone for the whole family: the child or teen logs practices, and a parent logs on the same phone.</li>
+    <li>Anyone who can open the phone can open the app. Teens can keep some things private behind a PIN (see <a href="#private">Private section</a>).</li>
+  </ul>
+
+  <h2 id="flow">How a week goes</h2>
+  <p>The first two steps happen once, in a session. Steps 3 to 6 repeat each week.</p>
+  <ol class="flow">
+    <li><span class="who">In session, with your clinician</span><h3>Set up</h3><p>Add the app to the phone’s Home Screen, enter a first name or nickname, choose whether a parent logs too, and pick a weekly practice goal (for example, 5 days).</p></li>
+    <li><span class="who">In session, with your clinician</span><h3>Build your ladder</h3><p>Pick the kinds of worries OCD sends you and the rituals it pushes you to do. Then write steps you could practise, rate how scary each one would be from 0 to 100, and choose where to start, usually a step around 30 to 50.</p></li>
+    <li class="repeat"><span class="who">At home, on most days</span><h3>Practise and log</h3><p>Tap <b>Start a practice</b>. Write what you think will happen, do the step, rate your fear as you go, and record what actually happened and what you learned.</p></li>
+    <li class="repeat"><span class="who">At home, parents</span><h3>Log how you helped</h3><p>Each time you reassure, join in a ritual, wait for one, change plans, or use your supportive line instead, tap it in the <b>Parent log</b>.</p></li>
+    <li class="repeat"><span class="who">Once a week, about a minute</span><h3>Weekly check</h3><p>Two questions: how scary your current step would feel now, and how much fear ran your week.</p></li>
+    <li class="repeat"><span class="who">In session, with your clinician</span><h3>Review and choose the next step</h3><p>Open <b>Review</b> together. Look at practice days, fear across practices, and how often the feared outcome happened. Decide to move up a step, repeat this one in a new way, or add an easier step. Then print or save the <b>Summary</b> for your clinician’s record.</p></li>
+  </ol>
+
+  <h2>How hard is a step? The 0 to 100 scale</h2>
+  <div class="scale" aria-label="Fear rating scale">
+    <div class="s1"><b>0–25</b>calm to a little uneasy</div>
+    <div class="s2"><b>30–55</b>hard, but I could</div>
+    <div class="s3"><b>60–100</b>very scared to the most scared ever</div>
+  </div>
+  <p>There are no right numbers. What matters is that they are your numbers. Parents: ask, but let your child choose the number.</p>
+
+  <h2 id="practice">Doing a practice</h2>
+  <div class="card"><h3>Before</h3><p>Write your prediction: what do you think will happen? Rate how sure you are (0 to 100%), and how scared you feel now.</p></div>
+  <div class="card"><h3>During</h3><p>A timer runs. Every few minutes, rate how scared you are and tap <b>Save this rating</b>. Also rate the urge to do a ritual (0 to 10), and try not to do it. Tap <b>I’m done</b> when you’ve found out what happens.</p></div>
+  <div class="card"><h3>After</h3><p>Rate your fear at the end. Say whether your prediction happened: no, partly or yes. Note whether you did a ritual or asked anyone if it was okay, and write what you learned.</p></div>
+  <ul>
+    <li><b>You don’t have to wait for the fear to disappear.</b> The goal is to stay with it long enough to find out whether your prediction comes true, and to learn that you can cope while you’re scared.</li>
+    <li><b>Ups and downs are normal.</b> A step can feel harder on a bad day. Keep going; the trend over several practices is what counts.</li>
+    <li><b>If you did a ritual, log it honestly.</b> That isn’t failing. It tells you and your clinician what to work on next.</li>
+    <li><b>Mix it up.</b> When a step gets easier, try it in a new place, at a new time, or with someone else.</li>
+  </ul>
+
+  <h2 id="parents">For parents</h2>
+  <p>When a child is scared, it’s natural to help by reassuring them, doing part of the ritual, waiting while they finish it, or changing family plans. Research on OCD shows that this help, called <b>accommodation</b>, is very common and tends to keep the fear going.</p>
+  <ul>
+    <li>Use the <b>Parent log</b> to tap what you did, as it happens. It isn’t a grade. It shows you and your clinician where to practise stepping back.</li>
+    <li>Your <b>supportive line</b> replaces reassurance. It says you understand it’s hard and that you’re confident your child can cope, for example: “This is hard, and I know you can handle it.” Work out your own words with your clinician.</li>
+    <li>Step back gradually, with a plan from your clinician, not all at once.</li>
+    <li>Praise effort, not the absence of fear: “You stayed with it even though it was hard.”</li>
+  </ul>
+
+  <h2 id="private">Private section, for teens 13 and older</h2>
+  <div class="priv">
+    <h3>Some worries are hard to share</h3>
+    <p>OCD often sends thoughts that feel embarrassing or upsetting to say out loud. Teens can set a 4-digit PIN in <b>Settings</b> and mark steps and practices as private.</p>
+  </div>
+  <ul>
+    <li>Private items are hidden from everyone else on the phone until the PIN is entered. They show only as “Private step” or as a count of hidden practices.</li>
+    <li>The app locks again after 5 minutes, or as soon as you leave it.</li>
+    <li>In session, you choose whether to enter the PIN so your clinician can see private items, and whether to include them in the summary.</li>
+    <li><b>If you forget the PIN,</b> resetting it deletes everything marked private. That stops anyone else from resetting it to read your private items. Your clinician can help you set a new one.</li>
+    <li>The PIN hides things in the app. It isn’t strong encryption, so someone with technical skills could still read the phone’s stored data.</li>
+  </ul>
+
+  <h2 id="backup">Backups and new phones</h2>
+  <ul>
+    <li>In <b>Settings</b> or <b>Summary</b>, tap <b>Download backup</b> to save a file with everything in the app. Keep it somewhere safe; it contains your practice details.</li>
+    <li>On a new phone, open the app, then in <b>Settings</b> tap <b>Restore</b> and choose the backup file. It replaces whatever is on that phone.</li>
+    <li>A backup made while the private section is locked leaves out private items. To include them, enter the PIN first.</li>
+  </ul>
+
+  <h2 id="help">When something goes wrong</h2>
+  <div class="card"><h3>The app opened empty</h3><p>The phone’s browser data was probably cleared. Restore your latest backup from <b>Settings</b>. Keeping the app on your Home Screen and using it often makes this less likely.</p></div>
+  <div class="card"><h3>It won’t open without internet</h3><p>Open it once while online, from the Home Screen icon. After that it works offline.</p></div>
+  <div class="card"><h3>We want to start over</h3><p><b>Settings → Delete all ERP data</b> clears everything on this phone. Download a backup first if you might need it.</p></div>
+  <div class="card"><h3>Practice is getting too hard, or OCD is getting worse</h3><p>Talk with your clinician before your next session if you need to. The ladder can always be adjusted.</p></div>
+  </main>
+
+  <footer class="foot">ERP Practice is part of the Clinical Toolbox from Perspective Behavioral Health. It stores nothing outside this phone and has no account.</footer>
+</div>
+</body>
+</html>
