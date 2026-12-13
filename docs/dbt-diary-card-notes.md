@@ -48,31 +48,38 @@ missed non-indexed work).
   will explain the limits. Adds Walking the Middle Path (Rathus & Miller, 2015). **Practice choice**: match
   this to your DBT-A confidentiality agreement.
 
-## The weekly send, and how it differs from ERP Practice
+## The weekly send (same model as ERP Practice's weekly log)
 
-ERP Practice sends nothing; its "weekly" piece is an in-app check plus a printable summary. Diary Card adds a
-**patient-initiated** send:
+The app sends nothing by itself. Like ERP Practice's weekly log, the app writes the message and the client sends it
+from their own Messages or Mail:
 
 - A card runs from the session day through the day before the next session.
 - From 5 p.m. on the card's last day until 2 days later, the home screen shows **Time to send your card** until
   it's marked sent.
-- Before sending: urge to quit therapy (0–5; therapy-interfering) and an optional note.
-- Send by: the phone's share menu (e.g. a portal app), email (prefilled to the clinician), copy as text, or
-  print/save as PDF (landscape grid for the chart).
-- A calendar file (.ics) adds two repeating reminders, "Diary card" nightly and "Diary card: send it"
-  weekly, because web apps can't reliably schedule notifications without a push server.
+- Before sending: urge to quit therapy (0-5; therapy-interfering) and an optional note.
+- **Text** (default) goes to the practice's Spruce number, prefilled as in ERP Practice. The text holds one line
+  per row of the card (about 1,100 characters for a full card). **Email** sends the longer day-by-day version.
+  **Print or save as PDF** gives the landscape grid for the chart. Copy and the share menu are under More.
+- After the text or email app opens, the app asks "Did the card send?" and stops the reminder once it's confirmed.
+- A calendar file (.ics) adds two repeating reminders, "Diary card" nightly and "Diary card: send it" weekly,
+  because web apps can't reliably schedule notifications without a push server.
 
-**Decisions for the practice (not made in code):**
+## Hosting
 
-1. **Email.** Patients may send their own information by unencrypted email, but the practice then holds it.
-   Decide whether email is offered, or remove that option and use the portal only.
-2. **Landing page copy.** `index.html` says therapy tools "never leave the phone". Diary Card leaves the
-   phone when the person sends it. Reword before listing it.
-3. **Hosting.** `erp/` is published to GitHub Pages at the site root. `dbt/` is not published anywhere
-   (it's in `.vercelignore`). Publishing both on Pages would need the workflow to build a combined site,
-   which would move ERP's URL unless done carefully.
-4. **Automatic delivery** to the clinician would need a server, a BAA-covered service, and a different
-   privacy promise. Not built.
+Diary Card is on GitHub Pages only, never on Vercel (`dbt` is in `.vercelignore`). The Pages workflow builds one
+site: ERP Practice at the root (address unchanged) and Diary Card at `/dbt/`.
+
+Both apps share one web address, so two things in the offline code had to change:
+
+- ERP's service worker ignores everything under `dbt/`.
+- Each worker deletes only its own old caches (`erp-` or `dbt-`). Before this, either app's update would
+  have erased the other's offline copy.
+
+Client data never leaves the phone except in a card the client sends. Each app keeps its data under its
+own name in the phone's storage.
+
+**Not built:** automatic delivery to the clinician. It would need a server, a BAA-covered service, and a
+different privacy promise.
 
 ## References (verified in PubMed unless noted)
 

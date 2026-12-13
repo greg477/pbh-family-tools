@@ -3,7 +3,7 @@
    It never stores or sends anyone's card: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in dbt/ changes. */
-const VERSION = 'dbt-v1';
+const VERSION = 'dbt-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -20,10 +20,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
+// Both apps share one site, so caches are shared too: clear only this app's old ones,
+// never ERP Practice (erp-)'s.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('dbt-') && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

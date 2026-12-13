@@ -259,12 +259,17 @@ const num = (v, a, b, d) => { if (v == null || v === '' || typeof v === 'boolean
 const str = (v, max) => String(v == null ? '' : v).slice(0, max);
 const obj = (o) => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 const keysIn = (list) => new Set(list.map((x) => x[0]));
+// Same rules as ERP Practice: the address goes into an sms: or mailto: link,
+// so it may hold only characters a phone number or email address can.
+const PRACTICE_SMS = '(402) 986-6250'; // the practice's texting number (Spruce), prefilled in setup
+const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
+const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(String(v).replace(/[\s().\-]/g, ''));
 function clean(x) {
   x = Object.assign(blank(), x);
   const s = obj(x.setup);
   x.setup = x.setup ? { name: str(s.name, 30), age: s.age === 'teen' ? 'teen' : 'adult', clinician: str(s.clinician, 60),
-    sessionDay: num(s.sessionDay, 0, 6, 2), sendHow: ['share', 'email', 'print'].includes(s.sendHow) ? s.sendHow : 'share',
-    email: str(s.email, 120), remind: /^\d{2}:\d{2}$/.test(s.remind) ? s.remind : '20:00', created: num(s.created, 0, T, Date.now()) } : null;
+    sessionDay: num(s.sessionDay, 0, 6, 2), sendHow: ['sms', 'email', 'print'].includes(s.sendHow) ? s.sendHow : 'sms',
+    sendTo: cleanAddr(s.sendTo != null ? s.sendTo : s.email), remind: /^\d{2}:\d{2}$/.test(s.remind) ? s.remind : '20:00', created: num(s.created, 0, T, Date.now()) } : null;
   const only = (arr, set) => Array.isArray(arr) ? [...new Set(arr.map((v) => str(v, 20)).filter((v) => set.has(v)))] : [];
   x.urges = only(x.urges, keysIn(URGES)); x.acts = only(x.acts, keysIn(ACTS)); x.emos = only(x.emos, keysIn(EMOS));
   x.mods = only(x.mods, new Set(MODS.map((m) => m.id)));
@@ -286,6 +291,7 @@ function clean(x) {
   const weekly = {}; Object.entries(obj(x.weekly)).forEach(([k, w]) => { if (DK.test(k)) { w = obj(w); weekly[k] = { quit: num(w.quit, 0, 5, null), note: str(w.note, 500) }; } }); x.weekly = weekly;
   const sends = {}; Object.entries(obj(x.sends)).forEach(([k, w]) => { if (DK.test(k)) { w = obj(w); sends[k] = { at: num(w.at, 0, T, 0), how: str(w.how, 10) }; } }); x.sends = sends;
   x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  if (x.setup && x.setup.sendHow === 'sms' && !x.setup.sendTo) x.setup.sendTo = PRACTICE_SMS;
   x.v = 1;
   return x;
 }
@@ -440,7 +446,7 @@ V.setup = () => {
   const p = ui.part, N = 5, ed = ui.editing;
   const head = (t, meta) => `${bar(ed ? 'Edit the card' : 'Setup', { back: ed ? 'settings' : 'setupBack', meta: ed ? '' : `Part ${p} of ${N}` })}<main class="main">${ed ? '' : progress(N, p - 1)}<h1 tabindex="-1">${t}</h1>`;
   const foot = (label, act = 'setupNext') => `</main><footer class="foot">${!ed && p > 1 ? '<button class="btn sec" data-act="setupBack">Back</button>' : ''}<button class="btn grow" data-act="${ed ? 'editDone' : act}">${ed ? 'Done' : label}</button></footer>`;
-  const st = ui.draft || (ui.draft = S.setup ? Object.assign({}, S.setup) : { name: '', age: 'adult', clinician: '', sessionDay: 2, sendHow: 'share', email: '', remind: '20:00' });
+  const st = ui.draft || (ui.draft = S.setup ? Object.assign({}, S.setup) : { name: '', age: 'adult', clinician: '', sessionDay: 2, sendHow: 'sms', sendTo: PRACTICE_SMS, remind: '20:00' });
   if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
     <div style="display:flex;align-items:center;gap:12px;color:var(--plum)">${ic('grid', 44)}<span class="small muted" style="line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
     <h1 tabindex="-1">Your diary card, one row a day</h1>
@@ -487,12 +493,13 @@ V.setup = () => {
     <div class="field"><label for="po">Other people or places that help</label><textarea id="po" maxlength="300" data-bind="s.plan.other">${esc(S.plan.other)}</textarea></div>
     <p class="hint">988 and 911 are always on the plan.</p>` + foot('Next');
   return head('Sending your card') + `
-    <div class="field"><span class="lbl" id="shL">How does your clinician want the card?</span><div class="stack" role="group" aria-labelledby="shL">
-      ${pick('setHow', 'share', 'Share it from the phone<small>Opens the phone’s share menu, so you can use the patient portal app or messaging your clinician agreed to</small>', st.sendHow === 'share')}
-      ${pick('setHow', 'email', 'Email<small>Starts an email to your clinician with the card written out</small>', st.sendHow === 'email')}
-      ${pick('setHow', 'print', 'Print or save as PDF<small>For bringing it, or uploading it to the portal</small>', st.sendHow === 'print')}</div></div>
-    ${st.sendHow === 'email' ? `<div class="field"><label for="em">Clinician’s email</label><input id="em" type="email" maxlength="120" autocomplete="off" value="${esc(st.email)}" data-bind="d.email">
-      <p class="hint">Regular email isn’t as private as a patient portal. Use it only if you and your clinician have agreed to.</p></div>` : ''}
+    <p class="muted">The evening before each session, the app gets the week’s card ready. You send it yourself with one tap, the same way ERP Practice sends its weekly log. The app never sends anything on its own.</p>
+    <div class="field"><span class="lbl" id="shL">Send it by</span><div class="seg" style="--n:3" role="group" aria-labelledby="shL">
+      ${pick('setHow', 'sms', 'Text', st.sendHow === 'sms')}${pick('setHow', 'email', 'Email', st.sendHow === 'email')}${pick('setHow', 'print', 'Print', st.sendHow === 'print')}</div></div>
+    ${st.sendHow === 'print' ? '<p class="hint">You’ll print the card or save it as a PDF and bring or upload it.</p>'
+      : `<div class="field"><label for="sto">${st.sendHow === 'email' ? 'Clinician’s email' : 'Practice’s texting number'}</label>
+      <input id="sto" type="${st.sendHow === 'email' ? 'email' : 'tel'}" maxlength="80" autocomplete="off" value="${esc(st.sendTo)}" data-bind="d.sendTo">
+      <p class="hint">${st.sendHow === 'email' ? 'Regular email isn’t as private as the practice’s texting line. Use it only if you and your clinician have agreed to.' : 'This is the practice’s secure texting line. The text goes from your own Messages app.'}</p></div>`}
     <div class="field"><label for="rt">Daily reminder time</label><input id="rt" type="time" value="${esc(st.remind)}" data-bind="d.remind">
       <p class="hint">Web apps can’t reliably remind you on their own, so this adds two repeating reminders to your phone’s calendar: one each evening, and one the evening before your session. They say only “Diary card”.</p>
       <button type="button" class="btn sec" data-act="ics">${ic('calendar', 18)} Add reminders to my calendar</button></div>
@@ -633,6 +640,26 @@ function cardText(start) {
   return L.join('\n');
 }
 
+/* The text that goes in the message: one line per row, Monday to Sunday style,
+   short enough for a text. The full card, with skills and notes by day, is the PDF. */
+function cardShort(start) {
+  const f = cardFacts(start), w = S.weekly[dk(start)] || {};
+  const days = cardDays(start);
+  const line = (r) => r.label + ': ' + days.map((t) => { const e = S.days[dk(t)]; const v = e ? r.get(e) : null; return v == null ? '-' : r.type === 'yn' ? (v ? 'Y' : 'N') : v; }).join(' ');
+  const L = [`DBT diary card${S.setup.clinician ? ' for ' + S.setup.clinician : ''}`, `Client: ${S.setup.name}`, range(start) + ', ' + new Date(start).getFullYear(),
+    `Filled in ${f.filled} of ${f.total} days${f.late ? ` (${f.late} later from memory)` : ''}`];
+  if (w.quit != null) L.push(`Urge to quit therapy: ${w.quit}/5`);
+  if (f.flags.length) L.push('FLAGS: ' + f.flags.join('; '));
+  L.push('', 'Days ' + days.map((t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2) + new Date(t).getDate()).join(' ') + ' (- = blank)');
+  rows().forEach((r) => { if (r.g) L.push(r.g.replace(', 0 to 5', ' 0-5') + ':'); else L.push(r.type === 'use' ? line({ ...r, label: 'Skills code 0-7' }) : line(r)); });
+  if (f.used.size) L.push('', 'Skills used: ' + [...f.used].sort((a, b) => b[1] - a[1]).map(([k, n]) => skillName(k) + (n > 1 ? ' x' + n : '')).join(', '));
+  const notes = f.keys.filter((k) => S.days[k] && S.days[k].note).map((k) => new Date(fromDk(k)).toLocaleDateString(undefined, { weekday: 'short' }) + ': ' + S.days[k].note);
+  if (notes.length) L.push('', 'Notes: ' + notes.join(' / '));
+  if (w.note) L.push('Before session: ' + w.note);
+  L.push('', "Sent from the client's phone (Clinical Toolbox, Diary Card).");
+  return L.join('\n');
+}
+
 V.card = () => {
   const start = ui.card, k = dk(start), f = cardFacts(start);
   const w = S.weekly[k] || (S.weekly[k] = { quit: null, note: '' });
@@ -663,9 +690,8 @@ V.card = () => {
       ${f.keys.filter((kk) => S.days[kk] && S.days[kk].note).map((kk) => `<li><b>${esc(fmtDay(fromDk(kk)))}:</b> ${esc(S.days[kk].note)}</li>`).join('')}</ul></section>` : ''}
     <p class="small muted printonly">Made ${esc(fmtDate(Date.now()))} in Diary Card, Clinical Toolbox, Perspective Behavioral Health. Urges and emotions 0 to 5; skills code 0 to 7 (5 and 7: used and helped). Days underlined were filled in later.</p>
   </main><footer class="foot" style="flex-wrap:wrap">
-    ${how === 'email' && S.setup.email ? `<button class="btn grow" data-act="sendEmail">${ic('mail', 18)} Email to ${esc(S.setup.clinician || 'clinician')}</button>`
-      : how === 'print' ? `<button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button>`
-      : `<button class="btn grow" data-act="sendShare">${ic('send', 18)} Send card</button>`}
+    ${how === 'print' ? `<button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button>`
+      : `<button class="btn grow" data-act="sendMsg">${ic(how === 'email' ? 'mail' : 'send', 18)} ${how === 'email' ? 'Email' : 'Text'} the card${S.setup.clinician ? ' to ' + esc(S.setup.clinician) : ''}</button>`}
     <button class="btn sec" data-act="moreSend" aria-label="Other ways to send">More</button>
   </footer>`;
 };
@@ -793,7 +819,7 @@ async function act(a, v, el) {
       ui.part++; return render();
     case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
     case 'setAge': d.age = v; if (v !== 'teen') S.mods = S.mods.filter((m) => m !== 'wmp'); return render();
-    case 'setHow': d.sendHow = v; return render();
+    case 'setHow': if (d.sendHow !== v) { d.sendHow = v; d.sendTo = v === 'sms' ? PRACTICE_SMS : v === 'email' ? '' : d.sendTo; } return render();
     case 'setThreshold': S.plan.threshold = +v; save(); return render();
     case 'toggleList': { const [list, key] = v.split(':'); S[list] = S[list].includes(key) ? S[list].filter((x) => x !== key) : [...S[list], key]; save(); return el.tagName === 'INPUT' ? null : render(); }
     case 'removeCustom': {
@@ -804,7 +830,9 @@ async function act(a, v, el) {
     }
     case 'setupDone': case 'editDone': {
       if (!d.name.trim()) { ui.part = 1; render(); return toast('Add a first name or nickname.'); }
-      S.setup = { name: d.name.trim(), age: d.age, clinician: d.clinician.trim(), sessionDay: +d.sessionDay, sendHow: d.sendHow, email: d.email.trim(), remind: d.remind || '20:00', created: S.setup ? S.setup.created : Date.now() };
+      d.sendTo = cleanAddr(d.sendTo);
+      if (d.sendHow !== 'print' && !addrOk(d.sendHow, d.sendTo)) { if (ui.part !== 5) { ui.part = 5; render(); } const i = document.getElementById('sto'); if (i) i.focus(); return toast(d.sendHow === 'email' ? 'Check the email address.' : 'Check the texting number: 10 digits.'); }
+      S.setup = { name: d.name.trim(), age: d.age, clinician: d.clinician.trim(), sessionDay: +d.sessionDay, sendHow: d.sendHow, sendTo: d.sendTo, remind: d.remind || '20:00', created: S.setup ? S.setup.created : Date.now() };
       save(); toast(a === 'editDone' ? 'Saved' : 'Your card is ready'); return go(a === 'editDone' ? 'settings' : 'home');
     }
     case 'edit': ui.editing = true; ui.view = 'setup'; ui.part = +v; ui.draft = null; return render();
@@ -823,8 +851,7 @@ async function act(a, v, el) {
     case 'daySave': return daySave();
     case 'openCard': ui.card = fromDk(v); ui.view = 'card'; ui.draft = null; return render();
     case 'rateQuit': { const [k, n] = rateKV(v); const w = S.weekly[k]; w.quit = w.quit === n ? null : n; save(); return render(); }
-    case 'sendShare': return sendShare();
-    case 'sendEmail': return sendEmail();
+    case 'sendMsg': return sendMsg();
     case 'print': render(); window.print(); return afterManualSend('print');
     case 'moreSend': return moreSend();
     case 'backup': return backup();
@@ -858,30 +885,34 @@ function daySave() {
 
 /* ---------- Sending ---------- */
 function markSent(how) { S.sends[dk(ui.card)] = { at: Date.now(), how }; save(); }
-async function sendShare() {
-  const text = cardText(ui.card), title = 'Diary card, ' + range(ui.card);
-  if (navigator.share) {
-    try { await navigator.share({ title, text }); markSent('share'); render(); toast('Card sent'); return; }
-    catch (e) { if (e && e.name === 'AbortError') return; }
-  }
-  return moreSend(true);
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function msgLink() {
+  const to = S.setup.sendTo, subject = 'Diary card: ' + S.setup.name + ', ' + range(ui.card);
+  if (S.setup.sendHow === 'email') return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(cardText(ui.card))}`;
+  return `sms:${to.replace(/[\s().\-]/g, '')}${isIOS() ? '&' : '?'}body=${encodeURIComponent(cardShort(ui.card))}`;
 }
-function sendEmail() {
-  const to = S.setup.email;
-  const href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent('Diary card, ' + range(ui.card)) + '&body=' + encodeURIComponent(cardText(ui.card));
-  location.href = href;
-  setTimeout(() => afterManualSend('email'), 800);
+async function sendMsg() {
+  if (!addrOk(S.setup.sendHow, S.setup.sendTo)) { toast(S.setup.sendHow === 'email' ? 'Check the clinician’s email in Settings.' : 'Check the practice’s texting number in Settings.'); ui.editing = true; ui.view = 'setup'; ui.part = 5; ui.draft = null; return render(); }
+  const a = document.createElement('a'); a.href = msgLink(); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  await new Promise((r) => setTimeout(r, 900));
+  return afterManualSend(S.setup.sendHow);
+}
+async function sendShare() {
+  try { await navigator.share({ title: 'Diary card, ' + range(ui.card), text: cardText(ui.card) }); markSent('share'); render(); toast('Card sent'); }
+  catch (e) { /* closed the share menu */ }
 }
 async function afterManualSend(how) {
   if (S.sends[dk(ui.card)]) return;
-  if (await ask({ title: 'Did the card go?', body: how === 'print' ? 'Mark it sent once it’s printed or uploaded, so the reminder stops for this week.' : 'Mark it sent once the email has gone, so the reminder stops for this week.', ok: 'Mark as sent', cancel: 'Not yet' })) { markSent(how); render(); toast('Card marked as sent'); }
+  const app = how === 'email' ? 'Mail' : how === 'sms' ? 'Messages' : '';
+  const body = how === 'print' ? 'Tap <b>Yes</b> once it’s printed or uploaded, so the reminder stops for this week.'
+    : app ? `Tap <b>Yes</b> once you’ve sent the ${how === 'email' ? 'email' : 'text'}. If ${app} didn’t open, or you didn’t send it, tap <b>Not yet</b> and try again.` : 'Tap <b>Yes</b> once you’ve sent it, so the reminder stops for this week.';
+  if (await ask({ title: 'Did the card send?', body, ok: 'Yes, it sent', cancel: 'Not yet' })) { markSent(how); render(); toast('Card marked as sent'); }
 }
-async function moreSend(noShare) {
-  dlg.innerHTML = `<form method="dialog" class="stack"><h2 id="dlgTitle">${noShare ? 'This phone can’t open a share menu here' : 'Other ways to send'}</h2>
+async function moreSend() {
+  dlg.innerHTML = `<form method="dialog" class="stack"><h2 id="dlgTitle">Other ways to send</h2>
     <button type="button" class="btn sec" data-more="copy">Copy the card as text</button>
-    ${S.setup.email ? `<button type="button" class="btn sec" data-more="email">Email to ${esc(S.setup.email)}</button>` : ''}
     <button type="button" class="btn sec" data-more="print">${ic('printer', 18)} Print or save as PDF</button>
-    ${navigator.share && !noShare ? `<button type="button" class="btn sec" data-more="share">${ic('send', 18)} Share menu</button>` : ''}
+    ${navigator.share ? `<button type="button" class="btn sec" data-more="share">${ic('send', 18)} Share menu</button>` : ''}
     <button type="button" class="btn sec" data-more="mark">Mark as sent</button>
     <button type="button" class="linkbtn" data-more="close">Close</button></form>`;
   dlg.showModal();
@@ -891,7 +922,6 @@ async function moreSend(noShare) {
     try { await navigator.clipboard.writeText(cardText(ui.card)); toast('Card copied. Paste it into your portal message.'); setTimeout(() => afterManualSend('copy'), 600); }
     catch (e) { toast('This browser didn’t allow copying. Try Print or save as PDF.'); }
   }
-  if (choice === 'email') sendEmail();
   if (choice === 'print') { render(); window.print(); afterManualSend('print'); }
   if (choice === 'share') sendShare();
   if (choice === 'mark') { markSent('other'); render(); toast('Card marked as sent'); }

@@ -1,12 +1,14 @@
-# Publishes only the erp/ folder (the ERP Practice app's code) to GitHub Pages.
-# No family data is ever stored here: the app keeps it on the phone.
-name: Publish ERP Practice to GitHub Pages
+# Publishes the therapy tools to GitHub Pages: ERP Practice at the site root
+# (its address is unchanged) and Diary Card under /dbt/.
+# No client data is ever stored here: each app keeps it on the phone.
+name: Publish therapy tools to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - 'erp/**'
+      - 'dbt/**'
       - '.github/workflows/erp-pages.yml'
   workflow_dispatch:
 
@@ -28,8 +30,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Put ERP Practice at the root and Diary Card in dbt/
+        run: |
+          mkdir _site
+          cp -R erp/. _site/
+          test ! -e _site/dbt
+          cp -R dbt _site/dbt
+          rm -f _site/dbt/*.md
+          ls -R _site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: erp
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
