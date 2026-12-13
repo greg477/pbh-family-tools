@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP Practice</title>
+<meta name="description" content="Exposure practice for OCD. Everything stays on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F7FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ERP Practice">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');font-weight:700 800;font-display:swap}
+:root{--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--field:#C9D5E6;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--red:#A8324B;--red-soft:#FBE1E5;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8;--purple:#5443A0;--purple-soft:#E8E2F7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.top .title{font-weight:700;font-size:16px;flex:1;min-width:0}
+.top .meta{font-size:14px;color:var(--muted);font-weight:600}
+.main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:14px}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid #E3EAF3;padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+h1,h2,h3{margin:0}
+h1{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h2{font-size:19px;line-height:1.25;font-weight:700}
+h3,.h3{font-size:16px;line-height:1.3;font-weight:700}
+p{margin:0;line-height:1.5}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.note{background:var(--teal-soft);color:var(--teal);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn b{color:var(--amber)}
+.btn{min-height:52px;border-radius:14px;border:none;background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.blue{background:var(--blue)}
+.btn.danger{background:var(--red)}
+.btn.grow{flex:1}
+.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
+.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer}
+.pick{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3}
+.pick[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
+.pick.chip{border-radius:999px;min-height:44px}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.seg .pick{text-align:center;padding:10px 6px}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
+label.check em{font-style:normal;color:var(--muted);font-size:14px}
+.sub{padding:2px 0 6px 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lbl{font-size:15px;font-weight:700}
+.hint{font-size:14px;color:var(--muted);line-height:1.4}
+input[type=text],input[type=password],textarea{font-size:16px;background:#fff;border:1px solid var(--field);border-radius:12px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:92px;resize:vertical;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--blue);height:34px;margin:0}
+.rate{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 8px;display:flex;flex-direction:column;gap:2px}
+.rate .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rate output{font-weight:800;font-size:22px;color:var(--blue);min-width:44px;text-align:right}
+.rate .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.progress span{height:6px;border-radius:3px;background:var(--line)}
+.progress span.on{background:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:14px;color:var(--muted);font-weight:600;line-height:1.3}
+.stat .v{font-size:26px;font-weight:800;margin-top:2px}
+.stat .v small{font-size:15px;color:var(--muted);font-weight:600}
+/* The ladder: two rails, one rung per step, hardest at the top */
+.ladder{position:relative;padding:4px 0 4px 26px;display:flex;flex-direction:column;gap:8px}
+.ladder::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--line)}
+.rung{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;width:100%;text-align:left;font-size:15px;line-height:1.3}
+.rung::before{content:"";position:absolute;left:-18px;top:50%;width:18px;height:4px;margin-top:-2px;background:var(--line)}
+.rung.now{border:2px solid var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.rung.now::before{background:var(--blue)}
+.rung.done{background:#F7FBFA}
+.rung.done::before{background:#9FD9D6}
+.rung .txt{flex:1;min-width:0}
+button.rung{cursor:pointer}
+.num{flex:none;width:44px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.b-low{background:#D3EEE6;color:var(--teal)}.b-mid{background:#DCE8F8;color:var(--blue)}.b-high{background:var(--red-soft);color:var(--red)}
+.tag{flex:none;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag.now{background:var(--blue);color:#fff}.tag.done{background:#D3EEE6;color:var(--teal)}.tag.priv{background:var(--purple-soft);color:var(--purple)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.week .d{font-size:13px;color:var(--muted);font-weight:600}
+.week .dot{width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;color:#fff}
+.week .dot.yes{background:var(--teal);border-color:var(--teal)}
+.week .today .d{color:var(--ink);font-weight:800}
+.entry{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.entry .eh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-weight:600}
+.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
+.p-no{background:#D3EEE6;color:var(--teal)}.p-partly{background:var(--purple-soft);color:var(--purple)}.p-yes{background:var(--red-soft);color:var(--red)}
+.timer{font-size:56px;font-weight:800;text-align:center;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.due{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.list-plain{margin:0;padding-left:20px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+dialog{border:none;border-radius:18px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(30,38,64,.45)}
+dialog .stack{gap:12px}
+.pinrow{display:flex;gap:10px;justify-content:center}
+.pinrow input{width:100%;max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+table.sum{width:100%;border-collapse:collapse;font-size:14px}
+table.sum th,table.sum td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #E3EAF3}
+table.sum th{font-weight:700}
+table.sum thead th{color:var(--muted);font-size:13px}
+.tablewrap{overflow-x:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body,html{background:#fff}
+  .top,.foot,.noprint,.toast{display:none!important}
+  #app{max-width:none}
+  .main{padding:0}
+  .card,.stat,.entry{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="off"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<noscript><p style="padding:24px">ERP Practice needs JavaScript to run.</p></noscript>
+<script>
+'use strict';
+/* ERP Practice: exposure and response prevention practice log.
+   All data stays in this phone's localStorage. Nothing is sent anywhere. */
+
+const KEY = 'pbh-erp-v1';
+const AUTO_LOCK_MS = 5 * 60 * 1000;
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Lucide icons (ISC licence), inlined so the app works offline */
+const ICON = {
+  back: '<path d="m15 18-6-6 6-6"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  list: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
+  gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  trash: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  unlock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  ladder: '<path d="M8 3v18"/><path d="M16 3v18"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h8"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
+
+/* ---------- Clinical content ----------
+   Fear groups follow the four OCD symptom dimensions most often replicated
+   (Abramowitz et al., 2010, DOCS). Ritual types follow the Y-BOCS / CY-BOCS
+   checklist categories. Wording is our own, written for families. */
+const GROUPS = [
+  { id: 'germs', label: 'Germs, dirt or getting sick', fears: [
+    ['Germs will make me or my family sick'], ['Body fluids: spit, sweat, pee or blood'], ['Chemicals, cleaners or poison'],
+    ['Throwing up, or seeing someone throw up'], ['Feeling dirty after a person or place'], ['Sticky or slimy things feel unbearable']] },
+  { id: 'harm', label: 'Something bad happening, or it being my fault', fears: [
+    ['I left the door unlocked or the stove on'], ['Someone I love will get hurt unless I do something'], ['I might hurt someone by accident'],
+    ['I did something wrong and will get in trouble'], ['Some numbers, colours or words are bad luck'], ['I’m not sure I really did it right']] },
+  { id: 'thoughts', label: 'Thoughts that feel wrong or scary', fears: [
+    ['Pictures in my head of hurting someone'], ['I did something bad or sinful'], ['I might be a bad person deep down'],
+    ['I might say something terrible'], ['Unwanted sexual thoughts', 1], ['Doubts about who I am or who I like', 1]] },
+  { id: 'right', label: 'Things not feeling even or just right', fears: [
+    ['Things must be even or balanced'], ['It doesn’t feel just right yet'], ['I have to finish exactly or start over'],
+    ['If it’s out of order, something bad will happen'], ['My writing or work has to look perfect']] }
+];
+const RITUALS = [
+  ['wash', 'Washing or cleaning'], ['check', 'Checking'], ['repeat', 'Repeating till it feels right'], ['count', 'Counting'],
+  ['order', 'Lining up or evening up'], ['reassure', 'Asking “are you sure?”'], ['confess', 'Telling or confessing'],
+  ['mental', 'Thinking a ritual'], ['avoid', 'Avoiding'], ['family', 'Getting family to do it']
+];
+const ROUTE = [
+  ['hoard', 'Trouble throwing things away'], ['bfrb', 'Hair pulling or skin picking'], ['looks', 'Big worries about how I look'],
+  ['tics', 'Tics, or urges felt in the body before acting'], ['sudden', 'This started very suddenly']
+];
+const RITUAL_TIME = ['None', 'Less than 1 hour a day', '1 to 3 hours a day', '3 to 8 hours a day', 'More than 8 hours a day'];
+const ACC_ITEMS = [
+  ['answer', 'Answered the same worried question again'], ['wait', 'Waited while a ritual was finished'],
+  ['plans', 'Changed family plans because of the fear'], ['doFor', 'Did part of a ritual for them']
+];
+const ACC_FREQ = ['Never', '1–3 days', '4–6 days', 'Every day'];
+const PARENT_KINDS = [
+  ['supportive', 'I used my supportive line', 'good'],
+  ['reassured', 'I gave reassurance', 'acc'],
+  ['joined', 'I did part of a ritual', 'acc'],
+  ['waited', 'I waited for a ritual to finish', 'acc'],
+  ['changed', 'We changed plans for the fear', 'acc']
+];
+
+/* ---------- State ---------- */
+function blank() {
+  return { v: 1, setup: null, groups: [], fears: [], ownWords: '', rituals: [], route: [], ritualTime: null, acc: {},
+    steps: [], currentId: null, logs: [], parent: [], checks: [], reviews: [],
+    line: 'This is hard, and I know you can handle it.', pin: null };
+}
+/* Coerce stored or restored data to the expected types, so a damaged or
+   hand-edited backup can't put markup where the app prints numbers or ids. */
+const ID = /^[a-z0-9]{4,40}$/i;
+const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : d; };
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+function clean(x) {
+  x = Object.assign(blank(), x);
+  const arr = (a) => Array.isArray(a) ? a.filter((o) => o && typeof o === 'object') : [];
+  const T = 9e15;
+  if (x.setup) x.setup = { name: str(x.setup.name, 30), age: x.setup.age === 'teen' ? 'teen' : 'child', parentLogs: !!x.setup.parentLogs, goal: num(x.setup.goal, 1, 7, 5), created: num(x.setup.created, 0, T, Date.now()) };
+  ['groups', 'fears', 'rituals', 'route'].forEach((k) => { x[k] = Array.isArray(x[k]) ? x[k].map((v) => str(v, 40)) : []; });
+  x.ownWords = str(x.ownWords, 120); x.line = str(x.line, 200);
+  x.ritualTime = x.ritualTime == null ? null : num(x.ritualTime, 0, RITUAL_TIME.length - 1, null);
+  const acc = {}; ACC_ITEMS.forEach(([k]) => { if (x.acc && x.acc[k] != null) acc[k] = num(x.acc[k], 0, ACC_FREQ.length - 1, 0); }); x.acc = acc;
+  x.steps = arr(x.steps).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, text: str(o.text, 120), rating: num(o.rating, 0, 100, 50), private: !!o.private, done: !!o.done, created: num(o.created, 0, T, 0) }));
+  x.currentId = x.steps.some((o) => o.id === x.currentId) ? x.currentId : null;
+  x.logs = arr(x.logs).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, at: num(o.at, 0, T, 0), stepId: str(o.stepId, 40), prediction: str(o.prediction, 300),
+    belief: num(o.belief, 0, 100, 50), start: num(o.start, 0, 100, 0), peak: num(o.peak, 0, 100, 0), end: num(o.end, 0, 100, 0), urge: num(o.urge, 0, 10, 0),
+    ratings: arr(o.ratings).map((r) => ({ t: num(r.t, 0, T, 0), v: num(r.v, 0, 100, 0) })),
+    happened: ['no', 'partly', 'yes'].includes(o.happened) ? o.happened : null, ritual: !!o.ritual, ritualType: o.ritualType == null ? null : str(o.ritualType, 20),
+    asked: !!o.asked, given: o.given == null ? null : !!o.given, learned: str(o.learned, 300), duration: num(o.duration, 0, T, 0), private: !!o.private }));
+  x.parent = arr(x.parent).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, at: num(o.at, 0, T, 0), kind: str(o.kind, 20) }));
+  x.checks = arr(x.checks).map((o) => ({ at: num(o.at, 0, T, 0), stepId: str(o.stepId, 40), stepFear: num(o.stepFear, 0, 100, 0), weekFear: num(o.weekFear, 0, 10, 0) }));
+  x.reviews = arr(x.reviews).map((o) => ({ at: num(o.at, 0, T, 0), choice: ['up', 'repeat', 'split'].includes(o.choice) ? o.choice : 'repeat', fromId: str(o.fromId, 40), toId: str(o.toId, 40),
+    goal: num(o.goal, 1, 7, 5), note: str(o.note, 500), scaleName: str(o.scaleName, 40), scaleScore: str(o.scaleScore, 8) }));
+  x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  x.v = 1;
+  return x;
+}
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (raw && raw.v === 1) return clean(raw);
+  } catch (e) { /* fall through to a fresh start */ }
+  return blank();
+}
+let S = load();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
+}
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+
+const ui = { view: S.setup ? 'home' : 'setup', part: 0, draft: null, unlocked: false, unlockedAt: 0, after: null, reviewSaved: false };
+
+/* ---------- Dates ---------- */
+const DAY = 86400000;
+const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function weekStart(t = Date.now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); const wd = (d.getDay() + 6) % 7; return d.getTime() - wd * DAY; }
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtTime = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+/* ---------- Private section ---------- */
+const teen = () => !!(S.setup && S.setup.age === 'teen');
+const hasPin = () => teen() && !!S.pin;
+const canSee = (item) => !item || !item.private || ui.unlocked;
+function touchUnlock() { if (ui.unlocked) ui.unlockedAt = Date.now(); }
+function lock(silent) { if (!ui.unlocked) return; ui.unlocked = false; if (!silent) toast('Private section locked'); }
+setInterval(() => { if (ui.unlocked && Date.now() - ui.unlockedAt > AUTO_LOCK_MS) { lock(true); render(); } }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && ui.unlocked) { lock(true); render(); } });
+
+async function hashPin(pin, salt) {
+  const data = new TextEncoder().encode(salt + ':' + pin);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- Ladder helpers ---------- */
+const step = (id) => S.steps.find((s) => s.id === id);
+const stepName = (s) => !s ? 'A step that was removed' : (canSee(s) ? s.text : 'Private step');
+const sortedSteps = () => [...S.steps].sort((a, b) => b.rating - a.rating);
+const band = (r) => r >= 60 ? 'b-high' : r >= 30 ? 'b-mid' : 'b-low';
+function suggestStart() {
+  const open = S.steps.filter((s) => !s.done);
+  const mid = open.filter((s) => s.rating >= 30 && s.rating <= 50).sort((a, b) => a.rating - b.rating)[0];
+  return (mid || open.sort((a, b) => a.rating - b.rating)[0] || {}).id || null;
+}
+function nextUp(fromId) {
+  const cur = step(fromId);
+  const open = S.steps.filter((s) => !s.done && s.id !== fromId && (!cur || s.rating >= cur.rating)).sort((a, b) => a.rating - b.rating);
+  return (open[0] || {}).id || null;
+}
+const visibleLogs = () => S.logs.filter(canSee);
+const hiddenLogCount = () => S.logs.filter((l) => !canSee(l)).length;
+
+/* ---------- Toast and dialog ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+let dlgResolve = null;
+function ask({ title, body, ok, cancel = 'Cancel', danger = false, input = null }) {
+  dlg.innerHTML = `<form method="dialog" class="stack">
+    <h2 id="dlgTitle">${esc(title)}</h2>
+    ${body ? `<p class="muted">${body}</p>` : ''}
+    ${input ? `<div class="field"><label for="dlgIn">${esc(input.label)}</label><input id="dlgIn" type="${input.type || 'text'}" inputmode="${input.mode || 'text'}" autocomplete="off" maxlength="${input.max || 80}"></div>` : ''}
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" class="btn sec small" data-dlg="0">${esc(cancel)}</button>
+      <button type="submit" class="btn small ${danger ? 'danger' : 'blue'}" data-dlg="1">${esc(ok)}</button>
+    </div></form>`;
+  return new Promise((res) => {
+    dlgResolve = res;
+    dlg.showModal();
+    const f = dlg.querySelector(input ? '#dlgIn' : '[data-dlg="0"]'); if (f) f.focus();
+  });
+}
+dlg.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dlg]'); if (!b) return;
+  e.preventDefault();
+  const yes = b.dataset.dlg === '1';
+  const inp = dlg.querySelector('#dlgIn');
+  const val = yes ? (inp ? inp.value : true) : null;
+  dlg.close(); if (dlgResolve) { dlgResolve(val); dlgResolve = null; }
+});
+const dlgDone = () => { if (dlgResolve) { dlgResolve(null); dlgResolve = null; } };
+dlg.addEventListener('cancel', dlgDone);
+
+/* ---------- Shared pieces ---------- */
+function bar(title, { back = 'home', meta = '', right = '' } = {}) {
+  return `<header class="top">
+    ${back ? `<button class="iconbtn" data-act="go" data-to="${back}" aria-label="Back">${ic('back')}</button>` : '<span style="width:8px"></span>'}
+    <div class="title">${esc(title)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${right}</header>`;
+}
+function progress(n, at) { return `<div class="progress" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="${i <= at ? 'on' : ''}"></span>`).join('')}</div>`; }
+function rate(id, label, val, { min = 0, max = 100, step = 5, lo = 'calm', hi = 'most scared ever', bind = '' } = {}) {
+  return `<div class="rate" id="wrap-${id}"><div class="rh"><label for="${id}" class="lbl">${esc(label)}</label><output id="${id}-o" for="${id}">${val}</output></div>
+    <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-bind="${bind}" data-out="${id}-o">
+    <div class="ends" aria-hidden="true"><span>${min} ${esc(lo)}</span><span>${max} ${esc(hi)}</span></div></div>`;
+}
+const pick = (act, val, label, on, extra = '', cls = '') => `<button type="button" class="pick ${cls}" aria-pressed="${on ? 'true' : 'false'}" data-act="${act}" data-v="${esc(val)}"${extra}>${label}</button>`;
+function rungs(list, { tap = false } = {}) {
+  if (!list.length) return '<p class="muted">No steps yet.</p>';
+  return `<div class="ladder">${list.map((s) => {
+    const now = s.id === S.currentId, priv = s.private && !ui.unlocked;
+    const inner = `<span class="num ${band(s.rating)}">${s.rating}</span><span class="txt">${esc(stepName(s))}</span>
+      ${s.private ? '<span class="tag priv">Private</span>' : ''}${now ? '<span class="tag now">Now</span>' : s.done ? '<span class="tag done">Done</span>' : ''}`;
+    return tap && !priv ? `<button type="button" class="rung ${now ? 'now' : ''} ${s.done ? 'done' : ''}" data-act="setStart" data-v="${s.id}" aria-pressed="${now}">${inner}</button>`
+      : `<div class="rung ${now ? 'now' : ''} ${s.done ? 'done' : ''}">${inner}</div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- Views ---------- */
+const V = {};
+
+V.setup = () => {
+  const p = ui.part, st = ui.draft || (ui.draft = { name: '', age: 'child', parentLogs: true, goal: 5 });
+  if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
+    <div style="color:var(--blue)">${ic('ladder', 44)}</div>
+    <h1 tabindex="-1">Face fears one step at a time</h1>
+    <p class="muted">Build a ladder of things OCD makes hard, practise one step at a time, and track what you learn. Set it up together in a session with your clinician.</p>
+    <div class="card stack"><h2 class="h3" style="display:flex;gap:8px;align-items:center;color:var(--teal)">${ic('shield', 20)} Everything stays on this phone</h2>
+    <p class="small muted">Nothing you log is sent anywhere. To share progress, show this phone in session or print a summary. If the phone is lost or its browser data is cleared, the logs are gone, so download a backup now and then.</p></div>
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
+  if (p === 1) return `${bar('Setup', { back: 'setupBack', meta: 'Part 1 of 2' })}<main class="main">${progress(2, 0)}
+    <h1 tabindex="-1">Who is practising?</h1>
+    <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
+    <div class="field"><span class="lbl" id="ageL">Age</span><div class="seg" style="--n:2" role="group" aria-labelledby="ageL">
+      ${pick('setAge', 'child', 'Under 13', st.age === 'child')}${pick('setAge', 'teen', '13 or older', st.age === 'teen')}</div>
+      <p class="hint">Teens get a private section with a PIN, and a few more fear options.</p></div>
+    <div class="field"><span class="lbl" id="plL">Will a parent log too?</span><div class="seg" style="--n:2" role="group" aria-labelledby="plL">
+      ${pick('setPL', '1', 'Yes, on this phone', st.parentLogs)}${pick('setPL', '0', 'No', !st.parentLogs)}</div>
+      <p class="hint">Parents log reassurance and other ways the family helps the fear. Stepping back from these is part of treatment.</p></div>
+    ${goalStepper(st.goal, 'setupGoal')}
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Continue</button></footer>`;
+  return `${bar('Setup', { back: 'setupBack', meta: 'Part 2 of 2' })}<main class="main">${progress(2, 1)}
+    <h1 tabindex="-1">Keep it on the Home Screen</h1>
+    <p class="muted">Adding the app to the Home Screen makes it open like an app, work with no internet, and keeps the phone from clearing its data.</p>
+    <div class="card stack"><h2 class="h3">iPhone</h2><p class="small">In Safari, tap Share, then <b>Add to Home Screen</b>.</p>
+      <h2 class="h3" style="margin-top:6px">Android</h2><p class="small">In Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p></div>
+    <div class="note" id="persistNote">${persistText()}</div>
+    ${st.age === 'teen' ? `<div class="card stack"><h2 class="h3" style="display:flex;gap:8px;align-items:center;color:var(--purple)">${ic('lock', 20)} Private section</h2>
+      <p class="small muted">You can mark steps and practices private. They are hidden until you enter your PIN. Set the PIN in Settings whenever you're ready.</p></div>` : ''}
+  </main><footer class="foot"><button class="btn grow" data-act="setupDone">Build the ladder</button></footer>`;
+};
+function goalStepper(goal, act) {
+  return `<div class="field"><span class="lbl" id="gL">Practice goal</span>
+    <div class="card" style="display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px">
+      <span style="flex:1" class="small muted">Days a week with at least one practice</span>
+      <button type="button" class="btn sec small" style="width:48px;padding:0" data-act="${act}" data-v="-1" aria-label="Fewer days">−</button>
+      <span style="min-width:58px;text-align:center;font-weight:800;font-size:17px" aria-live="polite" aria-labelledby="gL">${goal} days</span>
+      <button type="button" class="btn sec small" style="width:48px;padding:0" data-act="${act}" data-v="1" aria-label="More days">+</button></div></div>`;
+}
+let persistState = 'unknown';
+function persistText() {
+  if (persistState === 'yes') return 'This browser has agreed to keep the app’s data unless you clear it yourself.';
+  if (persistState === 'no') return 'This browser hasn’t promised to keep the data yet. Adding the app to the Home Screen and using it often helps. Download a backup after each session.';
+  return 'Checking whether this browser will keep the data…';
+}
+async function askPersist() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      persistState = (await navigator.storage.persisted()) || (await navigator.storage.persist()) ? 'yes' : 'no';
+    } else persistState = 'no';
+  } catch (e) { persistState = 'no'; }
+  const n = document.getElementById('persistNote'); if (n) n.textContent = persistText();
+}
+
+V.build = () => {
+  const p = ui.part, N = 5;
+  const head = (t) => `${bar('Build your ladder', { back: p === 0 ? (S.currentId ? 'home' : '') : 'buildBack', meta: `Part ${p + 1} of ${N}` })}<main class="main">${progress(N, p)}<h1 tabindex="-1">${t}</h1>`;
+  const foot = (label, act = 'buildNext', dis = false) => `</main><footer class="foot">${p > 0 ? '<button class="btn sec" data-act="buildBack">Back</button>' : ''}<button class="btn grow" data-act="${act}"${dis ? ' disabled' : ''}>${label}</button></footer>`;
+  if (p === 0) {
+    return head('What does OCD push you to worry about?') + `
+      <p class="muted">Pick every group that fits, then tick the worries that sound like yours. Having several is normal.</p>
+      <div class="stack">${GROUPS.map((g) => {
+        const on = S.groups.includes(g.id);
+        const fears = g.fears.filter((f) => !f[1] || teen());
+        return pick('toggleGroup', g.id, esc(g.label), on, '', '') + (on ? `<div class="sub">${fears.map((f, i) => {
+          const k = g.id + ':' + g.fears.indexOf(f);
+          return `<label class="check"><input type="checkbox" data-act="toggleFear" data-v="${k}" ${S.fears.includes(k) ? 'checked' : ''}><span>${esc(f[0])}</span></label>`;
+        }).join('')}${g.id === 'thoughts' && !teen() ? '<p class="hint">A clinician can add other topics in session.</p>' : ''}</div>` : '');
+      }).join('')}</div>
+      <div class="field"><label for="own">Something else? Say it your way</label><input id="own" type="text" maxlength="120" value="${esc(S.ownWords)}" data-bind="s.ownWords" placeholder="e.g. My homework has a hidden mistake"></div>
+      <div class="stack"><span class="lbl">Tell your clinician too if any of these happen</span>
+      ${ROUTE.map(([k, l]) => `<label class="check"><input type="checkbox" data-act="toggleRoute" data-v="${k}" ${S.route.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>
+      <div class="note"><b>Parents:</b> answer together. Your child’s own words for the worry work better than clinical ones.</div>` + foot('Next');
+  }
+  if (p === 1) {
+    return head('What does OCD make you do?') + `
+      <p class="muted">Pick any. Thinking rituals and asking for reassurance count too, even though no one can see them.</p>
+      <div class="row">${RITUALS.map(([k, l]) => pick('toggleRitual', k, esc(l), S.rituals.includes(k), '', 'chip')).join('')}</div>
+      <div class="field"><span class="lbl" id="rtL">On a usual day, how much time do rituals take?</span>
+        <div class="stack" role="group" aria-labelledby="rtL">${RITUAL_TIME.map((l, i) => pick('setRT', i, esc(l), S.ritualTime === i)).join('')}</div></div>
+      ${S.setup.parentLogs ? `<div class="card stack"><h2>For the parent</h2><p class="small muted">In the past week, how often did you…</p>
+        ${ACC_ITEMS.map(([k, l]) => `<div class="field"><span class="lbl" id="acc-${k}">${esc(l)}</span><div class="seg" style="--n:4" role="group" aria-labelledby="acc-${k}">
+          ${ACC_FREQ.map((f, i) => pick('setAcc', k + ':' + i, esc(f), S.acc[k] === i)).join('')}</div></div>`).join('')}
+        <p class="hint">There are no wrong answers. Most families do some of this; it shows where to start.</p></div>` : ''}` + foot('Next');
+  }
+  if (p === 2) {
+    return head('Where does it show up?') + `
+      <p class="muted">Write each step as something you could practise: a place, an object, a thought. Include some easy ones. About 10 is a good ladder.</p>
+      <div class="stack">${S.steps.length ? S.steps.map((s) => `<div class="card" style="display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px">
+        <span style="flex:1" class="small">${esc(stepName(s))}</span>
+        ${hasPin() && (canSee(s)) ? `<button type="button" class="iconbtn" data-act="togglePrivStep" data-v="${s.id}" aria-pressed="${!!s.private}" aria-label="Keep ${esc(stepName(s))} private" style="color:${s.private ? 'var(--purple)' : 'var(--muted)'}">${ic(s.private ? 'lock' : 'unlock', 20)}</button>` : ''}
+        ${canSee(s) ? `<button type="button" class="iconbtn" data-act="removeStep" data-v="${s.id}" aria-label="Remove ${esc(stepName(s))}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')
+        : '<div class="note">No steps yet. Start with one you could do today.</div>'}</div>
+      ${hiddenSteps() ? `<p class="hint">${hiddenSteps()} private step${hiddenSteps() > 1 ? 's' : ''} hidden.</p>` : ''}
+      <form class="field" data-form="addStep"><label for="newStep">Add a step</label><div style="display:flex;gap:8px">
+        <input id="newStep" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Touch the bathroom doorknob" style="flex:1;min-width:0">
+        <button class="btn blue" type="submit" style="min-height:48px">${ic('plus', 18)} Add</button></div></form>` + foot('Next', 'buildNext', S.steps.length < 2);
+  }
+  if (p === 3) {
+    return head('How hard would each one be?') + `
+      <div class="card small" style="display:flex;justify-content:space-between;gap:8px"><span><b>0</b> calm</span><span><b>50</b> hard, but I could</span><span><b>100</b> most scared ever</span></div>
+      <div class="stack">${S.steps.map((s, i) => canSee(s) ? rate('r' + i, s.text, s.rating, { lo: '', hi: '', bind: 'step:' + s.id }) : '').join('')}</div>
+      <p class="note">Parents: let your child give the number. Ask, but don’t suggest one.</p>` + foot('See my ladder');
+  }
+  const ladder = sortedSteps();
+  if (!S.currentId || !step(S.currentId) || step(S.currentId).done) S.currentId = suggestStart();
+  return head('Your ladder') + `
+    <p class="muted">Hardest at the top. Most people start with a step around 30 to 50: hard enough to learn from, doable today. Tap a step to start there instead.</p>
+    ${rungs(ladder, { tap: true })}` + foot('Start with this step', 'buildDone', !S.currentId);
+};
+const hiddenSteps = () => S.steps.filter((s) => !canSee(s)).length;
+
+V.home = () => {
+  const cur = step(S.currentId);
+  const ws = weekStart(), days = new Set(visibleOrAllLogs().filter((l) => l.at >= ws).map((l) => dayKey(l.at)));
+  const today = dayKey(Date.now());
+  const onCur = S.logs.filter((l) => l.stepId === S.currentId).length;
+  const lastCheck = S.checks.length ? S.checks[S.checks.length - 1].at : 0;
+  const checkDue = S.logs.length > 0 && Date.now() - lastCheck > 6 * DAY;
+  const recent = visibleLogs().slice(-3).reverse();
+  const hidden = hiddenLogCount();
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+      ${hasPin() ? `<button class="iconbtn" data-act="${ui.unlocked ? 'lockNow' : 'unlock'}" aria-label="${ui.unlocked ? 'Lock private section' : 'Open private section'}" style="color:var(--purple)">${ic(ui.unlocked ? 'unlock' : 'lock')}</button>` : ''}
+      <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
+    <main class="main">
+      ${cur ? `<section class="card stack" aria-labelledby="curH" style="border:2px solid var(--blue)">
+        <span class="small muted" id="curH">Your step now · ${onCur} practice${onCur === 1 ? '' : 's'}</span>
+        <div style="display:flex;gap:12px;align-items:center"><span class="num ${band(cur.rating)}">${cur.rating}</span><h2 style="flex:1" class="h2">${esc(stepName(cur))}</h2></div>
+        <button class="btn grow" data-act="startLog">${ic('play', 18)} Start a practice</button></section>`
+        : `<div class="note">Pick a step to practise. <button class="linkbtn" data-act="editLadder">Open the ladder</button></div>`}
+      <section class="card stack" aria-labelledby="wkH">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h3" id="wkH">This week</h2><span class="small muted">${days.size} of ${S.setup.goal} days</span></div>
+        <div class="week">${Array.from({ length: 7 }, (_, i) => { const t = ws + i * DAY, k = dayKey(t), yes = days.has(k);
+          return `<div class="${k === today ? 'today' : ''}"><div class="d">${new Date(t).toLocaleDateString(undefined, { weekday: 'narrow' })}</div><div class="dot ${yes ? 'yes' : ''}" role="img" aria-label="${new Date(t).toLocaleDateString(undefined, { weekday: 'long' })}: ${yes ? 'practised' : 'no practice'}">${yes ? ic('check', 16) : ''}</div></div>`; }).join('')}</div>
+      </section>
+      ${checkDue ? `<div class="warn stack"><p><b>Weekly check:</b> two quick questions about how the fear is going.</p><button class="btn sec small" data-act="go" data-to="check">Answer now</button></div>` : ''}
+      <div class="stats">
+        ${S.setup.parentLogs ? `<button class="btn sec" data-act="go" data-to="parent">${ic('users', 20)} Parent log</button>` : ''}
+        <button class="btn sec" data-act="go" data-to="review">${ic('chart', 20)} Review</button>
+        <button class="btn sec" data-act="editLadder">${ic('ladder', 20)} Edit ladder</button>
+        <button class="btn sec" data-act="go" data-to="summary">${ic('printer', 20)} Summary</button>
+      </div>
+      <section class="stack" aria-labelledby="ladH"><h2 class="h3" id="ladH">Your ladder</h2>${rungs(sortedSteps())}</section>
+      <section class="stack" aria-labelledby="recH"><h2 class="h3" id="recH">Recent practices</h2>
+        ${recent.length ? recent.map(entryCard).join('') : '<p class="muted small">Nothing logged yet. Your first practice will show here.</p>'}
+        ${hidden ? `<p class="hint">${hidden} private practice${hidden > 1 ? 's' : ''} hidden.</p>` : ''}</section>
+    </main>`;
+};
+// Practice days count every log, private or not: a day practised is not private detail.
+const visibleOrAllLogs = () => S.logs;
+function entryCard(l) {
+  const h = { no: ['p-no', 'Didn’t happen'], partly: ['p-partly', 'Partly happened'], yes: ['p-yes', 'Happened'] }[l.happened] || ['p-partly', '—'];
+  return `<article class="entry"><div class="eh"><span>${fmtDay(l.at)}, ${fmtTime(l.at)}</span><span class="pill ${h[0]}">${h[1]}</span></div>
+    <b>${esc(stepName(step(l.stepId)))}</b>${l.private ? ' <span class="tag priv" style="align-self:flex-start">Private</span>' : ''}
+    <span class="small muted">Fear ${l.start} → high ${l.peak} → ${l.end}${l.ritual ? ' · ritual done' : ''}</span>
+    ${l.learned ? `<p class="small">“${esc(l.learned)}”</p>` : ''}</article>`;
+}
+
+V.log = () => {
+  const d = ui.draft, ph = d.phase;
+  const stepsOpen = S.steps.filter((s) => !s.done || s.id === d.stepId);
+  if (ph === 'before') return `${bar('Practice', { back: 'cancelLog', meta: 'Before' })}<main class="main">${progress(3, 0)}
+    <h1 tabindex="-1">Before you start</h1>
+    <div class="field"><label for="stp">Step</label><select id="stp" data-bind="d.stepId" style="font-size:16px;min-height:48px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:#fff">
+      ${stepsOpen.map((s) => `<option value="${s.id}" ${s.id === d.stepId ? 'selected' : ''}>${esc(stepName(s))} (${s.rating})</option>`).join('')}</select></div>
+    <div class="field"><label for="pred">What do you think will happen?</label><textarea id="pred" maxlength="300" data-bind="d.prediction" placeholder="e.g. I’ll get sick and miss the field trip">${esc(d.prediction)}</textarea></div>
+    ${rate('bel', 'How sure are you it will happen?', d.belief, { lo: '% not at all', hi: '% certain', bind: 'd.belief' })}
+    ${rate('st', 'How scared are you right now?', d.start, { bind: 'd.start' })}
+    ${hasPin() ? `<label class="check"><input type="checkbox" data-bind="d.private" ${d.private ? 'checked' : ''}><span>Keep this practice private<br><em>Hidden until you enter your PIN</em></span></label>` : ''}
+  </main><footer class="foot"><button class="btn grow" data-act="logStart">${ic('play', 18)} Start practice</button></footer>`;
+  if (ph === 'during') {
+    const last = d.ratings.length ? d.ratings[d.ratings.length - 1] : null;
+    return `${bar('Practice', { back: 'cancelLog', meta: 'During' })}<main class="main">${progress(3, 1)}
+      <h1 tabindex="-1" class="vh">During the practice</h1>
+      <div class="timer" id="timer" role="timer" aria-label="Time practising">${mmss(Date.now() - d.startedAt)}</div>
+      <p class="muted" style="text-align:center">${esc(stepName(step(d.stepId)))}</p>
+      ${rate('now', 'How scared are you now?', last ? last.v : d.start, { bind: 'd.nowVal' })}
+      <button class="btn sec" data-act="logRate" id="rateBtn">Save this rating</button>
+      ${d.ratings.length ? `<p class="small muted" style="text-align:center">Ratings so far: ${d.ratings.map((r) => r.v).join(', ')}</p>` : ''}
+      ${rate('urge', 'How strong is the urge to do a ritual?', d.urge, { min: 0, max: 10, step: 1, lo: 'none', hi: 'very strong', bind: 'd.urge' })}
+      <div class="note">You don’t have to wait for the fear to go away. Stay with it until you’ve found out whether your prediction comes true. Try not to do the ritual.</div>
+    </main><footer class="foot"><button class="btn grow" data-act="logStop">I’m done</button></footer>`;
+  }
+  return `${bar('Practice', { back: 'cancelLog', meta: 'After' })}<main class="main">${progress(3, 2)}
+    <h1 tabindex="-1">How did it go?</h1>
+    ${rate('end', 'How scared are you now, at the end?', d.end, { bind: 'd.end' })}
+    <div class="field"><span class="lbl" id="hapL">Did what you predicted happen?</span><p class="hint">You predicted: “${esc(d.prediction || 'something bad')}”</p>
+      <div class="seg" role="group" aria-labelledby="hapL">${pick('setHap', 'no', 'No', d.happened === 'no')}${pick('setHap', 'partly', 'Partly', d.happened === 'partly')}${pick('setHap', 'yes', 'Yes', d.happened === 'yes')}</div></div>
+    <div class="field"><span class="lbl" id="ritL">Did you do a ritual?</span><div class="seg" style="--n:2" role="group" aria-labelledby="ritL">
+      ${pick('setRit', '0', 'No', d.ritual === false)}${pick('setRit', '1', 'Yes', d.ritual === true)}</div>
+      ${d.ritual ? `<div class="row">${RITUALS.map(([k, l]) => pick('setRitType', k, esc(l), d.ritualType === k, '', 'chip')).join('')}</div>` : ''}</div>
+    <div class="field"><span class="lbl" id="raL">Did you ask anyone if it was okay?</span><div class="seg" style="--n:2" role="group" aria-labelledby="raL">
+      ${pick('setAsk', '0', 'No', d.asked === false)}${pick('setAsk', '1', 'Yes', d.asked === true)}</div>
+      ${d.asked ? `<div class="seg" style="--n:2" role="group" aria-label="Did they reassure you?">${pick('setGiven', '1', 'They reassured me', d.given === true)}${pick('setGiven', '0', 'They used a supportive line', d.given === false)}</div>` : ''}</div>
+    <div class="field"><label for="lrn">What did you learn?</label><textarea id="lrn" maxlength="300" data-bind="d.learned" placeholder="e.g. My stomach hurt, but I didn’t throw up">${esc(d.learned)}</textarea></div>
+  </main><footer class="foot"><button class="btn grow" data-act="logSave">Save practice</button></footer>`;
+};
+const mmss = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+V.parent = () => {
+  const ws = weekStart();
+  const wk = S.parent.filter((p) => p.at >= ws);
+  const cnt = (k) => wk.filter((p) => p.kind === k).length;
+  const todays = S.parent.filter((p) => dayKey(p.at) === dayKey(Date.now())).slice().reverse();
+  return `${bar('Parent log')}<main class="main">
+    <h1 tabindex="-1">What happened just now?</h1>
+    <p class="muted">Tap one each time. This isn’t a grade: it shows where to practise stepping back.</p>
+    <div class="stack">${PARENT_KINDS.map(([k, l, t]) => `<button class="pick" data-act="parentLog" data-v="${k}" style="${t === 'good' ? 'border-color:#9FD9D6;background:var(--teal-soft)' : ''}">${esc(l)}<small>This week: ${cnt(k)}</small></button>`).join('')}</div>
+    ${todays.length ? `<section class="stack" aria-labelledby="tdH"><h2 class="h3" id="tdH">Today</h2>${todays.map((p) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px">
+      <span style="flex:1" class="small">${fmtTime(p.at)} · ${esc((PARENT_KINDS.find((x) => x[0] === p.kind) || [, p.kind])[1])}</span>
+      <button class="iconbtn" data-act="parentUndo" data-v="${p.id}" aria-label="Remove this entry" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}</section>` : ''}
+    <div class="field"><label for="line">Your supportive line</label><textarea id="line" maxlength="200" data-bind="s.line">${esc(S.line)}</textarea>
+      <p class="hint">Say you understand it’s hard and that you’re sure they can cope. Work out the words with your clinician.</p></div>
+  </main>`;
+};
+
+V.check = () => {
+  const d = ui.draft || (ui.draft = { stepFear: (step(S.currentId) || {}).rating || 50, weekFear: 5 });
+  return `${bar('Weekly check')}<main class="main"><h1 tabindex="-1">How is it going?</h1>
+    ${rate('sf', `If you did “${stepName(step(S.currentId))}” right now, how scared would you be?`, d.stepFear, { bind: 'd.stepFear' })}
+    ${rate('wf', 'This week, how much did fear run things?', d.weekFear, { min: 0, max: 10, step: 1, lo: 'not at all', hi: 'all the time', bind: 'd.weekFear' })}
+  </main><footer class="foot"><button class="btn grow" data-act="checkSave">Save</button></footer>`;
+};
+
+/* Numbers for the in-session review and the summary */
+// For the summary, a review saved in the last 12 hours is the session being
+// summarised, so the period runs from the review before it.
+function reviewData(forSummary) {
+  let revs = S.reviews;
+  if (forSummary && revs.length && Date.now() - revs[revs.length - 1].at < 12 * 3600000) revs = revs.slice(0, -1);
+  const lastRev = revs.length ? revs[revs.length - 1].at : 0;
+  const since = lastRev || (Date.now() - 7 * DAY);
+  const logs = visibleLogs().filter((l) => l.at >= since);
+  const allSince = S.logs.filter((l) => l.at >= since);
+  const ws = weekStart(), lastWs = ws - 7 * DAY;
+  const daysThis = new Set(S.logs.filter((l) => l.at >= ws).map((l) => dayKey(l.at))).size;
+  const daysLast = new Set(S.logs.filter((l) => l.at >= lastWs && l.at < ws).map((l) => dayKey(l.at))).size;
+  const onCur = visibleLogs().filter((l) => l.stepId === S.currentId);
+  const par = S.parent.filter((p) => p.at >= since);
+  const pc = (k) => par.filter((p) => p.kind === k).length;
+  const flags = [];
+  S.route.forEach((k) => { const r = ROUTE.find((x) => x[0] === k); if (r) flags.push(r[1] + ' (picked at setup)'); });
+  if (S.logs.some((l) => l.at < ws) && daysLast < S.setup.goal) flags.push(`Last week: ${daysLast} of ${S.setup.goal} practice days`);
+  if (pc('reassured') + pc('joined') + pc('waited') + pc('changed') > pc('supportive')) flags.push('Parent log: accommodation was logged more often than the supportive line');
+  if (allSince.some((l) => l.ritual)) flags.push(`Ritual done in ${allSince.filter((l) => l.ritual).length} of ${allSince.length} practices`);
+  return { since, lastRev, logs, allSince, daysThis, daysLast, onCur, par, pc, flags,
+    hidden: allSince.length - logs.length,
+    happened: allSince.filter((l) => l.happened === 'yes').length };
+}
+function trendChart(list) {
+  if (list.length < 2) return '<p class="small muted">The chart appears after two practices on this step.</p>';
+  const W = 320, H = 150, x0 = 28, x1 = 312, y = (v) => 120 - v * 1.1;
+  const xs = (i) => list.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (list.length - 1);
+  const line = (k, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 4"' : ''} points="${list.map((l, i) => xs(i).toFixed(1) + ',' + y(l[k]).toFixed(1)).join(' ')}"/>`;
+  const f = list[0], l = list[list.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fear across ${list.length} practices on this step. Start went from ${f.start} to ${l.start}, highest from ${f.peak} to ${l.peak}, end from ${f.end} to ${l.end}." style="width:100%;height:auto">
+    <line x1="${x0}" y1="10" x2="${x0}" y2="120" stroke="#D9E2EF"/><line x1="${x0}" y1="120" x2="${x1}" y2="120" stroke="#D9E2EF"/>
+    <text x="${x0 - 6}" y="14" font-size="10" fill="#4A5570" text-anchor="end">100</text><text x="${x0 - 6}" y="68" font-size="10" fill="#4A5570" text-anchor="end">50</text><text x="${x0 - 6}" y="123" font-size="10" fill="#4A5570" text-anchor="end">0</text>
+    ${line('peak', '#A8324B', true)}${line('start', '#2F5FA8')}${line('end', '#1F6461')}
+    ${list.map((_, i) => `<text x="${xs(i).toFixed(1)}" y="138" font-size="10" fill="#4A5570" text-anchor="middle">${i + 1}</text>`).join('')}</svg>
+    <div class="row small muted" aria-hidden="true"><span>— Start (blue)</span><span>- - Highest (red)</span><span>— End (green)</span></div>`;
+}
+
+V.review = () => {
+  const r = reviewData(), cur = step(S.currentId);
+  const d = ui.draft || (ui.draft = { choice: 'repeat', goal: S.setup.goal, note: '', split: '', splitRating: cur ? Math.max(5, cur.rating - 5) : 40, scaleName: '', scaleScore: '' });
+  const f = r.onCur[0], l = r.onCur[r.onCur.length - 1];
+  const up = nextUp(S.currentId);
+  if (ui.reviewSaved) return `${bar('Review in session')}<main class="main"><h1 tabindex="-1">Next step saved</h1>
+    <p class="muted">It’s saved on this phone. Print or save a summary now for the clinician’s record.</p>
+    <button class="btn" data-act="go" data-to="summary">${ic('printer', 18)} Open the summary</button><button class="btn sec" data-act="go" data-to="home">Done</button></main>`;
+  return `${bar('Review in session', { meta: r.lastRev ? 'Since ' + fmtDay(r.lastRev) : 'Last 7 days' })}<main class="main">
+    <h1 tabindex="-1">This week, together</h1>
+    ${r.hidden && hasPin() ? `<div class="warn stack"><p><b>${r.hidden} private practice${r.hidden > 1 ? 's' : ''}</b> not shown. Enter the PIN to include ${r.hidden > 1 ? 'them' : 'it'}.</p><button class="btn sec small" data-act="unlock">Enter PIN</button></div>` : ''}
+    <div class="stats">
+      <div class="stat"><div class="k">Practice days this week</div><div class="v">${r.daysThis} <small>of ${S.setup.goal}</small></div></div>
+      <div class="stat"><div class="k">Practices since last review</div><div class="v">${r.allSince.length}</div></div>
+      <div class="stat"><div class="k">Feared outcome happened</div><div class="v">${r.happened} <small>of ${r.allSince.length}</small></div></div>
+      ${S.setup.parentLogs ? `<div class="stat"><div class="k">Reassurance given (parent log)</div><div class="v">${r.pc('reassured')}</div></div>` : `<div class="stat"><div class="k">Rituals during practice</div><div class="v">${r.allSince.filter((x) => x.ritual).length}</div></div>`}
+    </div>
+    ${r.flags.length ? `<div class="warn"><b>Worth talking about</b><ul class="list-plain">${r.flags.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <section class="card stack" aria-labelledby="csH"><span class="small muted" id="csH">Current step · ${r.onCur.length} practice${r.onCur.length === 1 ? '' : 's'}</span>
+      <h2>${esc(stepName(cur))}</h2>
+      ${f && l && f !== l ? `<p class="small">Fear at start: ${f.start} → ${l.start}. Belief it would happen: ${f.belief}% → ${l.belief}%.</p>` : ''}
+      ${trendChart(r.onCur)}</section>
+    <div class="field"><span class="lbl" id="nsL">Next step</span><div class="stack" role="group" aria-labelledby="nsL">
+      ${pick('setChoice', 'up', `Move up a step<small>${up ? esc(stepName(step(up))) + ' (' + step(up).rating + ')' : 'No harder step on the ladder yet'}</small>`, d.choice === 'up', up ? '' : ' disabled')}
+      ${pick('setChoice', 'repeat', 'Repeat this step<small>Vary it: a new place, time or person</small>', d.choice === 'repeat')}
+      ${pick('setChoice', 'split', 'Add an easier step first<small>A step between this one and the next</small>', d.choice === 'split')}</div></div>
+    ${d.choice === 'split' ? `<div class="field"><label for="spl">New step</label><input id="spl" type="text" maxlength="120" value="${esc(d.split)}" data-bind="d.split"></div>${rate('splr', 'How hard would it be?', d.splitRating, { bind: 'd.splitRating' })}` : ''}
+    ${goalStepper(d.goal, 'reviewGoal')}
+    <div class="field"><label for="nt">Note for this week</label><textarea id="nt" maxlength="500" data-bind="d.note" placeholder="e.g. Practise in the school bathroom on Tuesday and Thursday">${esc(d.note)}</textarea></div>
+    <details class="card"><summary style="font-weight:700;min-height:28px;cursor:pointer">Add a standard scale score (optional)</summary>
+      <div class="stack" style="margin-top:10px"><div class="field"><label for="scn">Scale</label><input id="scn" type="text" maxlength="40" value="${esc(d.scaleName)}" data-bind="d.scaleName"></div>
+      <div class="field"><label for="scs">Score</label><input id="scs" type="text" inputmode="decimal" maxlength="8" value="${esc(d.scaleScore)}" data-bind="d.scaleScore"></div></div></details>
+  </main><footer class="foot"><button class="btn sec" data-act="go" data-to="summary">Summary</button><button class="btn grow" data-act="reviewSave">Save next step</button></footer>`;
+};
+
+V.summary = () => {
+  const r = reviewData(true), cur = step(S.currentId);
+  const groupsTxt = S.groups.map((g) => (GROUPS.find((x) => x.id === g) || {}).label).filter(Boolean);
+  const fearsTxt = S.fears.map((k) => { const [g, i] = k.split(':'); const G = GROUPS.find((x) => x.id === g); return G && G.fears[+i] ? G.fears[+i][0] : null; }).filter(Boolean);
+  const rit = S.rituals.map((k) => (RITUALS.find((x) => x[0] === k) || [])[1]).filter(Boolean);
+  const logs = visibleLogs().slice(-20).reverse();
+  const checks = S.checks.slice(-6);
+  return `${bar('Session summary', { right: '' })}<main class="main">
+    <div class="noprint row"><button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button></div>
+    <h1 tabindex="-1">ERP practice summary: ${esc(S.setup.name)}</h1>
+    <p class="muted small">Made ${fmtDate(Date.now())} on the family’s phone. ${S.setup.age === 'teen' ? 'Age 13 or older.' : 'Under 13.'} ${S.setup.parentLogs ? 'Parent logs on the same phone.' : ''}</p>
+    ${r.hidden || hiddenLogCount() ? `<p class="warn small">${hiddenLogCount()} private practice${hiddenLogCount() === 1 ? ' is' : 's are'} counted but not shown. Enter the PIN before printing to include them.</p>` : ''}
+    <section class="card stack"><h2>Baseline</h2>
+      <p class="small"><b>Fear groups:</b> ${esc(groupsTxt.join('; ') || 'none picked')}</p>
+      ${fearsTxt.length ? `<p class="small"><b>Worries:</b> ${esc(fearsTxt.join('; '))}</p>` : ''}
+      ${S.ownWords ? `<p class="small"><b>In their words:</b> ${esc(S.ownWords)}</p>` : ''}
+      <p class="small"><b>Rituals:</b> ${esc(rit.join('; ') || 'none picked')}</p>
+      <p class="small"><b>Ritual time:</b> ${S.ritualTime == null ? 'not answered' : esc(RITUAL_TIME[S.ritualTime])}</p>
+      ${S.setup.parentLogs ? `<p class="small"><b>Parent, past week at setup:</b> ${ACC_ITEMS.map(([k, l]) => esc(l) + ': ' + (S.acc[k] == null ? '—' : ACC_FREQ[S.acc[k]])).join('; ')}</p>` : ''}
+      ${S.route.length ? `<p class="small"><b>For the clinician to assess:</b> ${S.route.map((k) => esc((ROUTE.find((x) => x[0] === k) || [])[1])).join('; ')}</p>` : ''}</section>
+    <section class="card stack"><h2>Ladder</h2><div class="tablewrap" tabindex="0" role="region" aria-label="Ladder table"><table class="sum"><thead><tr><th scope="col" style="width:58%">Step</th><th scope="col" style="width:14%">Rating</th><th scope="col" style="width:14%">Practices</th><th scope="col" style="width:14%">Status</th></tr></thead><tbody>
+      ${sortedSteps().map((s) => `<tr><th scope="row">${esc(stepName(s))}</th><td>${s.rating}</td><td>${S.logs.filter((l) => l.stepId === s.id).length}</td><td>${s.id === S.currentId ? 'Current' : s.done ? 'Done' : 'To do'}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="card stack"><h2>${r.lastRev ? 'Since ' + fmtDate(r.lastRev) : 'Last 7 days'}</h2>
+      <p class="small">Practice days this week: ${r.daysThis} of ${S.setup.goal}. Practices: ${r.allSince.length}. Feared outcome happened: ${r.happened}. Rituals during practice: ${r.allSince.filter((x) => x.ritual).length}.</p>
+      ${S.setup.parentLogs ? `<p class="small">Parent log: supportive line ${r.pc('supportive')}, reassurance ${r.pc('reassured')}, joined a ritual ${r.pc('joined')}, waited ${r.pc('waited')}, changed plans ${r.pc('changed')}.</p>` : ''}
+      ${r.flags.length ? `<ul class="list-plain small">${r.flags.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${cur ? `<h3>Current step: ${esc(stepName(cur))}</h3>${trendChart(r.onCur)}` : ''}</section>
+    <section class="card stack"><h2>Practice log</h2>${logs.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="Practice log table"><table class="sum" style="min-width:560px"><thead><tr><th scope="col" style="width:14%">When</th><th scope="col" style="width:20%">Step</th><th scope="col" style="width:24%">Prediction · belief</th><th scope="col" style="width:12%">Happened?</th><th scope="col" style="width:12%">Fear start · high · end</th><th scope="col" style="width:18%">What they learned</th></tr></thead><tbody>
+      ${logs.map((l) => `<tr><td>${fmtDay(l.at)}</td><td>${esc(stepName(step(l.stepId)))}</td><td>${esc(l.prediction || '—')} · ${l.belief}%</td><td>${esc(l.happened || '—')}</td><td>${l.start} · ${l.peak} · ${l.end}${l.ritual ? ' (ritual)' : ''}</td><td>${esc(l.learned || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">No practices logged.</p>'}</section>
+    ${checks.length ? `<section class="card stack"><h2>Weekly checks</h2><ul class="list-plain small">${checks.map((c) => `<li>${fmtDay(c.at)}: step fear ${c.stepFear}, fear ran the week ${c.weekFear}/10</li>`).join('')}</ul></section>` : ''}
+    ${S.reviews.length ? `<section class="card stack"><h2>Session decisions</h2><ul class="list-plain small">${S.reviews.slice(-6).reverse().map((v) => `<li>${fmtDay(v.at)}: ${esc({ up: 'moved up', repeat: 'repeat step', split: 'added an easier step' }[v.choice])}, goal ${v.goal} days${v.scaleName ? `; ${esc(v.scaleName)} ${esc(v.scaleScore)}` : ''}${v.note ? ` — ${esc(v.note)}` : ''}</li>`).join('')}</ul></section>` : ''}
+  </main>`;
+};
+
+V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Settings</h1>
+  <div class="field"><label for="snm">First name or nickname</label><input id="snm" type="text" maxlength="30" value="${esc(S.setup.name)}" data-bind="s.setup.name"></div>
+  ${goalStepper(S.setup.goal, 'settingsGoal')}
+  <div class="field"><span class="lbl" id="splL">Parent logs on this phone</span><div class="seg" style="--n:2" role="group" aria-labelledby="splL">
+    ${pick('settingsPL', '1', 'Yes', S.setup.parentLogs)}${pick('settingsPL', '0', 'No', !S.setup.parentLogs)}</div></div>
+  ${teen() ? `<section class="card stack" aria-labelledby="pvH"><h2 id="pvH" style="display:flex;gap:8px;align-items:center;color:var(--purple)">${ic('lock', 20)} Private section</h2>
+    <p class="small muted">${S.pin ? 'Steps and practices you mark private are hidden until the PIN is entered. It locks again after 5 minutes or when you leave the app.' : 'Set a 4-digit PIN to keep some steps and practices private.'}</p>
+    <p class="hint">This hides private items on this phone. It isn’t encryption: someone with technical skill could still read the phone’s browser data.</p>
+    ${S.pin ? `<div class="row"><button class="btn sec small" data-act="pinChange">Change PIN</button><button class="btn sec small" data-act="pinForgot">Forgot PIN</button></div>` : `<button class="btn blue" data-act="pinSet">Set a PIN</button>`}</section>` : ''}
+  <section class="card stack" aria-labelledby="dtH"><h2 id="dtH">Your data</h2>
+    <p class="small muted">Everything is stored only in this phone’s browser. A backup file lets you move it to a new phone or restore it if the data is cleared.${hasPin() && !ui.unlocked ? ' Private items are left out of the backup unless the PIN is entered first.' : ''}</p>
+    <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
+    <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
+    <p class="small muted" id="persistNote">${persistText()}</p></section>
+  <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete all ERP data on this phone</button>
+  <p class="hint">ERP Practice keeps no account and sends nothing over the internet. Fonts and code are stored on the phone so it works offline.</p>
+</main>`;
+
+V.unlock = () => `${bar('Private section', { back: ui.after || 'home' })}<main class="main" style="align-items:center;text-align:center">
+  <div style="color:var(--purple);margin-top:12px">${ic('lock', 40)}</div><h1 tabindex="-1">Enter your PIN</h1>
+  <form class="stack" data-form="unlock" style="width:100%;align-items:center"><label for="pinIn" class="vh">PIN</label>
+    <div class="pinrow" style="width:100%"><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+    <p class="small muted" id="pinMsg" role="alert">${S.pin && S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : ''}</p>
+    <button class="btn blue" type="submit" style="min-width:200px">Unlock</button></form>
+  <button class="linkbtn" data-act="pinForgot">Forgot PIN</button></main>`;
+
+/* ---------- Render ---------- */
+let lastView = null;
+function render() {
+  const v = V[ui.view] ? ui.view : 'home';
+  app.innerHTML = V[v]();
+  if (v !== lastView) {
+    window.scrollTo(0, 0);
+    const h = app.querySelector('h1');
+    const pinIn = document.getElementById('pinIn');
+    if (pinIn) pinIn.focus();
+    else if (h && lastView !== null) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    lastView = v;
+  }
+  if (v === 'setup' && ui.part === 2 || v === 'settings') askPersist();
+}
+function go(view, opts = {}) {
+  ui.view = view; ui.part = opts.part || 0; ui.draft = opts.draft || null; ui.reviewSaved = false;
+  render();
+}
+
+/* ---------- Bindings: inputs update data without re-rendering ---------- */
+function setPath(path, val) {
+  if (path.startsWith('step:')) { const s = step(path.slice(5)); if (s) { s.rating = val; saveSoon(); } return; }
+  const [root, ...rest] = path.split('.');
+  let o = root === 'd' ? ui.draft : S;
+  for (let i = 0; i < rest.length - 1; i++) o = o[rest[i]];
+  o[rest[rest.length - 1]] = val;
+  if (root === 's') saveSoon();
+}
+app.addEventListener('input', (e) => {
+  const el = e.target, b = el.dataset.bind;
+  if (!b) return;
+  touchUnlock();
+  let val = el.type === 'checkbox' ? el.checked : el.value;
+  if (el.type === 'range') val = +val;
+  setPath(b, val);
+  if (el.dataset.out) { const o = document.getElementById(el.dataset.out); if (o) o.textContent = val; }
+});
+app.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.value);
+  if (el.dataset.act === 'restore') restore(el);
+  if (el.type === 'checkbox' && el.dataset.act) act(el.dataset.act, el.dataset.v, el);
+});
+app.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target.dataset.form;
+  if (f === 'addStep') {
+    const inp = document.getElementById('newStep'), t = inp.value.trim();
+    if (!t) { inp.focus(); return; }
+    S.steps.push({ id: uid(), text: t, rating: 50, private: false, done: false, created: Date.now() });
+    save(); render(); const n = document.getElementById('newStep'); if (n) n.focus();
+  }
+  if (f === 'unlock') await tryUnlock(document.getElementById('pinIn').value);
+});
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT' || b.disabled) return;
+  touchUnlock();
+  act(b.dataset.act, b.dataset.v, b);
+});
+
+/* ---------- Actions ---------- */
+async function act(a, v, el) {
+  const d = ui.draft;
+  switch (a) {
+    case 'go': { const to = el.dataset.to; return V[to] ? go(to) : act(to, v, el); }
+    case 'setupNext':
+      if (ui.part === 1 && !d.name.trim()) { toast('Add a first name or nickname to continue.'); document.getElementById('nm').focus(); return; }
+      ui.part++; return render();
+    case 'cancelLog': return cancelLog();
+    case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
+    case 'setAge': d.age = v; return render();
+    case 'setPL': d.parentLogs = v === '1'; return render();
+    case 'setupGoal': d.goal = clamp(d.goal + +v, 1, 7); return render();
+    case 'setupDone':
+      S.setup = { name: d.name.trim(), age: d.age, parentLogs: d.parentLogs, goal: d.goal, created: Date.now() };
+      save(); return go('build');
+    case 'toggleGroup': S.groups = toggle(S.groups, v); if (!S.groups.includes(v)) S.fears = S.fears.filter((k) => !k.startsWith(v + ':')); save(); return render();
+    case 'toggleFear': S.fears = toggle(S.fears, v); return save();
+    case 'toggleRoute': S.route = toggle(S.route, v); return save();
+    case 'toggleRitual': S.rituals = toggle(S.rituals, v); save(); return render();
+    case 'setRT': S.ritualTime = +v; save(); return render();
+    case 'setAcc': { const [k, i] = v.split(':'); S.acc[k] = +i; save(); return render(); }
+    case 'buildNext': ui.part = Math.min(4, ui.part + 1); save(); return render();
+    case 'buildBack': ui.part = Math.max(0, ui.part - 1); save(); return render();
+    case 'removeStep': {
+      const s = step(v); if (!s) return;
+      const n = S.logs.filter((l) => l.stepId === v).length;
+      if (n && !(await ask({ title: 'Remove this step?', body: `${n} practice${n > 1 ? 's are' : ' is'} logged on it. The practices stay in the log.`, ok: 'Remove step', danger: true }))) return;
+      S.steps = S.steps.filter((x) => x.id !== v); if (S.currentId === v) S.currentId = null; save(); return render();
+    }
+    case 'togglePrivStep': { const s = step(v); if (s) { s.private = !s.private; save(); render(); } return; }
+    case 'setStart': S.currentId = v; save(); return render();
+    case 'buildDone': save(); toast('Ladder saved'); return go('home');
+    case 'editLadder': return go('build', { part: 2 });
+    case 'startLog': {
+      const cur = step(S.currentId);
+      return go('log', { draft: { phase: 'before', stepId: S.currentId, prediction: '', belief: 50, start: cur ? cur.rating : 50,
+        ratings: [], urge: 5, end: 30, happened: null, ritual: null, ritualType: null, asked: null, given: null, learned: '',
+        private: !!(cur && cur.private), nowVal: cur ? cur.rating : 50 } });
+    }
+    case 'logStart': d.phase = 'during'; d.startedAt = Date.now(); d.lastRateAt = Date.now(); d.nowVal = d.start; return render();
+    case 'logRate': d.ratings.push({ t: Date.now() - d.startedAt, v: d.nowVal }); d.lastRateAt = Date.now(); render(); return toast('Rating saved: ' + d.nowVal);
+    case 'logStop': d.phase = 'after'; d.duration = Date.now() - d.startedAt; d.end = d.ratings.length ? d.ratings[d.ratings.length - 1].v : d.start; return render();
+    case 'setHap': d.happened = v; return render();
+    case 'setRit': d.ritual = v === '1'; if (!d.ritual) d.ritualType = null; return render();
+    case 'setRitType': d.ritualType = v; return render();
+    case 'setAsk': d.asked = v === '1'; if (!d.asked) d.given = null; return render();
+    case 'setGiven': d.given = v === '1'; return render();
+    case 'logSave': {
+      if (!d.happened) { toast('Answer “Did what you predicted happen?” to save.'); return; }
+      const vals = [d.start, d.end, ...d.ratings.map((r) => r.v)];
+      S.logs.push({ id: uid(), at: d.startedAt || Date.now(), stepId: d.stepId, prediction: d.prediction.trim(), belief: d.belief, start: d.start,
+        ratings: d.ratings, peak: Math.max(...vals), end: d.end, urge: d.urge, happened: d.happened, ritual: !!d.ritual, ritualType: d.ritualType,
+        asked: !!d.asked, given: d.given, learned: d.learned.trim(), duration: d.duration || 0, private: !!d.private });
+      save(); toast('Practice saved'); return go('home');
+    }
+    case 'parentLog': S.parent.push({ id: uid(), at: Date.now(), kind: v }); save(); render(); return toast('Logged');
+    case 'parentUndo': S.parent = S.parent.filter((p) => p.id !== v); save(); render(); return toast('Entry removed');
+    case 'checkSave': S.checks.push({ at: Date.now(), stepId: S.currentId, stepFear: d.stepFear, weekFear: d.weekFear }); save(); toast('Weekly check saved'); return go('home');
+    case 'setChoice': d.choice = v; return render();
+    case 'reviewGoal': d.goal = clamp(d.goal + +v, 1, 7); return render();
+    case 'reviewSave': return reviewSave();
+    case 'settingsGoal': S.setup.goal = clamp(S.setup.goal + +v, 1, 7); save(); return render();
+    case 'settingsPL': S.setup.parentLogs = v === '1'; save(); return render();
+    case 'print': return window.print();
+    case 'backup': return backup();
+    case 'wipe': return wipe();
+    case 'unlock': ui.after = ui.view; return go('unlock');
+    case 'lockNow': lock(); return render();
+    case 'pinSet': case 'pinChange': return pinSet(a === 'pinChange');
+    case 'pinForgot': return pinForgot();
+  }
+}
+const toggle = (arr, v) => arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
+
+async function cancelLog() {
+  const d = ui.draft;
+  if (d && d.phase !== 'before' && !(await ask({ title: 'Leave this practice?', body: 'It won’t be saved.', ok: 'Leave without saving', danger: true }))) return;
+  go('home');
+}
+
+function reviewSave() {
+  const d = ui.draft;
+  if (d.choice === 'split' && !d.split.trim()) { toast('Write the new step to add it.'); document.getElementById('spl').focus(); return; }
+  const from = S.currentId;
+  if (d.choice === 'up') { const s = step(from); if (s) s.done = true; S.currentId = nextUp(from); }
+  if (d.choice === 'split') { const s = { id: uid(), text: d.split.trim(), rating: d.splitRating, private: false, done: false, created: Date.now() }; S.steps.push(s); if (step(from)) step(from).done = true; S.currentId = s.id; }
+  S.setup.goal = d.goal;
+  S.reviews.push({ at: Date.now(), choice: d.choice, fromId: from, toId: S.currentId, goal: d.goal, note: d.note.trim(), scaleName: d.scaleName.trim(), scaleScore: d.scaleScore.trim() });
+  save(); ui.reviewSaved = true; ui.draft = null; render();
+}
+
+/* Split view of the state for backups: private items stay out unless unlocked */
+function exportable() {
+  const copy = JSON.parse(JSON.stringify(S));
+  if (hasPin() && !ui.unlocked) {
+    const priv = new Set(copy.steps.filter((s) => s.private).map((s) => s.id));
+    copy.steps = copy.steps.filter((s) => !s.private);
+    copy.logs = copy.logs.filter((l) => !l.private && !priv.has(l.stepId));
+    if (priv.has(copy.currentId)) copy.currentId = null;
+  }
+  return copy;
+}
+function backup() {
+  const blob = new Blob([JSON.stringify({ app: 'pbh-erp', exported: new Date().toISOString(), data: exportable() }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'erp-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(hasPin() && !ui.unlocked ? 'Backup downloaded, without private items' : 'Backup downloaded');
+}
+function restore(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    input.value = '';
+    let data;
+    try { const j = JSON.parse(reader.result); data = j && j.app === 'pbh-erp' ? j.data : null; } catch (e) { data = null; }
+    const ok = data && data.v === 1 && Array.isArray(data.steps) && Array.isArray(data.logs) && Array.isArray(data.parent) && data.setup;
+    if (!ok) { toast('That file isn’t an ERP Practice backup.'); return; }
+    if (!(await ask({ title: 'Replace what’s on this phone?', body: 'Everything on this phone will be replaced by the backup for ' + esc(String(data.setup.name || '')) + '.' + (S.pin ? ' Private items that aren\u2019t in the backup will be lost.' : ''), ok: 'Replace with backup', danger: true }))) return;
+    S = clean(data); ui.unlocked = false; save(); toast('Backup restored'); go('home');
+  };
+  reader.readAsText(file);
+}
+async function wipe() {
+  const yes = await ask({ title: 'Delete all ERP data?', body: 'The ladder, every practice and the parent log will be deleted from this phone. This can’t be undone. Download a backup first if you might need it.', ok: 'Delete all data', danger: true });
+  if (!yes) return;
+  localStorage.removeItem(KEY); S = blank(); ui.unlocked = false; ui.draft = null; lastView = null; go('setup');
+}
+
+/* ---------- PIN ---------- */
+async function pinSet(change) {
+  if (!window.crypto || !crypto.subtle) { toast('This browser can’t set a PIN. Open the app from its web address or Home Screen icon.'); return; }
+  if (change && !ui.unlocked) { ui.after = 'settings'; toast('Enter your current PIN first.'); return go('unlock'); }
+  const p1 = await ask({ title: change ? 'New PIN' : 'Set a PIN', body: '4 digits. Don’t use one your family could guess.', ok: 'Next', input: { label: 'PIN', type: 'password', mode: 'numeric', max: 4 } });
+  if (p1 == null) return;
+  if (!/^\d{4}$/.test(p1)) { toast('Use exactly 4 digits.'); return; }
+  const p2 = await ask({ title: 'Type it again', ok: 'Save PIN', input: { label: 'PIN again', type: 'password', mode: 'numeric', max: 4 } });
+  if (p2 == null) return;
+  if (p1 !== p2) { toast('The PINs didn’t match. Try again.'); return; }
+  const salt = uid();
+  S.pin = { salt, hash: await hashPin(p1, salt), fails: 0, lockUntil: 0 };
+  save(); ui.unlocked = true; ui.unlockedAt = Date.now(); render(); toast('PIN saved');
+}
+async function tryUnlock(pin) {
+  const msg = document.getElementById('pinMsg');
+  if (!S.pin) return;
+  if (S.pin.lockUntil > Date.now()) { msg.textContent = 'Too many tries. Wait a minute and try again.'; return; }
+  const ok = (await hashPin(pin, S.pin.salt)) === S.pin.hash;
+  if (!ok) {
+    S.pin.fails = (S.pin.fails || 0) + 1;
+    if (S.pin.fails >= 5) { S.pin.fails = 0; S.pin.lockUntil = Date.now() + 60000; }
+    save(); msg.textContent = S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : 'That PIN didn’t match.';
+    const i = document.getElementById('pinIn'); i.value = ''; i.focus(); return;
+  }
+  S.pin.fails = 0; save();
+  ui.unlocked = true; ui.unlockedAt = Date.now();
+  const to = ui.after || 'home'; ui.after = null;
+  toast('Private section open'); go(to === 'unlock' ? 'home' : to);
+}
+async function pinForgot() {
+  const yes = await ask({ title: 'Reset the PIN?', body: 'To keep private items private, resetting the PIN deletes every step and practice marked private. Your clinician can help you set a new PIN.', ok: 'Delete private items and reset', danger: true });
+  if (!yes) return;
+  const priv = new Set(S.steps.filter((s) => s.private).map((s) => s.id));
+  S.steps = S.steps.filter((s) => !s.private);
+  S.logs = S.logs.filter((l) => !l.private && !priv.has(l.stepId));
+  if (priv.has(S.currentId)) S.currentId = suggestStart();
+  S.pin = null; ui.unlocked = false; save(); toast('PIN reset. Private items deleted.'); go('settings');
+}
+
+/* ---------- Timer during a practice ---------- */
+setInterval(() => {
+  if (ui.view !== 'log' || !ui.draft || ui.draft.phase !== 'during') return;
+  const t = document.getElementById('timer'); if (t) t.textContent = mmss(Date.now() - ui.draft.startedAt);
+  const w = document.getElementById('wrap-now');
+  if (w) {
+    const due = Date.now() - ui.draft.lastRateAt > 120000;
+    w.classList.toggle('due', due);
+    const btn = document.getElementById('rateBtn'); if (btn) btn.textContent = due ? 'Time to rate your fear: save rating' : 'Save this rating';
+  }
+}, 1000);
+
+/* ---------- Start ---------- */
+if (!S.setup) ui.view = 'setup';
+else if (!S.steps.length) ui.view = 'build';
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
