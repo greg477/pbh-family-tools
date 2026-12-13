@@ -167,6 +167,7 @@ const ICON = {
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   unlock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   ladder: '<path d="M8 3v18"/><path d="M16 3v18"/><path d="M8 7h8"/><path d="M8 12h8"/><path d="M8 17h8"/>'
 };
@@ -216,7 +217,7 @@ const PARENT_KINDS = [
 /* ---------- State ---------- */
 function blank() {
   return { v: 1, setup: null, groups: [], fears: [], ownWords: '', rituals: [], route: [], ritualTime: null, acc: {},
-    steps: [], currentId: null, logs: [], parent: [], checks: [], reviews: [],
+    steps: [], currentId: null, logs: [], parent: [], checks: [], reviews: [], sent: [],
     line: 'This is hard, and I know you can handle it.', pin: null };
 }
 /* Coerce stored or restored data to the expected types, so a damaged or
@@ -224,11 +225,17 @@ function blank() {
 const ID = /^[a-z0-9]{4,40}$/i;
 const num = (v, a, b, d) => { v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : d; };
 const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+// Only characters a phone number or email address can hold: the address
+// goes into an sms: or mailto: link.
+const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
+const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(v.replace(/[\s().\-]/g, ''));
 function clean(x) {
   x = Object.assign(blank(), x);
   const arr = (a) => Array.isArray(a) ? a.filter((o) => o && typeof o === 'object') : [];
   const T = 9e15;
-  if (x.setup) x.setup = { name: str(x.setup.name, 30), age: x.setup.age === 'teen' ? 'teen' : 'child', parentLogs: !!x.setup.parentLogs, goal: num(x.setup.goal, 1, 7, 5), created: num(x.setup.created, 0, T, Date.now()) };
+  if (x.setup) x.setup = { name: str(x.setup.name, 30), age: x.setup.age === 'teen' ? 'teen' : 'child', parentLogs: !!x.setup.parentLogs, goal: num(x.setup.goal, 1, 7, 5), created: num(x.setup.created, 0, T, Date.now()),
+    weekly: !!x.setup.weekly, clin: str(x.setup.clin, 60), sendBy: x.setup.sendBy === 'email' ? 'email' : 'sms', sendTo: cleanAddr(x.setup.sendTo) };
+  x.sent = Array.isArray(x.sent) ? x.sent.map((t) => num(t, 0, T, 0)).filter(Boolean).slice(-60) : [];
   ['groups', 'fears', 'rituals', 'route'].forEach((k) => { x[k] = Array.isArray(x[k]) ? x[k].map((v) => str(v, 40)) : []; });
   x.ownWords = str(x.ownWords, 120); x.line = str(x.line, 200);
   x.ritualTime = x.ritualTime == null ? null : num(x.ritualTime, 0, RITUAL_TIME.length - 1, null);
@@ -369,16 +376,16 @@ function rungs(list, { tap = false } = {}) {
 const V = {};
 
 V.setup = () => {
-  const p = ui.part, st = ui.draft || (ui.draft = { name: '', age: 'child', parentLogs: true, goal: 5 });
+  const p = ui.part, st = ui.draft || (ui.draft = { name: '', age: 'child', parentLogs: true, goal: 5, weekly: true, clin: '', sendBy: 'sms', sendTo: PRACTICE_SMS });
   if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
     <div style="display:flex;align-items:center;gap:12px;color:var(--blue)">${ic('ladder', 44)}<span class="small" style="color:var(--muted);font-weight:600;line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
     <h1 tabindex="-1">Face fears one step at a time</h1>
     <p class="muted">Build a ladder of things OCD makes hard, practise one step at a time, and track what you learn. Set it up together in a session with your clinician.</p>
     <div class="card stack"><h2 class="h3" style="display:flex;gap:8px;align-items:center;color:var(--teal)">${ic('shield', 20)} Everything stays on this phone</h2>
-    <p class="small muted">Nothing you log is sent anywhere. To share progress, show this phone in session or print a summary. If the phone is lost or its browser data is cleared, the logs are gone, so download a backup now and then.</p></div>
+    <p class="small muted">Nothing is sent unless you send it. Share progress by showing this phone in session, printing a summary, or sending the short weekly log to your clinician yourself. If the phone is lost or its browser data is cleared, the logs are gone, so download a backup now and then.</p></div>
     <a class="btn sec" href="guide.html">${ic('book', 18)} How ERP Practice works</a>
   </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
-  if (p === 1) return `${bar('Setup', { back: 'setupBack', meta: 'Part 1 of 2' })}<main class="main">${progress(2, 0)}
+  if (p === 1) return `${bar('Setup', { back: 'setupBack', meta: 'Part 1 of 3' })}<main class="main">${progress(3, 0)}
     <h1 tabindex="-1">Who is practising?</h1>
     <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
     <div class="field"><span class="lbl" id="ageL">Age</span><div class="seg" style="--n:2" role="group" aria-labelledby="ageL">
@@ -389,7 +396,15 @@ V.setup = () => {
       <p class="hint">Parents log reassurance and other ways the family helps the fear. Stepping back from these is part of treatment.</p></div>
     ${goalStepper(st.goal, 'setupGoal')}
   </main><footer class="foot"><button class="btn grow" data-act="setupNext">Continue</button></footer>`;
-  return `${bar('Setup', { back: 'setupBack', meta: 'Part 2 of 2' })}<main class="main">${progress(2, 1)}
+  if (p === 2) return `${bar('Setup', { back: 'setupBack', meta: 'Part 2 of 3' })}<main class="main">${progress(3, 1)}
+    <h1 tabindex="-1">Weekly log for your clinician</h1>
+    <p class="muted">Once a week the app gets a short progress log ready for your clinician. You send it with one tap.</p>
+    <div class="field"><span class="lbl" id="wkL">Send a weekly log?</span><div class="seg" style="--n:2" role="group" aria-labelledby="wkL">
+      ${pick('setWeekly', '1', 'Yes', st.weekly)}${pick('setWeekly', '0', 'Not now', !st.weekly)}</div></div>
+    ${st.weekly ? weeklyFields(st, 'w') : '<p class="hint">You can turn it on later in Settings.</p>'}
+    ${weeklyNote}
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Continue</button></footer>`;
+  return `${bar('Setup', { back: 'setupBack', meta: 'Part 3 of 3' })}<main class="main">${progress(3, 2)}
     <h1 tabindex="-1">Keep it on the Home Screen</h1>
     <p class="muted">Adding the app to the Home Screen makes it open like an app, work with no internet, and keeps the phone from clearing its data.</p>
     <div class="card stack"><h2 class="h3">iPhone</h2><p class="small">In Safari, tap Share, then <b>Add to Home Screen</b>.</p>
@@ -503,6 +518,9 @@ V.home = () => {
         <div class="week">${Array.from({ length: 7 }, (_, i) => { const t = ws + i * DAY, k = dayKey(t), yes = days.has(k);
           return `<div class="${k === today ? 'today' : ''}"><div class="d">${new Date(t).toLocaleDateString(undefined, { weekday: 'narrow' })}</div><div class="dot ${yes ? 'yes' : ''}" role="img" aria-label="${new Date(t).toLocaleDateString(undefined, { weekday: 'long' })}: ${yes ? 'practised' : 'no practice'}">${yes ? ic('check', 16) : ''}</div></div>`; }).join('')}</div>
       </section>
+      ${weeklyDue() ? `<section class="card stack" aria-labelledby="wlH" style="border:2px solid var(--teal)"><h2 class="h3" id="wlH" style="color:var(--teal)">Weekly log${S.setup.clin ? ' for ' + esc(S.setup.clin) : ''} is ready</h2>
+        <p class="small muted">${checkDue ? 'Do the weekly check first so it’s included. ' : ''}Tap to open ${S.setup.sendBy === 'email' ? 'Mail' : 'Messages'} with the log written. Check it, then tap Send.</p>
+        <button class="btn grow" data-act="sendWeekly" style="background:var(--teal)">${ic('send', 18)} Send weekly log</button></section>` : ''}
       ${checkDue ? `<div class="warn stack"><p><b>Weekly check:</b> two quick questions about how the fear is going.</p><button class="btn sec small" data-act="go" data-to="check">Answer now</button></div>` : ''}
       <div class="stats">
         ${S.setup.parentLogs ? `<button class="btn sec" data-act="go" data-to="parent">${ic('users', 20)} Parent log</button>` : ''}
@@ -618,6 +636,64 @@ function reviewData(forSummary) {
     hidden: allSince.length - logs.length,
     happened: allSince.filter((l) => l.happened === 'yes').length };
 }
+/* ---------- Weekly log for the clinician ----------
+   The app writes the text; the family sends it from their own Messages or
+   Mail. Nothing goes through a server. Private items are never included,
+   even when the private section is unlocked. */
+const PRACTICE_SMS = ''; // the practice's texting number, to prefill setup
+const lastSent = () => S.sent.length ? S.sent[S.sent.length - 1] : 0;
+const weeklyDue = () => !!(S.setup && S.setup.weekly && addrOk(S.setup.sendBy, S.setup.sendTo)) &&
+  Date.now() - (lastSent() || S.setup.created) >= 6 * DAY;
+function weeklyText() {
+  const since = Math.max(lastSent() || 0, Date.now() - 14 * DAY, lastSent() ? 0 : Date.now() - 7 * DAY);
+  const privSteps = new Set(S.steps.filter((x) => x.private).map((x) => x.id));
+  const isPriv = (l) => l.private || privSteps.has(l.stepId);
+  const all = S.logs.filter((l) => l.at >= since), open = all.filter((l) => !isPriv(l));
+  const days = new Set(all.map((l) => dayKey(l.at))).size;
+  const cnt = (k) => open.filter((l) => l.happened === k).length;
+  const cur = step(S.currentId);
+  const onCur = cur && !cur.private ? S.logs.filter((l) => l.stepId === cur.id && !l.private).sort((a, b) => a.at - b.at) : [];
+  const f3 = (l) => `${l.start}/${l.peak}/${l.end}`;
+  const chk = S.checks.filter((c) => c.at >= since).pop();
+  const par = S.parent.filter((x) => x.at >= since), pc = (k) => par.filter((x) => x.kind === k).length;
+  const lines = [
+    `ERP Practice weekly log${S.setup.clin ? ' for ' + S.setup.clin : ''}`,
+    `Client: ${S.setup.name}`,
+    `${fmtDate(since)} to ${fmtDate(Date.now())}`,
+    `Practice days: ${days} (goal ${S.setup.goal} a week)`,
+    `Practices: ${open.length}${all.length > open.length ? ` (plus ${all.length - open.length} private, not shared)` : ''}. Feared outcome happened: ${cnt('yes')}, partly: ${cnt('partly')}, no: ${cnt('no')}. Ritual during practice: ${open.filter((l) => l.ritual).length}`,
+    cur ? (cur.private ? 'Current step: private' : `Current step: ${cur.text} (rated ${cur.rating}), ${onCur.length} practice${onCur.length === 1 ? '' : 's'}`) : 'Current step: none chosen',
+    onCur.length > 1 ? `Fear start/high/end, first to latest: ${f3(onCur[0])} to ${f3(onCur[onCur.length - 1])}` : '',
+    chk ? `Weekly check: step fear ${chk.stepFear}, fear ran the week ${chk.weekFear}/10` : 'Weekly check: not done',
+    S.setup.parentLogs ? `Parent log: supportive line ${pc('supportive')}, reassured ${pc('reassured')}, joined a ritual ${pc('joined')}, waited ${pc('waited')}, changed plans ${pc('changed')}` : '',
+    'Sent from the family’s phone (Clinical Toolbox).'
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function weeklyLink() {
+  const body = encodeURIComponent(weeklyText()), to = S.setup.sendTo;
+  if (S.setup.sendBy === 'email') return `mailto:${to}?subject=${encodeURIComponent('ERP Practice weekly log: ' + S.setup.name)}&body=${body}`;
+  return `sms:${to.replace(/[\s().\-]/g, '')}${isIOS() ? '&' : '?'}body=${body}`;
+}
+async function sendWeekly() {
+  if (!addrOk(S.setup.sendBy, S.setup.sendTo)) { toast(S.setup.sendBy === 'email' ? 'Check the clinician’s email address under Weekly log in Settings.' : 'Check the practice’s texting number under Weekly log in Settings.'); return go('settings'); }
+  const a = document.createElement('a'); a.href = weeklyLink(); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  await new Promise((r) => setTimeout(r, 900));
+  const ok = await ask({ title: 'Did the log send?', body: `Tap <b>Yes</b> once you’ve sent the ${S.setup.sendBy === 'email' ? 'email' : 'text'}. If ${S.setup.sendBy === 'email' ? 'Mail' : 'Messages'} didn’t open, or you didn’t send it, tap <b>Not yet</b> and try again later.`, ok: 'Yes, it sent', cancel: 'Not yet' });
+  if (ok) { S.sent.push(Date.now()); save(); toast('Weekly log marked as sent'); render(); }
+}
+function weeklyFields(o, pre) {
+  const by = o.sendBy;
+  return `<div class="field"><label for="${pre}cl">Clinician’s name</label><input id="${pre}cl" type="text" maxlength="60" autocomplete="off" value="${esc(o.clin)}" data-bind="${pre === 'w' ? 'd' : 's.setup'}.clin" placeholder="e.g. Dr. Lee"></div>
+    <div class="field"><span class="lbl" id="${pre}byL">Send it by</span><div class="seg" style="--n:2" role="group" aria-labelledby="${pre}byL">
+      ${pick(pre === 'w' ? 'setBy' : 'settingsBy', 'sms', 'Text', by === 'sms')}${pick(pre === 'w' ? 'setBy' : 'settingsBy', 'email', 'Email', by === 'email')}</div></div>
+    <div class="field"><label for="${pre}to">${by === 'email' ? 'Clinician’s practice email' : 'Practice texting number'}</label>
+      <input id="${pre}to" type="${by === 'email' ? 'email' : 'tel'}" inputmode="${by === 'email' ? 'email' : 'tel'}" maxlength="80" autocomplete="off" value="${esc(o.sendTo)}" data-bind="${pre === 'w' ? 'd' : 's.setup'}.sendTo">
+      <p class="hint">${by === 'email' ? 'Use a practice address, not a personal one.' : 'The practice number routes your text to your clinician.'}</p></div>`;
+}
+const weeklyNote = `<p class="hint">Each week the app writes a short log: practice days, fear ratings, whether feared outcomes happened, the current step, the weekly check and parent-log counts, with the first name or nickname only. You see it in Messages or Mail and tap Send. Private items are never included. Text messages and regular email aren’t a secure channel.</p>`;
+
 function trendChart(list) {
   if (list.length < 2) return '<p class="small muted">The chart appears after two practices on this step.</p>';
   const W = 320, H = 150, x0 = 28, x1 = 312, y = (v) => 120 - v * 1.1;
@@ -706,6 +782,11 @@ V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Setti
   ${goalStepper(S.setup.goal, 'settingsGoal')}
   <div class="field"><span class="lbl" id="splL">Parent logs on this phone</span><div class="seg" style="--n:2" role="group" aria-labelledby="splL">
     ${pick('settingsPL', '1', 'Yes', S.setup.parentLogs)}${pick('settingsPL', '0', 'No', !S.setup.parentLogs)}</div></div>
+  <section class="card stack" aria-labelledby="wlsH"><h2 id="wlsH">Weekly log for your clinician</h2>
+    <div class="seg" style="--n:2" role="group" aria-labelledby="wlsH">${pick('settingsWeekly', '1', 'On', S.setup.weekly)}${pick('settingsWeekly', '0', 'Off', !S.setup.weekly)}</div>
+    ${S.setup.weekly ? weeklyFields(S.setup, 's') + `<button class="btn sec" data-act="sendWeekly">${ic('send', 18)} Send the log now</button>
+    <p class="small muted">${lastSent() ? 'Last sent ' + fmtDate(lastSent()) + '.' : 'Not sent yet.'}</p>` : ''}
+    ${weeklyNote}</section>
   ${teen() ? `<section class="card stack" aria-labelledby="pvH"><h2 id="pvH" style="display:flex;gap:8px;align-items:center;color:var(--purple)">${ic('lock', 20)} Private section</h2>
     <p class="small muted">${S.pin ? 'Steps and practices you mark private are hidden until the PIN is entered. It locks again after 5 minutes or when you leave the app.' : 'Set a 4-digit PIN to keep some steps and practices private.'}</p>
     <p class="hint">This hides private items on this phone. It isn’t encryption: someone with technical skill could still read the phone’s browser data.</p>
@@ -717,7 +798,7 @@ V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Setti
     <p class="small muted" id="persistNote">${persistText()}</p></section>
   <a class="btn sec" href="guide.html">${ic('book', 18)} How ERP Practice works</a>
   <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete all ERP data on this phone</button>
-  <p class="hint">ERP Practice is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account and sends nothing over the internet. Fonts and code are stored on the phone so it works offline.</p>
+  <p class="hint">ERP Practice is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account, and the app itself sends nothing over the internet: the weekly log goes only when you send it. Fonts and code are stored on the phone so it works offline.</p>
 </main>`;
 
 V.unlock = () => `${bar('Private section', { back: ui.after || 'home' })}<main class="main" style="align-items:center;text-align:center">
@@ -797,14 +878,20 @@ async function act(a, v, el) {
     case 'go': { const to = el.dataset.to; return V[to] ? go(to) : act(to, v, el); }
     case 'setupNext':
       if (ui.part === 1 && !d.name.trim()) { toast('Add a first name or nickname to continue.'); document.getElementById('nm').focus(); return; }
+      if (ui.part === 2 && d.weekly && !addrOk(d.sendBy, d.sendTo = cleanAddr(d.sendTo))) { toast(d.sendBy === 'email' ? 'Check the email address, or choose Not now.' : 'Check the phone number (10 digits or more), or choose Not now.'); document.getElementById('wto').focus(); return; }
       ui.part++; return render();
+    case 'setWeekly': d.weekly = v === '1'; return render();
+    case 'setBy': d.sendBy = v; d.sendTo = v === 'sms' ? PRACTICE_SMS : ''; return render();
+    case 'settingsBy': if (S.setup.sendBy !== v) { S.setup.sendBy = v; S.setup.sendTo = v === 'sms' ? PRACTICE_SMS : ''; save(); } return render();
+    case 'settingsWeekly': S.setup.weekly = v === '1'; if (S.setup.weekly && !S.setup.sendTo && S.setup.sendBy === 'sms') S.setup.sendTo = PRACTICE_SMS; save(); return render();
+    case 'sendWeekly': S.setup.sendTo = cleanAddr(S.setup.sendTo); save(); return sendWeekly();
     case 'cancelLog': return cancelLog();
     case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
     case 'setAge': d.age = v; return render();
     case 'setPL': d.parentLogs = v === '1'; return render();
     case 'setupGoal': d.goal = clamp(d.goal + +v, 1, 7); return render();
     case 'setupDone':
-      S.setup = { name: d.name.trim(), age: d.age, parentLogs: d.parentLogs, goal: d.goal, created: Date.now() };
+      S.setup = { name: d.name.trim(), age: d.age, parentLogs: d.parentLogs, goal: d.goal, created: Date.now(), weekly: d.weekly, clin: d.clin.trim(), sendBy: d.sendBy, sendTo: d.weekly ? cleanAddr(d.sendTo) : '' };
       save(); return go('build');
     case 'toggleGroup': S.groups = toggle(S.groups, v); if (!S.groups.includes(v)) S.fears = S.fears.filter((k) => !k.startsWith(v + ':')); save(); return render();
     case 'toggleFear': S.fears = toggle(S.fears, v); return save();
