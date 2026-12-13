@@ -28,6 +28,7 @@
     --jar:#F2991B; --jar-bg:#FFF6E3; --jar-ink:#2F5FA8;
     --game:#2F5FA8; --game-bg:#E4ECF7; --game-ink:#2F5FA8;
     --allow:#2F5FA8; --allow-bg:#EEF3FA; --allow-ink:#2F5FA8;
+    --th:#1F6461; --th-bg:#E4F3F2;
     --wheel:#1E2640; --wheel-bg:#E4F4EF; --wheel-ink:#226B69;
   }
   *{box-sizing:border-box;}
@@ -52,7 +53,7 @@
   h1{font-family:"Figtree"; font-weight:700; font-size:2.9rem; line-height:1.08; margin:0 0 16px; letter-spacing:-.5px; text-wrap:balance;}
   h1 .script{font-weight:700; font-size:1.18em; color:var(--accent); letter-spacing:0;}
   .hero p{font-size:1.18rem; color:var(--ink-soft); margin:0;}
-  .hero .pillrow{display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:20px;}
+  .pillrow{display:flex; gap:8px 22px; flex-wrap:wrap; margin-top:20px;}
   .pill{font-size:.92rem; font-weight:600; color:var(--ink-soft);}
   .pill .d{color:var(--accent);}
   .chooser{margin-top:26px;}
@@ -80,7 +81,7 @@
   .tool .body{padding:22px 24px 22px 4px;}
   .tool .age{font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px;}
   .t-jar .age{color:var(--jar-ink);} .t-game .age{color:var(--game-ink);} .t-allow .age{color:var(--allow-ink);} .t-wheel .age{color:var(--wheel-ink);}
-  .tool h2{font-family:"Figtree"; font-weight:700; font-size:1.45rem; margin:0 0 6px;}
+  .tool h2,.tool h3{font-family:"Figtree"; font-weight:700; font-size:1.45rem; margin:0 0 6px;}
   .tool .desc{color:var(--ink-soft); font-size:.98rem; margin:0 0 10px;}
   .tool .mech{font-size:.92rem; margin:0 0 16px;}
   .tool .mech b{font-weight:700;}
@@ -116,10 +117,10 @@
 
   /* how-to */
   .howto{background:var(--paper2); border:1px solid var(--line); border-radius:22px; padding:26px 26px 22px; box-shadow:var(--shadow-sm); margin-bottom:40px;}
-  .howto h3{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:2rem; line-height:1; color:var(--accent); margin:0 0 6px;}
+  .howto .ht{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:2rem; line-height:1; color:var(--accent); margin:0 0 6px;}
   .howto .hsub{color:var(--ink-soft); font-size:.95rem; margin:0 0 18px;}
   .steps{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
-  .steps h4{margin:0 0 8px; font-size:1rem;}
+  .steps h3{margin:0 0 8px; font-size:1rem;}
   ol{margin:0; padding-left:20px;} ol li{margin-bottom:7px; font-size:.95rem;}
   .mono{font-family:ui-monospace,Menlo,monospace; background:var(--paper); padding:1px 6px; border-radius:5px; font-size:.88em;}
 
@@ -136,6 +137,46 @@
   .glink{display:inline-flex; align-items:center; min-height:44px; margin-top:4px; font-size:.88rem; font-weight:600; color:var(--accent); text-decoration:none;}
   .glink:hover{text-decoration:underline;}
 
+  /* two kinds of tools */
+  .doors{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px;}
+  .door{display:flex; flex-direction:column; gap:4px; padding:18px 20px; border-radius:18px; background:#fff; border:2px solid var(--accent-soft); box-shadow:var(--shadow-sm); color:var(--ink); text-decoration:none; line-height:1.4;}
+  .door:hover{border-color:var(--accent);}
+  .door .dk{font-size:.76rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent);}
+  .door .dt{font-weight:700; font-size:1.25rem;}
+  .door .dd{font-size:.94rem; color:var(--ink-soft);}
+  .door.th{border-color:#B9DEDB;} .door.th:hover{border-color:var(--th);} .door.th .dk{color:var(--th);}
+  .door:focus-visible,.differ a:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+  .unsure{margin:14px 0 0; font-size:.95rem; color:var(--ink-soft);} .unsure a{color:var(--accent); font-weight:700;}
+
+  .differ{background:var(--paper2); border:1px solid var(--line); border-radius:22px; padding:26px; box-shadow:var(--shadow-sm); margin-bottom:48px; scroll-margin-top:16px;}
+  .differ h2{font-size:1.5rem; margin:0 0 6px; line-height:1.25;}
+  .differ .dsub{color:var(--ink-soft); margin:0 0 18px; font-size:.98rem;}
+  .cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:.94rem; line-height:1.45;}
+  .cmp th,.cmp td{text-align:left; vertical-align:top; padding:12px 12px; border-top:1px solid var(--line);}
+  .cmp thead th{border-top:none; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; padding-bottom:8px;}
+  .cmp thead .cf{color:var(--accent);} .cmp thead .ct{color:var(--th);}
+  .cmp tbody th{font-weight:700; width:24%; color:var(--ink);}
+  .cmp td.tcol{background:var(--th-bg);}
+  .cmp thead th.ct{background:var(--th-bg); border-radius:12px 12px 0 0;}
+  .why{margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .why div{background:var(--wash); border-radius:14px; padding:14px 16px; font-size:.93rem;}
+  .why b{display:block; margin-bottom:2px;}
+
+  .kind{scroll-margin-top:16px; margin-bottom:48px;}
+  .kindhead{margin-bottom:22px; max-width:720px;}
+  .kindhead .kk{font-weight:700; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px;}
+  .kindhead h2{font-size:2rem; line-height:1.15; margin:0 0 10px; letter-spacing:-.3px;}
+  .kindhead p{color:var(--ink-soft); margin:0;}
+  .kind.therapy .kindhead .kk{color:var(--th);}
+  .thnote{background:var(--th-bg); border:1px solid #B9DEDB; border-radius:14px; padding:14px 18px; margin:16px 0 0; font-size:.95rem; color:var(--ink);}
+  .thnote b{color:var(--th);}
+  .tool.t-erp .motif{background:var(--th-bg);} .t-erp .age{color:var(--th);}
+  .t-erp .btn.go{background:var(--th);} .t-erp .btn.go:hover{background:#174F4C;}
+  .m-erp{width:56px; height:84px; position:relative;}
+  .m-erp i{position:absolute; top:0; bottom:0; width:6px; border-radius:3px; background:var(--th);}
+  .m-erp i:first-child{left:6px;} .m-erp i:nth-child(2){right:6px;}
+  .m-erp b{position:absolute; left:6px; right:6px; height:6px; border-radius:3px; background:var(--th); opacity:.85;}
+
   footer{border-top:1px solid var(--line); padding-top:24px; color:var(--ink-soft); font-size:.9rem;}
   footer .frow{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center;}
   .privacy{background:var(--wash); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:0 0 20px; font-size:.92rem; color:var(--ink);}
@@ -149,6 +190,11 @@
     .tool .body{padding:20px 20px 22px;}
     .steps{grid-template-columns:1fr; gap:18px;}
     .guides .glist{grid-template-columns:1fr;}
+    .doors,.why{grid-template-columns:1fr;}
+    .differ{padding:20px 16px;}
+    .cmp{font-size:.88rem;} .cmp th,.cmp td{padding:10px 8px;}
+    .cmp tbody th{width:28%;}
+    .kindhead h2{font-size:1.65rem;}
   }
 </style>
 <meta name="author" content="Greg Snyder, Ph.D.">
@@ -186,8 +232,40 @@
   <main>
   <section class="hero">
     <div class="eyebrow">FREE · PRIVATE · RUNS ON YOUR PHONE</div>
-    <h1>Simple tools that make <span class="script">the good stuff</span> add up.</h1>
-    <p>Phone-based reward tools, each built for a different age or job — grounded in the same behavioral science we use every day, and designed to stay out of your way. Pick the one that fits your kid, add it to your home screen, and you're running in a minute.</p>
+    <h1>Tools for <span class="script">home</span>, and tools for <span class="script">therapy</span>.</h1>
+    <p>Two kinds of phone tools from Perspective Behavioral Health, kept apart on purpose. <b>Family tools</b> are for any parent to use on their own. <b>Therapy tools</b> are part of treatment, and you set them up with your clinician.</p>
+    <nav class="doors" aria-label="Choose a kind of tool">
+      <a class="door" href="#family"><span class="dk">For any parent</span><span class="dt">Family tools</span><span class="dd">Reward tools for routines, chores, screen time and house rules. Choose one yourself; no clinician needed.</span></a>
+      <a class="door th" href="#therapy"><span class="dk">With your clinician</span><span class="dt">Therapy tools</span><span class="dd">Practice between sessions for a problem you’re being treated for, set up and reviewed with your clinician.</span></a>
+    </nav>
+    <p class="unsure">Not sure which you need? <a href="#differ">See how they differ</a>.</p>
+  </section>
+
+  <section class="differ" id="differ" aria-labelledby="differH">
+    <h2 id="differH">How family tools and therapy tools differ</h2>
+    <p class="dsub">The difference isn’t the science: both use behavioral methods we use every day. It’s who sets the tool up, whether a clinician reviews it with you, and where your information goes.</p>
+    <table class="cmp">
+      <thead><tr><td></td><th scope="col" class="cf">Family tools</th><th scope="col" class="ct">Therapy tools</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">What they’re for</th><td>Everyday behavior at home: routines, chores, screen time, house rules</td><td class="tcol">Practice for a specific problem you’re in treatment for, such as OCD</td></tr>
+        <tr><th scope="row">Who starts one</th><td>You. A clinician may suggest one, but you choose it and run it</td><td class="tcol">Your clinician, with you, in a session</td></tr>
+        <tr><th scope="row">Clinician’s role</th><td>None needed</td><td class="tcol">Sets it up with you, reviews it each session, and helps choose the next step</td></tr>
+        <tr><th scope="row">Is it treatment?</th><td>No. General parenting support</td><td class="tcol">Part of your treatment. It doesn’t replace sessions</td></tr>
+        <tr><th scope="row">Where your information is kept</th><td>On your phone. Optional Family Sync stores the app’s numbers in a private family record on PBH’s database</td><td class="tcol">Only on the one phone. No account and no sync; nothing is sent anywhere</td></tr>
+        <tr><th scope="row">How it’s shared</th><td>Family Sync between your family’s phones, if you turn it on</td><td class="tcol">You show the phone in session, or print a summary to hand in</td></tr>
+      </tbody>
+    </table>
+    <div class="why">
+      <div><b>Why therapy tools need a clinician</b>They’re built around a treatment plan. Practice that’s too hard, too easy or done the wrong way can keep a problem going, so a clinician sets each step with you and reviews how it went.</div>
+      <div><b>Why their privacy rules differ</b>Therapy tools hold details about a health problem, so they never sync and never leave the phone. Family tools hold points and minutes, so sharing between parents’ phones is offered as an option.</div>
+    </div>
+  </section>
+
+  <section class="kind" id="family" aria-labelledby="familyH">
+  <div class="kindhead">
+    <div class="kk">For any parent</div>
+    <h2 id="familyH">Family tools</h2>
+    <p>Phone-based reward tools, each built for a different age or job, and designed to stay out of your way. Pick the one that fits your child, add it to your Home Screen, and you’re running in a minute.</p>
     <div class="pillrow">
       <span class="pill"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg> Built on positive reinforcement</span>
       <span class="pill"><span class="d">●</span> Private by default</span>
@@ -204,7 +282,7 @@
       </div>
       <p class="installnote"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> Before you start: <a href="#howto">add the tool to your Home Screen</a>. On iPhone, that's what keeps your data from being erased.</p>
     </nav>
-  </section>
+  </div>
 
   <div class="progress-note">Tools that grow with your child</div>
 
@@ -222,7 +300,7 @@
       </div>
       <div class="body">
         <div class="age">Little kids · roughly ages 3–8</div>
-        <h2>Points &amp; Prize Jar</h2>
+        <h3>Points &amp; Prize Jar</h3>
         <p class="desc">A reward jar that fills with coins as your child earns stars for the behaviors you want to see more of, then empties when they trade for a prize.</p>
         <p class="mech"><b>How it works:</b> tap a behavior to add a point and say what you saw · watch the jar fill · hand your child the phone to choose a prize from the shelf. Earn-only, no point loss.</p>
         <div class="actions">
@@ -240,7 +318,7 @@
       </div>
       <div class="body">
         <div class="age">Little kids &amp; grade-schoolers · roughly ages 3–11</div>
-        <h2>Prize Wheel &amp; Reward Machine</h2>
+        <h3>Prize Wheel &amp; Reward Machine</h3>
         <p class="desc">A spinning prize wheel, or a three-reel reward machine, filled with pleasant activities and small rewards. Your child spins the wheel or pulls the lever and finds out what they won.</p>
         <p class="mech"><b>How it works:</b> you fill in the prizes and set how likely each one is · bigger rewards can be rarer · choose a wheel (slice sizes can show the odds) or a reward machine where every pull wins · one per child · each spin or pull is earned by the one behavior you're working on: give it right away from the main screen and say what they did. Saved on this phone only (no sync).</p>
         <div class="actions">
@@ -260,7 +338,7 @@
       </div>
       <div class="body">
         <div class="age">Grade-schoolers · roughly ages 8–13</div>
-        <h2>Game Time</h2>
+        <h3>Game Time</h3>
         <p class="desc">Screen time becomes something earned through the day, with a live countdown when it's time to play.</p>
         <p class="mech"><b>How it works:</b> tap to earn minutes for routines and chores, and say what they did · lose a few for missed tasks · tap Start to play and watch the clock tick down. Includes a daily cap. Add brothers and sisters, each with their own bank, plus Together buttons that add time for all of them in one tap.</p>
         <div class="actions">
@@ -282,7 +360,7 @@
       </div>
       <div class="body">
         <div class="age">Teens · roughly ages 13+</div>
-        <h2>Weekly Allowance</h2>
+        <h3>Weekly Allowance</h3>
         <p class="desc">The whole week's allowance is given up front; small fines come off for broken rules, and good choices earn some back.</p>
         <p class="mech"><b>How it works:</b> allowance front-loaded Monday · small fines (with a daily cap) for agreed rules · bonuses for genuine repair, named out loud when you tap · more than one teen, each with their own amount and rules · optional sync across both parents' phones, plus a live view for each teen.</p>
         <div class="actions">
@@ -295,7 +373,7 @@
 
   </div>
 
-  <section class="guides" id="guides">
+  <section class="guides" id="guides" aria-label="Guides for Family Sync">
     <div class="progress-note">Guides for Family Sync</div>
     <div class="glist">
       <a class="guide" href="phone-sync-how-to.pdf" target="_blank" rel="noopener">
@@ -308,13 +386,38 @@
       </a>
     </div>
   </section>
+  </section>
+
+  <section class="kind therapy" id="therapy" aria-labelledby="therapyH">
+    <div class="kindhead">
+      <div class="kk">With your clinician</div>
+      <h2 id="therapyH">Therapy tools</h2>
+      <p>Tools for practising between sessions as part of treatment at Perspective Behavioral Health. Your clinician sets one up with you in a session and goes over it with you at each visit.</p>
+      <p class="thnote"><b>Use a therapy tool only when your clinician has set it up with you.</b> If you think one might help your child, ask your clinician first.</p>
+    </div>
+    <div class="tools">
+      <article class="tool t-erp" id="tool-erp">
+        <div class="motif"><div class="m-erp" aria-hidden="true"><i></i><i></i><b style="top:14px"></b><b style="top:39px"></b><b style="top:64px"></b></div></div>
+        <div class="body">
+          <div class="age">Children and teens with OCD · with your clinician</div>
+          <h3>ERP Practice</h3>
+          <p class="desc">Practice for exposure and response prevention (ERP), the treatment with the strongest research support for OCD. It holds your ladder of practice steps, a log of each practice, a parent log, and a summary to bring to session.</p>
+          <p class="mech"><b>How it works:</b> build the ladder with your clinician in session · practise one step at a time and record what actually happened · parents tap when they reassure or help with a ritual · review together and choose the next step. Teens 13 and up can keep some items private behind a PIN.</p>
+          <div class="actions">
+            <a class="btn go" href="https://greg477.github.io/pbh-family-tools/"><span class="ic">▶</span> Open the app</a>
+            <a class="btn dl" href="https://greg477.github.io/pbh-family-tools/guide.html">How ERP Practice works</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <section class="howto" id="howto">
-    <h3>Getting it on your phone</h3>
-    <p class="hsub">Each tool is a web page that installs like an app — no app store, nothing to pay for.</p>
+    <h2 class="ht">Getting it on your phone</h2>
+    <p class="hsub">Each tool is a web page that installs like an app — no app store, nothing to pay for. Add each tool you use on its own; ERP Practice is a separate app with its own icon.</p>
     <div class="steps">
       <div>
-        <h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> iPhone &amp; iPad</h4>
+        <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> iPhone &amp; iPad</h3>
         <ol>
           <li>Open the tool's link in <b>Safari</b>.</li>
           <li>Tap the <b>Share</b> button (the square with an up arrow).</li>
@@ -323,7 +426,7 @@
         <p class="warn"><b>Important:</b> always open the tool from its Home Screen icon. If you use it in a regular Safari tab, iPhone erases its saved data after 7 days without a visit. The Home Screen app and Safari don't share data, so if you already set things up in Safari, use <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> Settings → Save backup there, then Restore backup in the Home Screen app.</p>
       </div>
       <div>
-        <h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> Android</h4>
+        <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> Android</h3>
         <ol>
           <li>Open the tool's link in <b>Chrome</b>.</li>
           <li>Tap the <b>⋮ menu</b> (three dots).</li>
@@ -336,13 +439,13 @@
 
   <footer>
     <div class="privacy">
-      <b>Your family's privacy:</b> these tools keep everything on your own device by default — nothing about your child is collected or sent anywhere. The three trackers also have an optional <b>Family Sync</b> (<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> → Sync) for sharing one app between your family's phones. If you turn it on, that app's numbers are stored in a private family record on Perspective Behavioral Health's Google Firebase database, and only phones with your family code can open it. Turn it off any time; each phone keeps its own copy.
+      <b>Your family's privacy.</b> Family tools keep everything on your own device by default — nothing about your child is collected or sent anywhere. The three trackers also have an optional <b>Family Sync</b> (<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/></svg> → Sync) for sharing one app between your family's phones. If you turn it on, that app's numbers are stored in a private family record on Perspective Behavioral Health's Google Firebase database, and only phones with your family code can open it. Turn it off any time; each phone keeps its own copy. Therapy tools never sync: everything stays on the one phone, and nothing is sent to Perspective Behavioral Health or anyone else.
     </div>
     <div class="frow">
       <div>Created by <b>Greg Snyder, Ph.D.</b> · A <b>Perspective Behavioral Health</b> program · Omaha, NE</div>
       <div>© 2026 Greg Snyder, Ph.D. · All rights reserved</div>
     </div>
-    <p class="disc">These are general parenting tools, not medical or psychological treatment. If your child's behavior has you worried, consider talking with a professional who can look at your family's specific situation.</p>
+    <p class="disc">Family tools are general parenting tools, not medical or psychological treatment. If your child's behavior has you worried, consider talking with a professional who can look at your family's specific situation. Therapy tools support treatment with a Perspective Behavioral Health clinician and don't replace it. None of these tools is for emergencies: in a crisis, call or text 988, or call 911.</p>
   </footer>
 
 </div>
