@@ -455,6 +455,7 @@ V.setup = () => {
     <div class="sheet stack"><h2 style="display:flex;gap:8px;align-items:center;color:var(--glass)">${ic('shield', 20)} It stays on this phone until you send it</h2>
     <p class="small muted">There’s no account and no server. Your card leaves the phone only when you send it yourself. If the phone is lost or its browser data is cleared, the card is gone, so download a backup now and then.</p></div>
     <div class="warn small"><b>Not for emergencies.</b> Your clinician sees the card only when you send it. In a crisis, call or text 988, or call 911.</div>
+    <a class="btn sec" href="guide.html">How Diary Card works</a>
   </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
   if (p === 1) return head('About you and your sessions') + `
     <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
@@ -546,6 +547,7 @@ V.home = () => {
         <button class="btn sec grow" data-act="openCard" data-v="${dk(start)}">${ic('send', 20)} Send this card</button>
       </div>
       <button class="btn sec" data-act="go" data-to="past">${ic('history', 20)} Past cards</button>
+      <p class="small" style="text-align:center"><a href="guide.html">How Diary Card works</a></p>
       <p class="small muted" style="text-align:center">Not for emergencies. In a crisis, call or text <a href="tel:988">988</a>, or call <a href="tel:911">911</a>.</p>
     </main>`;
 };
@@ -724,6 +726,7 @@ V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Setti
     <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
     <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
     <p class="small muted" id="persistNote">${persistText()}</p></section>
+  <a class="btn sec" href="guide.html">How Diary Card works</a>
   <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete the card and all its data</button>
   <p class="hint">Diary Card is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account and sends nothing by itself: a card leaves the phone only when you send it. Fonts and code are stored on the phone so it works offline.</p>
 </main>`;

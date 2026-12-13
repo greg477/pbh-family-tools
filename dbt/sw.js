@@ -3,10 +3,11 @@
    It never stores or sends anyone's card: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in dbt/ changes. */
-const VERSION = 'dbt-v2';
+const VERSION = 'dbt-v3';
 const ASSETS = [
   './',
   './index.html',
+  './guide.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
