@@ -640,7 +640,7 @@ function reviewData(forSummary) {
    The app writes the text; the family sends it from their own Messages or
    Mail. Nothing goes through a server. Private items are never included,
    even when the private section is unlocked. */
-const PRACTICE_SMS = ''; // the practice's texting number, to prefill setup
+const PRACTICE_SMS = '(402) 986-6250'; // the practice's texting number (Spruce), prefilled in setup
 const lastSent = () => S.sent.length ? S.sent[S.sent.length - 1] : 0;
 const weeklyDue = () => !!(S.setup && S.setup.weekly && addrOk(S.setup.sendBy, S.setup.sendTo)) &&
   Date.now() - (lastSent() || S.setup.created) >= 6 * DAY;
