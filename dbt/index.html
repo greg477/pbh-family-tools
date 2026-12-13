@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diary Card — Clinical Toolbox</title>
+<meta name="description" content="A DBT diary card for your phone. Everything stays on this phone until you send it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EDF0EB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diary Card">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+/* Sage paper, plum ink, sea-glass for skills that helped, carmine only for safety rows.
+   The plum ramp is the 0-5 scale, so a week reads at a glance the way a pencilled card does. */
+:root{--paper:#EDF0EB;--sheet:#FFFFFF;--ink:#1F2A27;--muted:#4D5A55;--line:#D2D9D0;--field:#BCC6BA;
+  --plum:#5A2D5E;--plum-soft:#F1E8F1;--glass:#2B6E61;--glass-soft:#E0F0EB;--carmine:#A3213A;--carmine-soft:#FBE3E7;--amber:#6B4A00;--amber-soft:#FFF6DD;
+  --r1:#F1E8F1;--r2:#DCC4DD;--r3:#BF97C1;--r4:#8F5A92;--r5:#5A2D5E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.top .title{font-weight:700;font-size:16px;flex:1;min-width:0;margin:0}
+.top .meta{font-size:14px;color:var(--muted)}
+.main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:16px}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+h1,h2,h3{margin:0}
+h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
+h2{font-size:19px;line-height:1.25;font-weight:700}
+h3{font-size:16px;line-height:1.3;font-weight:700}
+p{margin:0;line-height:1.5}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.note{background:var(--glass-soft);color:var(--glass);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn b{color:var(--amber)}
+.btn{min-height:52px;border-radius:10px;border:none;background:var(--plum);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:var(--carmine)}
+.btn.grow{flex:1}
+.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:10px;cursor:pointer;padding:0}
+.linkbtn{background:none;border:none;color:var(--plum);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
+.pick[aria-pressed=true]{border-color:var(--plum);background:var(--plum-soft)}
+.pick.chip{border-radius:999px;min-height:44px;font-weight:400}
+.pick.chip[aria-pressed=true]{font-weight:700}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.seg .pick{text-align:center;padding:10px 4px}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--plum)}
+label.check em{font-style:normal;color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lbl{font-size:15px;font-weight:700}
+.hint{font-size:14px;color:var(--muted);line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],textarea,select{font-size:16px;background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+.progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.progress span{height:6px;border-radius:3px;background:var(--line)}
+.progress span.on{background:var(--plum)}
+
+/* The card: the week laid out like the paper form, one row per thing tracked */
+.cardwrap{overflow-x:auto;margin:0 -18px;padding:0 18px;-webkit-overflow-scrolling:touch}
+table.dc{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;width:100%;min-width:340px;table-layout:fixed}
+table.dc col.lab{width:31%}
+table.dc th,table.dc td{padding:0;font-size:14px}
+table.dc thead th{font-weight:700;text-align:center;vertical-align:bottom;padding-bottom:4px;line-height:1.15}
+table.dc thead th .dn{display:block;font-size:16px;font-weight:800}
+table.dc thead th .wd{display:block;font-size:13px;color:var(--muted);font-weight:400}
+table.dc thead th.today .dn{color:#fff;background:var(--plum);border-radius:6px;margin:1px 3px 0}
+table.dc thead th.late .wd{text-decoration:underline dotted 2px;text-underline-offset:3px}
+table.dc tbody th{position:sticky;left:0;z-index:1;background:var(--paper);text-align:left;font-weight:400;padding-right:6px;line-height:1.2;font-size:14px;hyphens:auto;overflow-wrap:anywhere}
+table.dc tr.grp th{font-weight:700;font-size:13px;color:var(--muted);padding:10px 0 2px}
+.c{width:100%;height:34px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.c.e{color:#9AA69F;background:transparent;border:1px dashed var(--field)}
+.c.pre{background:transparent}
+.c.r0{background:var(--sheet);border:1px solid var(--line);color:var(--muted);font-weight:400}
+.c.r1{background:var(--r1)}.c.r2{background:var(--r2)}.c.r3{background:var(--r3)}.c.r4{background:var(--r4);color:#fff}.c.r5{background:var(--r5);color:#fff}
+.c.yes{background:var(--plum);color:#fff}.c.no{background:var(--sheet);border:1px solid var(--line);color:var(--muted);font-weight:400}
+.c.alert{box-shadow:inset 0 0 0 3px var(--carmine)}
+.c.yes.alert{background:var(--carmine);box-shadow:none}
+.c.helped{background:var(--glass);color:#fff}.c.used{background:var(--glass-soft);color:var(--glass)}.c.tried{background:var(--sheet);border:1px solid var(--glass);color:var(--glass)}
+.c.tick{color:var(--glass);font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+
+/* Entering a day */
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.scale button{min-height:46px;border-radius:7px;border:2px solid var(--line);background:var(--sheet);font-weight:700;font-size:17px;cursor:pointer;padding:0}
+.scale button[aria-pressed=true]{border-color:var(--plum)}
+.scale button[aria-pressed=true][data-r="0"]{background:var(--sheet)}
+.scale button[aria-pressed=true][data-r="1"]{background:var(--r1)}.scale button[aria-pressed=true][data-r="2"]{background:var(--r2)}
+.scale button[aria-pressed=true][data-r="3"]{background:var(--r3)}.scale button[aria-pressed=true][data-r="4"]{background:var(--r4);color:#fff}
+.scale button[aria-pressed=true][data-r="5"]{background:var(--r5);color:#fff}
+.item{display:flex;flex-direction:column;gap:6px}
+.item .lbl{display:flex;justify-content:space-between;gap:8px}
+.entry{display:flex;flex-direction:column;gap:14px}
+.entry>h2{border-top:1px solid var(--line);padding-top:16px}
+.entry>h2:first-child{border-top:none;padding-top:0}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ynrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 14px}
+.ynrow .seg{--n:2;width:150px}
+.ynrow .seg .pick{min-height:42px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper output{min-width:34px;text-align:center;font-weight:800;font-size:18px}
+.stepper .btn{width:44px;padding:0}
+.codes .pick{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;font-weight:400}
+.codes .pick b{font-size:18px;text-align:center}
+.codes .pick[aria-pressed=true]{font-weight:700}
+details.mod{background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+details.mod summary{min-height:48px;padding:12px 14px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+details.mod .row{padding:0 12px 12px}
+.daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.daytabs .pick{flex:none;text-align:center;min-width:54px;padding:6px 8px;line-height:1.2}
+.daytabs .pick small{margin:0}
+
+.banner{background:var(--plum);color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn{background:#fff;color:var(--plum)}
+.banner p{font-size:15px}
+.todaybox{display:flex;align-items:center;gap:12px}
+.plan ol{margin:0;padding-left:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.plan li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.plan li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--plum-soft);color:var(--plum);font-weight:800;display:grid;place-items:center}
+.plan li .stack{padding-top:5px}
+.list-plain{margin:0;padding-left:20px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+dialog{border:none;border-radius:12px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(31,42,39,.5)}
+dialog .stack{gap:12px}
+.pinrow input{max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.printonly{display:none}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body,html{background:#fff}
+  .top,.foot,.noprint,.toast{display:none!important}
+  .printonly{display:block}
+  #app{max-width:none}
+  .main{padding:0;gap:10px}
+  .cardwrap{overflow:visible;margin:0;padding:0}
+  table.dc tbody th{background:#fff}
+  table.dc{max-width:820px}
+  table.dc thead th.today .dn{color:inherit;background:none}
+  .sheet{break-inside:avoid;border-color:#bbb}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<noscript><p style="padding:24px">Diary Card needs JavaScript to run.</p></noscript>
+<script>
+'use strict';
+/* Diary Card: a DBT diary card kept on the phone.
+   Data stays in this phone's localStorage. It leaves the phone only when the
+   person sends a card themselves (share sheet, email or print). No server. */
+
+const KEY = 'pbh-dbt-v1';
+const LOCK_AFTER_MS = 5 * 60 * 1000;
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Lucide icons (ISC licence), inlined so the app works offline */
+const ICON = {
+  back: '<path d="m15 18-6-6 6-6"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  trash: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+  life: '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
+
+/* ---------- Clinical content ----------
+   The card follows the standard DBT diary card (Linehan, 1993; 2015):
+   urges rated 0-5, actions yes/no or counts, emotions rated 0-5, the 0-7
+   "used skills" code, and the skills checklist from the back of the card.
+   Skill names follow the DBT Skills Training Handouts (2015); Walking the
+   Middle Path follows DBT for adolescents (Rathus & Miller, 2015). Item
+   wording is ours. The clinician picks what goes on each person's card. */
+const URGES = [['suicide', 'Suicide', true], ['selfharm', 'Self-harm', true], ['use', 'Use alcohol or drugs', false]];
+const ACTS = [
+  ['selfharm', 'Self-harm', 'yn', true], ['drinks', 'Alcohol: drinks', 'n', false], ['drugs', 'Drugs not prescribed', 'yn', false],
+  ['meds', 'Meds as prescribed', 'yn', false], ['lies', 'Lied', 'yn', false]
+];
+const EMOS = [
+  ['misery', 'Emotional misery'], ['physical', 'Physical misery'], ['joy', 'Joy'], ['sad', 'Sadness'], ['shame', 'Shame'],
+  ['anger', 'Anger'], ['fear', 'Fear'], ['guilt', 'Guilt'], ['lonely', 'Loneliness'], ['disgust', 'Disgust'], ['envy', 'Envy or jealousy'], ['love', 'Love']
+];
+const MODS = [
+  { id: 'mind', label: 'Mindfulness', skills: ['Wise mind', 'Observe', 'Describe', 'Participate', 'Nonjudgmental stance', 'One-mindfully', 'Effectively'] },
+  { id: 'dt', label: 'Distress tolerance', skills: ['STOP', 'Pros and cons', 'TIP', 'Distract (ACCEPTS)', 'Self-soothe', 'IMPROVE the moment', 'Radical acceptance', 'Turning the mind', 'Willingness', 'Half-smile, willing hands'] },
+  { id: 'er', label: 'Emotion regulation', skills: ['Check the facts', 'Opposite action', 'Problem solving', 'Accumulate positives', 'Build mastery', 'Cope ahead', 'PLEASE', 'Mindfulness of current emotion'] },
+  { id: 'ie', label: 'Interpersonal effectiveness', skills: ['DEAR MAN', 'GIVE', 'FAST', 'Validation', 'Clarify priorities'] },
+  { id: 'wmp', label: 'Walking the middle path', teen: true, skills: ['Thinking dialectically', 'Validating others', 'Validating myself', 'Positive reinforcement', 'Extinction or shaping'] }
+];
+// The 0-7 code from the front of the card. 5 and 7 are "used them and they helped".
+const USE = [
+  'Didn’t think about or use skills',
+  'Thought about them, didn’t use them, didn’t want to',
+  'Thought about them, didn’t use them, wanted to',
+  'Tried, but couldn’t use them',
+  'Tried, could use them, but they didn’t help',
+  'Tried, could use them, and they helped',
+  'Used them without trying, didn’t help',
+  'Used them without trying, and they helped'
+];
+const USE_SHORT = ['not used', 'not used, didn’t want to', 'not used, wanted to', 'tried, couldn’t', 'used, didn’t help', 'used, helped', 'automatic, didn’t help', 'automatic, helped'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ---------- State ---------- */
+function blank() {
+  return { v: 1, setup: null, urges: ['suicide', 'selfharm', 'use'], custom: [], acts: ['selfharm', 'drinks', 'drugs', 'meds'],
+    emos: ['misery', 'physical', 'joy', 'sad', 'shame', 'anger', 'fear'], mods: ['mind'],
+    plan: { threshold: 4, first: '', coachName: '', coachPhone: '', other: '' },
+    days: {}, weekly: {}, sends: {}, pin: null };
+}
+/* Coerce stored or restored data to the expected types, so a damaged or
+   hand-edited backup can't put markup where the app prints numbers or ids. */
+const ID = /^[a-z0-9]{4,40}$/i;
+const DK = /^\d{4}-\d{2}-\d{2}$/;
+const T = 9e15;
+const num = (v, a, b, d) => { if (v == null || v === '' || typeof v === 'boolean') return d; v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : d; };
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+const obj = (o) => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+const keysIn = (list) => new Set(list.map((x) => x[0]));
+// Same rules as ERP Practice: the address goes into an sms: or mailto: link,
+// so it may hold only characters a phone number or email address can.
+const PRACTICE_SMS = '(402) 986-6250'; // the practice's texting number (Spruce), prefilled in setup
+const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
+const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(String(v).replace(/[\s().\-]/g, ''));
+function clean(x) {
+  x = Object.assign(blank(), x);
+  const s = obj(x.setup);
+  x.setup = x.setup ? { name: str(s.name, 30), age: s.age === 'teen' ? 'teen' : 'adult', clinician: str(s.clinician, 60),
+    sessionDay: num(s.sessionDay, 0, 6, 2), sendHow: ['sms', 'email', 'print'].includes(s.sendHow) ? s.sendHow : 'sms',
+    sendTo: cleanAddr(s.sendTo != null ? s.sendTo : s.email), remind: /^\d{2}:\d{2}$/.test(s.remind) ? s.remind : '20:00', created: num(s.created, 0, T, Date.now()) } : null;
+  const only = (arr, set) => Array.isArray(arr) ? [...new Set(arr.map((v) => str(v, 20)).filter((v) => set.has(v)))] : [];
+  x.urges = only(x.urges, keysIn(URGES)); x.acts = only(x.acts, keysIn(ACTS)); x.emos = only(x.emos, keysIn(EMOS));
+  x.mods = only(x.mods, new Set(MODS.map((m) => m.id)));
+  x.custom = (Array.isArray(x.custom) ? x.custom : []).filter((c) => c && ID.test(c.id)).slice(0, 4).map((c) => ({ id: c.id, label: str(c.label, 40) }));
+  const p = obj(x.plan);
+  x.plan = { threshold: num(p.threshold, 1, 5, 4), first: str(p.first, 300), coachName: str(p.coachName, 60), coachPhone: str(p.coachPhone, 30).replace(/[^0-9+()\-. ]/g, ''), other: str(p.other, 300) };
+  const days = {};
+  const cIds = new Set(x.custom.map((c) => c.id));
+  Object.entries(obj(x.days)).forEach(([k, e]) => {
+    if (!DK.test(k)) return; e = obj(e);
+    const r5 = (o, set) => { const out = {}; Object.entries(obj(o)).forEach(([kk, v]) => { if (set.has(kk)) { const n = num(v, 0, 5, null); if (n != null) out[kk] = n; } }); return out; };
+    const a = {}; Object.entries(obj(e.a)).forEach(([kk, v]) => { const def = ACTS.find((q) => q[0] === kk); if (!def) return; if (def[2] === 'n') { const n = num(v, 0, 99, null); if (n != null) a[kk] = n; } else if (typeof v === 'boolean') a[kk] = v; });
+    const c = {}; Object.entries(obj(e.c)).forEach(([kk, v]) => { if (!cIds.has(kk)) return; v = obj(v); c[kk] = { u: num(v.u, 0, 5, null), did: typeof v.did === 'boolean' ? v.did : null }; });
+    const allSkills = new Set(MODS.flatMap((m) => m.skills.map((_, i) => m.id + ':' + i)));
+    days[k] = { at: num(e.at, 0, T, 0), edited: num(e.edited, 0, T, 0), u: r5(e.u, keysIn(URGES)), e: r5(e.e, keysIn(EMOS)), a, c,
+      use: num(e.use, 0, 7, null), sk: Array.isArray(e.sk) ? e.sk.map((v) => str(v, 12)).filter((v) => allSkills.has(v)) : [], note: str(e.note, 400) };
+  });
+  x.days = days;
+  const weekly = {}; Object.entries(obj(x.weekly)).forEach(([k, w]) => { if (DK.test(k)) { w = obj(w); weekly[k] = { quit: num(w.quit, 0, 5, null), note: str(w.note, 500) }; } }); x.weekly = weekly;
+  const sends = {}; Object.entries(obj(x.sends)).forEach(([k, w]) => { if (DK.test(k)) { w = obj(w); sends[k] = { at: num(w.at, 0, T, 0), how: str(w.how, 10) }; } }); x.sends = sends;
+  x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  if (x.setup && x.setup.sendHow === 'sms' && !x.setup.sendTo) x.setup.sendTo = PRACTICE_SMS;
+  x.v = 1;
+  return x;
+}
+function load() {
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) return clean(raw); } catch (e) { /* fresh start */ }
+  return blank();
+}
+let S = load();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
+}
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+
+const ui = { view: 'home', part: 0, draft: null, editing: false, locked: !!S.pin, hiddenAt: 0, card: null, day: null, planFrom: null, refocus: null };
+
+/* ---------- Dates ----------
+   A card runs for 7 days starting on the session day, so the day before the
+   next session is its last row. Day keys are local dates, YYYY-MM-DD. */
+const pad = (n) => String(n).padStart(2, '0');
+const dk = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fromDk = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const midnight = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+function cardStart(t = Date.now()) {
+  const d = new Date(midnight(t));
+  const back = (d.getDay() - S.setup.sessionDay + 7) % 7;
+  d.setDate(d.getDate() - back); return d.getTime();
+}
+const cardDays = (start) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtShort = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const fmtTime = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const range = (start) => fmtShort(start) + ' to ' + fmtShort(addDays(start, 6));
+const setupDay = () => midnight(S.setup.created);
+// Days that count: on or after setup, and not in the future.
+const counted = (t) => t >= setupDay() && t <= Date.now();
+// A row counts as filled in later if it was first saved after 6 a.m. the next day.
+// Paper cards hide back-filling (Stone et al., 2002); here it is shown, without blame.
+const isLate = (k, e) => !!e && e.at > addDays(fromDk(k), 1) + 6 * 3600000;
+
+/* The send is due from 5 p.m. on the card's last day (the evening before the
+   session) until two days after, unless that card was already sent. */
+function dueCard(now = Date.now()) {
+  if (!S.setup) return null;
+  const cur = cardStart(now);
+  for (const s of [cur, addDays(cur, -7)]) {
+    const from = addDays(s, 6) + 17 * 3600000, till = addDays(s, 9);
+    if (now >= from && now < till && !S.sends[dk(s)] && addDays(s, 7) > S.setup.created) return s;
+  }
+  return null;
+}
+
+/* ---------- Toast and dialog ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+let dlgResolve = null;
+function ask({ title, body, ok, cancel = 'Cancel', danger = false, input = null }) {
+  dlg.innerHTML = `<form method="dialog" class="stack">
+    <h2 id="dlgTitle">${esc(title)}</h2>
+    ${body ? `<p class="muted">${body}</p>` : ''}
+    ${input ? `<div class="field"><label for="dlgIn">${esc(input.label)}</label><input id="dlgIn" type="${input.type || 'text'}" inputmode="${input.mode || 'text'}" autocomplete="off" maxlength="${input.max || 80}"></div>` : ''}
+    <div class="row" style="justify-content:flex-end">
+      ${cancel ? `<button type="button" class="btn sec small" data-dlg="0">${esc(cancel)}</button>` : ''}
+      <button type="submit" class="btn small ${danger ? 'danger' : ''}" data-dlg="1">${esc(ok)}</button>
+    </div></form>`;
+  return new Promise((res) => {
+    dlgResolve = res; dlg.showModal();
+    const f = dlg.querySelector(input ? '#dlgIn' : '[data-dlg="0"]') || dlg.querySelector('[data-dlg="1"]'); if (f) f.focus();
+  });
+}
+dlg.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dlg]'); if (!b) return;
+  e.preventDefault();
+  const yes = b.dataset.dlg === '1', inp = dlg.querySelector('#dlgIn');
+  dlg.close(); if (dlgResolve) { dlgResolve(yes ? (inp ? inp.value : true) : null); dlgResolve = null; }
+});
+dlg.addEventListener('cancel', () => { if (dlgResolve) { dlgResolve(null); dlgResolve = null; } });
+
+/* ---------- Shared pieces ---------- */
+function bar(title, { back = 'home', meta = '', right = '' } = {}) {
+  return `<header class="top">
+    ${back ? `<button class="iconbtn" data-act="go" data-to="${back}" aria-label="Back">${ic('back')}</button>` : '<span style="width:8px"></span>'}
+    <div class="title">${esc(title)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${right}</header>`;
+}
+const progress = (n, at) => `<div class="progress" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="${i <= at ? 'on' : ''}"></span>`).join('')}</div>`;
+const pick = (act, val, label, on, cls = '', extra = '') => `<button type="button" class="pick ${cls}" aria-pressed="${on ? 'true' : 'false'}" data-act="${act}" data-v="${esc(val)}"${extra}>${label}</button>`;
+function scale(act, key, label, val, idp) {
+  const id = 'l-' + idp;
+  return `<div class="item"><span class="lbl" id="${id}"><span>${esc(label)}</span><span class="muted" style="font-weight:400">${val == null ? 'not rated' : val + ' of 5'}</span></span>
+    <div class="scale" role="group" aria-labelledby="${id}">${[0, 1, 2, 3, 4, 5].map((n) => `<button type="button" data-act="${act}" data-v="${esc(key)}:${n}" data-r="${n}" aria-pressed="${val === n}" aria-label="${n}">${n}</button>`).join('')}</div></div>`;
+}
+function yn(act, key, label, val) {
+  const id = 'yn-' + key;
+  return `<div class="ynrow"><span class="lbl" id="${id}" style="font-weight:700">${esc(label)}</span><div class="seg" role="group" aria-labelledby="${id}">
+    ${pick(act, key + ':1', 'Yes', val === true)}${pick(act, key + ':0', 'No', val === false)}</div></div>`;
+}
+const modsOn = () => MODS.filter((m) => S.mods.includes(m.id));
+const skillName = (id) => { const [m, i] = id.split(':'); const M = MODS.find((x) => x.id === m); return M ? M.skills[+i] : ''; };
+
+/* The rows of this person's card, in the order of the paper form */
+function rows() {
+  const out = [];
+  if (S.urges.length || S.custom.length) out.push({ g: 'Urges, 0 to 5' });
+  URGES.filter((u) => S.urges.includes(u[0])).forEach(([k, l, safety]) => out.push({ k: 'u:' + k, label: l, type: 'r5', safety, get: (e) => e.u[k] }));
+  S.custom.forEach((c) => out.push({ k: 'cu:' + c.id, label: c.label, type: 'r5', get: (e) => (e.c[c.id] || {}).u }));
+  if (S.acts.length || S.custom.length) out.push({ g: 'Did it' });
+  ACTS.filter((a) => S.acts.includes(a[0])).forEach(([k, l, t, safety]) => out.push({ k: 'a:' + k, label: l, type: t, safety, get: (e) => e.a[k] }));
+  S.custom.forEach((c) => out.push({ k: 'cd:' + c.id, label: c.label, type: 'yn', get: (e) => (e.c[c.id] || {}).did }));
+  if (S.emos.length) out.push({ g: 'Emotions, 0 to 5' });
+  EMOS.filter((m) => S.emos.includes(m[0])).forEach(([k, l]) => out.push({ k: 'e:' + k, label: l, type: 'r5', get: (e) => e.e[k] }));
+  out.push({ g: 'Skills' });
+  out.push({ k: 'use', label: 'Used skills, 0 to 7', type: 'use', get: (e) => e.use });
+  return out;
+}
+function cell(r, e, pre) {
+  if (pre && !e) return `<span class="c pre"><span class="vh">before setup</span></span>`;
+  const v = e ? r.get(e) : undefined;
+  if (v == null) return `<span class="c e"><span aria-hidden="true">·</span><span class="vh">${e ? 'not answered' : 'not filled in'}</span></span>`;
+  const hot = r.safety && r.type === 'r5' && v >= S.plan.threshold;
+  if (r.type === 'r5') return `<span class="c r${v} ${hot ? 'alert' : ''}">${v}</span>`;
+  if (r.type === 'yn') return `<span class="c ${v ? 'yes' : 'no'} ${v && r.safety ? 'alert' : ''}">${v ? 'Y' : 'N'}</span>`;
+  if (r.type === 'n') return `<span class="c ${v > 0 ? 'r2' : 'r0'}">${v}</span>`;
+  const cls = v === 5 || v === 7 ? 'helped' : v === 4 || v === 6 ? 'used' : v === 3 ? 'tried' : 'r0';
+  return `<span class="c ${cls}"><span aria-hidden="true">${v}</span><span class="vh">${v}, ${esc(USE_SHORT[v])}</span></span>`;
+}
+function cardTable(start, { tap = false } = {}) {
+  const days = cardDays(start), today = dk(Date.now());
+  const head = days.map((t) => { const k = dk(t), e = S.days[k];
+    const inner = `<span class="wd">${new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</span><span class="dn">${new Date(t).getDate()}</span>`;
+    return `<th scope="col" class="${k === today ? 'today' : ''} ${isLate(k, e) ? 'late' : ''}" abbr="${esc(fmtDay(t))}">${tap && t <= Date.now() ? `<button type="button" class="linkbtn" style="text-decoration:none;color:inherit;min-height:44px;padding:0;width:100%" data-act="openDay" data-v="${k}" aria-label="Fill in ${esc(fmtDay(t))}">${inner}</button>` : inner}${isLate(k, e) ? '<span class="vh">, filled in later</span>' : ''}</th>`; }).join('');
+  const body = rows().map((r) => r.g ? `<tr class="grp"><th colspan="8" scope="colgroup">${esc(r.g)}</th></tr>`
+    : `<tr><th scope="row">${esc(r.label)}</th>${days.map((t) => `<td>${cell(r, S.days[dk(t)], t < setupDay())}</td>`).join('')}</tr>`).join('');
+  return `<div class="cardwrap" tabindex="0" role="region" aria-label="Diary card, ${esc(range(start))}"><table class="dc">
+    <colgroup><col class="lab">${'<col>'.repeat(7)}</colgroup><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+const legend = () => `<div class="legend" aria-hidden="true"><span><i style="background:var(--r1)"></i><i style="background:var(--r3)"></i><i style="background:var(--r5)"></i>0 to 5</span>
+  <span><i style="background:var(--glass)"></i>skills helped</span><span><i style="box-shadow:inset 0 0 0 3px var(--carmine)"></i>at or above your plan’s level</span>
+  <span><u style="text-decoration:underline dotted 2px">Mo</u> filled in later</span></div>`;
+
+/* ---------- Views ---------- */
+const V = {};
+
+V.setup = () => {
+  const p = ui.part, N = 5, ed = ui.editing;
+  const head = (t, meta) => `${bar(ed ? 'Edit the card' : 'Setup', { back: ed ? 'settings' : 'setupBack', meta: ed ? '' : `Part ${p} of ${N}` })}<main class="main">${ed ? '' : progress(N, p - 1)}<h1 tabindex="-1">${t}</h1>`;
+  const foot = (label, act = 'setupNext') => `</main><footer class="foot">${!ed && p > 1 ? '<button class="btn sec" data-act="setupBack">Back</button>' : ''}<button class="btn grow" data-act="${ed ? 'editDone' : act}">${ed ? 'Done' : label}</button></footer>`;
+  const st = ui.draft || (ui.draft = S.setup ? Object.assign({}, S.setup) : { name: '', age: 'adult', clinician: '', sessionDay: 2, sendHow: 'sms', sendTo: PRACTICE_SMS, remind: '20:00' });
+  if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--plum)">${ic('grid', 44)}<span class="small muted" style="line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
+    <h1 tabindex="-1">Your diary card, one row a day</h1>
+    <p class="muted">Each evening, rate your urges and emotions, mark what you did, and note which skills you used. Before each session, send the week’s card to your clinician so you can start where it matters.</p>
+    <p class="muted">Set it up together in a session with your clinician. It takes about 10 minutes.</p>
+    <div class="sheet stack"><h2 style="display:flex;gap:8px;align-items:center;color:var(--glass)">${ic('shield', 20)} It stays on this phone until you send it</h2>
+    <p class="small muted">There’s no account and no server. Your card leaves the phone only when you send it yourself. If the phone is lost or its browser data is cleared, the card is gone, so download a backup now and then.</p></div>
+    <div class="warn small"><b>Not for emergencies.</b> Your clinician sees the card only when you send it. In a crisis, call or text 988, or call 911.</div>
+    <a class="btn sec" href="guide.html">How Diary Card works</a>
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
+  if (p === 1) return head('About you and your sessions') + `
+    <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
+    <div class="field"><span class="lbl" id="ageL">Age</span><div class="seg" style="--n:2" role="group" aria-labelledby="ageL">
+      ${pick('setAge', 'adult', '18 or older', st.age === 'adult')}${pick('setAge', 'teen', 'Under 18', st.age === 'teen')}</div>
+      ${st.age === 'teen' ? '<p class="hint">Your card goes to your clinician, not to your parents. Your clinician will explain when they would need to tell a parent.</p>' : ''}</div>
+    <div class="field"><label for="cl">Your clinician’s name</label><input id="cl" type="text" autocomplete="off" maxlength="60" value="${esc(st.clinician)}" data-bind="d.clinician" placeholder="e.g. Dr. Rivera"></div>
+    <div class="field"><label for="sd">Your usual session day</label>
+      <select id="sd" data-bind="d.sessionDay" data-num="1">${WEEKDAYS.map((w, i) => `<option value="${i}" ${+st.sessionDay === i ? 'selected' : ''}>${w}</option>`).join('')}</select>
+      <p class="hint">Each card starts on your session day and ends the day before the next one. You’ll be asked to send it the evening before.</p></div>` + foot('Next');
+  if (p === 2) return head('What goes on the card') + `
+    <p class="muted">Pick with your clinician. Track what treatment is aiming at, and keep the card short enough to fill in every day.</p>
+    <section class="stack" aria-labelledby="uH"><h2 id="uH">Urges</h2>
+      ${URGES.map(([k, l]) => `<label class="check"><input type="checkbox" data-act="toggleList" data-v="urges:${k}" ${S.urges.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</section>
+    <section class="stack" aria-labelledby="aH"><h2 id="aH">Actions</h2>
+      ${ACTS.map(([k, l]) => `<label class="check"><input type="checkbox" data-act="toggleList" data-v="acts:${k}" ${S.acts.includes(k) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</section>
+    <section class="stack" aria-labelledby="tH"><h2 id="tH">Other target behaviors</h2>
+      <p class="hint">Something treatment is targeting, such as bingeing, skipping school or a rage outburst. Each gets an urge rating and a yes or no. Up to 4.</p>
+      ${S.custom.map((c) => `<div class="sheet" style="display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px"><span style="flex:1">${esc(c.label)}</span>
+        <button type="button" class="iconbtn" data-act="removeCustom" data-v="${c.id}" aria-label="Remove ${esc(c.label)}" style="color:var(--carmine)">${ic('x', 20)}</button></div>`).join('')}
+      ${S.custom.length < 4 ? `<form class="field" data-form="addCustom"><label for="newT" class="vh">Add a target behavior</label><div style="display:flex;gap:8px">
+        <input id="newT" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Bingeing" style="flex:1;min-width:0">
+        <button class="btn" type="submit" style="min-height:48px">${ic('plus', 18)} Add</button></div></form>` : ''}</section>
+    <section class="stack" aria-labelledby="eH"><h2 id="eH">Emotions</h2><p class="hint">Seven or fewer keeps the card quick. ${S.emos.length} picked.</p>
+      <div class="row">${EMOS.map(([k, l]) => pick('toggleList', 'emos:' + k, esc(l), S.emos.includes(k), 'chip')).join('')}</div></section>` + foot('Next');
+  if (p === 3) return head('Skills taught so far') + `
+    <p class="muted">Turn on each module once it’s been taught. Its skills then appear on the back of the card. Your clinician can add modules later in Settings.</p>
+    <div class="stack">${MODS.filter((m) => !m.teen || st.age === 'teen' || S.mods.includes(m.id)).map((m) => pick('toggleList', 'mods:' + m.id, `${esc(m.label)}<small>${esc(m.skills.join(', '))}</small>`, S.mods.includes(m.id))).join('')}</div>` + foot('Next');
+  if (p === 4) return head('Your plan for high urges') + `
+    <p class="muted">Write this with your clinician. It shows when you rate a suicide or self-harm urge at or above the level below, or mark self-harm, and any time you open it from the home screen.</p>
+    <div class="field"><span class="lbl" id="thL">Show the plan when an urge is at least</span><div class="seg" style="--n:5" role="group" aria-labelledby="thL">
+      ${[1, 2, 3, 4, 5].map((n) => pick('setThreshold', n, String(n), S.plan.threshold === n)).join('')}</div></div>
+    <div class="field"><label for="pf">Skills to try first</label><textarea id="pf" maxlength="300" data-bind="s.plan.first" placeholder="e.g. TIP: cold water on my face. Then paced breathing for 5 minutes.">${esc(S.plan.first)}</textarea></div>
+    <div class="field"><label for="pcn">Who to call for skills coaching</label><input id="pcn" type="text" maxlength="60" value="${esc(S.plan.coachName)}" data-bind="s.plan.coachName" placeholder="e.g. Dr. Rivera, coaching line"></div>
+    <div class="field"><label for="pcp">Their number</label><input id="pcp" type="tel" maxlength="30" value="${esc(S.plan.coachPhone)}" data-bind="s.plan.coachPhone" autocomplete="off"></div>
+    <div class="field"><label for="po">Other people or places that help</label><textarea id="po" maxlength="300" data-bind="s.plan.other">${esc(S.plan.other)}</textarea></div>
+    <p class="hint">988 and 911 are always on the plan.</p>` + foot('Next');
+  return head('Sending your card') + `
+    <p class="muted">The evening before each session, the app gets the week’s card ready. You send it yourself with one tap, the same way ERP Practice sends its weekly log. The app never sends anything on its own.</p>
+    <div class="field"><span class="lbl" id="shL">Send it by</span><div class="seg" style="--n:3" role="group" aria-labelledby="shL">
+      ${pick('setHow', 'sms', 'Text', st.sendHow === 'sms')}${pick('setHow', 'email', 'Email', st.sendHow === 'email')}${pick('setHow', 'print', 'Print', st.sendHow === 'print')}</div></div>
+    ${st.sendHow === 'print' ? '<p class="hint">You’ll print the card or save it as a PDF and bring or upload it.</p>'
+      : `<div class="field"><label for="sto">${st.sendHow === 'email' ? 'Clinician’s email' : 'Practice’s texting number'}</label>
+      <input id="sto" type="${st.sendHow === 'email' ? 'email' : 'tel'}" maxlength="80" autocomplete="off" value="${esc(st.sendTo)}" data-bind="d.sendTo">
+      <p class="hint">${st.sendHow === 'email' ? 'Regular email isn’t as private as the practice’s texting line. Use it only if you and your clinician have agreed to.' : 'This is the practice’s secure texting line. The text goes from your own Messages app.'}</p></div>`}
+    <div class="field"><label for="rt">Daily reminder time</label><input id="rt" type="time" value="${esc(st.remind)}" data-bind="d.remind">
+      <p class="hint">Web apps can’t reliably remind you on their own, so this adds two repeating reminders to your phone’s calendar: one each evening, and one the evening before your session. They say only “Diary card”.</p>
+      <button type="button" class="btn sec" data-act="ics">${ic('calendar', 18)} Add reminders to my calendar</button></div>
+    <div class="sheet stack"><h2>Keep it on the Home Screen</h2>
+      <p class="small"><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen. <b>Android:</b> in Chrome, tap the menu, then Install app.</p>
+      <p class="small muted" id="persistNote">${persistText()}</p></div>` + foot('Start my card', 'setupDone');
+};
+let persistState = 'unknown';
+function persistText() {
+  if (persistState === 'yes') return 'This browser has agreed to keep the card unless you clear it yourself.';
+  if (persistState === 'no') return 'This browser hasn’t promised to keep the card yet. Adding it to the Home Screen and using it daily helps. Download a backup now and then.';
+  return 'Checking whether this browser will keep the card…';
+}
+async function askPersist() {
+  try { persistState = navigator.storage && navigator.storage.persist && ((await navigator.storage.persisted()) || (await navigator.storage.persist())) ? 'yes' : 'no'; }
+  catch (e) { persistState = 'no'; }
+  const n = document.getElementById('persistNote'); if (n) n.textContent = persistText();
+}
+
+V.home = () => {
+  const now = Date.now(), start = cardStart(now), tk = dk(now), te = S.days[tk];
+  const due = dueCard(now);
+  const yk = dk(addDays(midnight(now), -1)), ye = S.days[yk];
+  const filled = cardDays(start).filter((t) => S.days[dk(t)]).length;
+  const elapsed = cardDays(start).filter((t) => counted(t) || S.days[dk(t)]).length;
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+      ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
+      <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
+    <main class="main">
+      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:17px">Time to send your card</h2>
+        <p>The card for ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}. Two quick questions, then send.</p>
+        <button class="btn" data-act="openCard" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
+      <section class="sheet todaybox" aria-label="Today">
+        <div style="flex:1"><h2>${te ? 'Today is filled in' : 'Fill in today'}</h2><p class="small muted">${te ? 'Saved at ' + esc(fmtTime(te.edited || te.at)) + '. You can change it until tomorrow.' : esc(fmtDay(now)) + '. About 2 minutes.'}</p>
+        ${!ye && fromDk(yk) >= setupDay() && cardDays(start).some((t) => dk(t) === yk) ? `<button class="linkbtn" data-act="openDay" data-v="${yk}">Yesterday isn’t filled in</button>` : ''}</div>
+        <button class="btn ${te ? 'sec small' : ''}" data-act="openDay" data-v="${tk}">${te ? ic('pencil', 18) + ' Edit' : 'Fill in'}</button></section>
+      <section class="stack" aria-labelledby="cH">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="cH">This week’s card</h2><span class="small muted">${filled} of ${elapsed} day${elapsed === 1 ? '' : 's'} filled in</span></div>
+        <p class="small muted">${esc(range(start))}. Tap a day to fill it in.</p>
+        ${cardTable(start, { tap: true })}${legend()}
+      </section>
+      <div class="row">
+        <button class="btn sec grow" data-act="go" data-to="plan">${ic('life', 20)} High urges plan</button>
+        <button class="btn sec grow" data-act="openCard" data-v="${dk(start)}">${ic('send', 20)} Send this card</button>
+      </div>
+      <button class="btn sec" data-act="go" data-to="past">${ic('history', 20)} Past cards</button>
+      <p class="small" style="text-align:center"><a href="guide.html">How Diary Card works</a></p>
+      <p class="small muted" style="text-align:center">Not for emergencies. In a crisis, call or text <a href="tel:988">988</a>, or call <a href="tel:911">911</a>.</p>
+    </main>`;
+};
+
+V.day = () => {
+  const k = ui.day, d = ui.draft, t = fromDk(k), start = cardStart(t);
+  const late = !S.days[k] && Date.now() > addDays(t, 1) + 6 * 3600000, isToday = k === dk(Date.now());
+  const tabs = cardDays(cardStart(Date.now())).concat(cardDays(addDays(cardStart(Date.now()), -7))).filter((x) => x <= Date.now() && (x >= setupDay() || S.days[dk(x)])).sort((a, b) => b - a).slice(0, 8);
+  return `${bar(fmtDay(t), { meta: S.days[k] ? 'Editing' : '' })}<main class="main">
+    <nav class="daytabs" aria-label="Pick a day">${tabs.map((x) => pick('switchDay', dk(x), `${new Date(x).toLocaleDateString(undefined, { weekday: 'short' })}<small>${new Date(x).getDate()}</small>`, dk(x) === k, '', S.days[dk(x)] ? '' : ' style="border-style:dashed"')).join('')}</nav>
+    <h1 tabindex="-1" class="vh">Diary card for ${esc(fmtDay(t))}</h1>
+    ${late ? '<div class="warn small"><b>Filling in an earlier day.</b> That’s fine. The card will show it was filled in later, so your clinician knows it’s from memory.</div>' : ''}
+    <div class="entry">
+      ${S.urges.length || S.custom.length ? `<h2>Urges</h2><div class="ends"><span>0 none</span><span>5 strongest</span></div>
+        ${URGES.filter((u) => S.urges.includes(u[0])).map(([kk, l]) => scale('rateU', kk, l, d.u[kk], 'u' + kk)).join('')}
+        ${S.custom.map((c) => scale('rateCU', c.id, c.label, (d.c[c.id] || {}).u, 'cu' + c.id)).join('')}` : ''}
+      ${S.acts.length || S.custom.length ? `<h2>What you did ${isToday ? 'today' : 'that day'}</h2>
+        ${ACTS.filter((a) => S.acts.includes(a[0])).map(([kk, l, type]) => type === 'n'
+          ? `<div class="ynrow"><span class="lbl" id="n-${kk}" style="font-weight:700">${esc(l)}${d.a[kk] == null ? '<span class="hint" style="display:block;font-weight:400">Tap − for none</span>' : ''}</span><div class="stepper" role="group" aria-labelledby="n-${kk}">
+              <button type="button" class="btn sec small" data-act="countA" data-v="${kk}:-1" aria-label="One fewer">−</button><output aria-live="polite">${d.a[kk] == null ? '–' : d.a[kk]}</output>
+              <button type="button" class="btn sec small" data-act="countA" data-v="${kk}:1" aria-label="One more">+</button></div></div>`
+          : yn('setA', kk, l, d.a[kk])).join('')}
+        ${S.custom.map((c) => yn('setCD', c.id, c.label, (d.c[c.id] || {}).did)).join('')}` : ''}
+      ${S.emos.length ? `<h2>Emotions</h2><p class="hint" style="margin-top:-8px">The strongest each one got ${isToday ? 'today' : 'that day'}.</p><div class="ends"><span>0 none</span><span>5 strongest</span></div>
+        ${EMOS.filter((m) => S.emos.includes(m[0])).map(([kk, l]) => scale('rateE', kk, l, d.e[kk], 'e' + kk)).join('')}` : ''}
+      <h2 id="useH">Skills ${isToday ? 'today' : 'that day'}</h2>
+      <div class="stack codes" role="group" aria-labelledby="useH">${USE.map((l, i) => pick('setUse', i, `<b>${i}</b><span>${esc(l)}</span>`, d.use === i)).join('')}</div>
+      ${modsOn().length ? `<div class="stack"><span class="lbl">Which skills did you use?</span>
+        ${modsOn().map((m) => { const n = d.sk.filter((s) => s.startsWith(m.id + ':')).length;
+          const open = d.open && m.id in d.open ? d.open[m.id] : n > 0;
+          return `<details class="mod" ${open ? 'open' : ''} data-mod="${m.id}"><summary><span>${esc(m.label)}</span><span class="muted" style="font-weight:400">${n ? n + ' used' : ''}</span></summary>
+          <div class="row">${m.skills.map((s, i) => pick('toggleSkill', m.id + ':' + i, esc(s), d.sk.includes(m.id + ':' + i), 'chip')).join('')}</div></details>`; }).join('')}</div>` : ''}
+      <div class="field"><label for="dn">Note for your clinician (optional)</label><textarea id="dn" maxlength="400" data-bind="d.note" placeholder="e.g. Hard call with my sister; used TIP after">${esc(d.note)}</textarea></div>
+    </div>
+  </main><footer class="foot"><button class="btn grow" data-act="daySave">Save ${esc(new Date(t).toLocaleDateString(undefined, { weekday: 'long' }))}</button></footer>`;
+};
+
+V.plan = () => {
+  const p = S.plan, fromSave = ui.planFrom === 'save';
+  return `${bar('High urges plan')}<main class="main plan">
+    <h1 tabindex="-1">${fromSave ? 'You rated urges high today' : 'When urges are high'}</h1>
+    ${fromSave ? `<p class="muted">Thank you for writing it down honestly. ${esc(S.setup.clinician || 'Your clinician')} sees the card only when you send it, so if you need help before then, use your plan now.</p>` : `<p class="muted">Your clinician sees the card only when you send it. If you need help before then, use this plan.</p>`}
+    <ol>
+      ${p.first ? `<li><div class="stack"><h2>Try your skills</h2><p>${esc(p.first)}</p></div></li>` : ''}
+      ${p.coachPhone ? `<li><div class="stack"><h2>Call for coaching</h2><p class="muted">${esc(p.coachName || 'Your coaching number')}</p><a class="btn" href="tel:${esc(p.coachPhone.replace(/[^0-9+]/g, ''))}">${ic('phone', 18)} Call ${esc(p.coachPhone)}</a></div></li>` : ''}
+      ${p.other ? `<li><div class="stack"><h2>Reach out</h2><p>${esc(p.other)}</p></div></li>` : ''}
+      <li><div class="stack"><h2>Call or text 988</h2><p class="muted">The Suicide and Crisis Lifeline, any time, day or night.</p><div class="row"><a class="btn grow" href="tel:988">${ic('phone', 18)} Call 988</a><a class="btn sec grow" href="sms:988">Text 988</a></div></div></li>
+      <li><div class="stack"><h2>If you’re in danger right now</h2><p class="muted">Call 911 or go to the nearest emergency room.</p><a class="btn danger" href="tel:911">${ic('phone', 18)} Call 911</a></div></li>
+    </ol>
+    ${!p.first && !p.coachPhone ? '<p class="hint">Your clinician can add your skills and coaching number in Settings.</p>' : ''}
+  </main><footer class="foot"><button class="btn sec grow" data-act="go" data-to="home">Back to my card</button></footer>`;
+};
+
+/* Numbers that go at the top of a sent card */
+function cardFacts(start) {
+  const days = cardDays(start).filter((t) => counted(t) || dk(t) in S.days);
+  const keys = days.map(dk), entries = keys.map((k) => S.days[k]);
+  const filled = entries.filter(Boolean).length, late = keys.filter((k) => isLate(k, S.days[k])).length;
+  const flags = [];
+  const hi = (pred) => keys.filter((k) => S.days[k] && pred(S.days[k])).map((k) => fmtDay(fromDk(k)));
+  URGES.filter(([k, , safety]) => safety && S.urges.includes(k)).forEach(([k, l]) => { const d = hi((e) => e.u[k] != null && e.u[k] >= S.plan.threshold); if (d.length) flags.push(`${l} urge ${S.plan.threshold} or higher: ${d.join(', ')}`); });
+  if (S.acts.includes('selfharm')) { const d = hi((e) => e.a.selfharm === true); if (d.length) flags.push('Self-harm marked: ' + d.join(', ')); }
+  S.custom.forEach((c) => { const d = hi((e) => (e.c[c.id] || {}).did === true); if (d.length) flags.push(c.label + ' marked: ' + d.join(', ')); });
+  const helped = entries.filter((e) => e && (e.use === 5 || e.use === 7)).length;
+  const used = new Map(); entries.forEach((e) => e && e.sk.forEach((s) => used.set(s, (used.get(s) || 0) + 1)));
+  return { keys, filled, late, flags, helped, used, total: keys.length };
+}
+function cardText(start) {
+  const f = cardFacts(start), w = S.weekly[dk(start)] || {};
+  const L = [`DBT diary card: ${S.setup.name}`, range(start) + ', ' + new Date(start).getFullYear(), ''];
+  L.push(`Filled in: ${f.filled} of ${f.total} days${f.late ? ` (${f.late} filled in later)` : ''}`);
+  if (w.quit != null) L.push(`Urge to quit therapy this week: ${w.quit} of 5`);
+  L.push(`Days skills were used and helped: ${f.helped}`);
+  f.flags.forEach((x) => L.push('! ' + x));
+  if (w.note) L.push('', 'Before session: ' + w.note);
+  L.push('', 'Urges and emotions are 0 to 5. Skills code is 0 to 7.');
+  f.keys.forEach((k) => {
+    const e = S.days[k]; L.push('', fmtDay(fromDk(k)) + (e ? (isLate(k, e) ? ' (filled in later)' : '') : ': not filled in'));
+    if (!e) return;
+    const val = (v) => v == null ? '–' : v;
+    const yesno = (v) => v == null ? '–' : v ? 'yes' : 'no';
+    const u = URGES.filter((x) => S.urges.includes(x[0])).map(([kk, l]) => `${l.toLowerCase()} ${val(e.u[kk])}`).concat(S.custom.map((c) => `${c.label.toLowerCase()} ${val((e.c[c.id] || {}).u)}`));
+    if (u.length) L.push('  Urges: ' + u.join(', '));
+    const a = ACTS.filter((x) => S.acts.includes(x[0])).map(([kk, l, t]) => `${l.toLowerCase()} ${t === 'n' ? val(e.a[kk]) : yesno(e.a[kk])}`).concat(S.custom.map((c) => `${c.label.toLowerCase()} ${yesno((e.c[c.id] || {}).did)}`));
+    if (a.length) L.push('  Did: ' + a.join(', '));
+    const em = EMOS.filter((x) => S.emos.includes(x[0])).map(([kk, l]) => `${l.toLowerCase()} ${val(e.e[kk])}`);
+    if (em.length) L.push('  Emotions: ' + em.join(', '));
+    L.push('  Skills: ' + (e.use == null ? '–' : `${e.use} (${USE_SHORT[e.use]})`) + (e.sk.length ? ': ' + e.sk.map(skillName).join(', ') : ''));
+    if (e.note) L.push('  Note: ' + e.note);
+  });
+  L.push('', 'Sent from Diary Card, Clinical Toolbox, Perspective Behavioral Health.');
+  return L.join('\n');
+}
+
+/* The text that goes in the message: one line per row, Monday to Sunday style,
+   short enough for a text. The full card, with skills and notes by day, is the PDF. */
+function cardShort(start) {
+  const f = cardFacts(start), w = S.weekly[dk(start)] || {};
+  const days = cardDays(start);
+  const line = (r) => r.label + ': ' + days.map((t) => { const e = S.days[dk(t)]; const v = e ? r.get(e) : null; return v == null ? '-' : r.type === 'yn' ? (v ? 'Y' : 'N') : v; }).join(' ');
+  const L = [`DBT diary card${S.setup.clinician ? ' for ' + S.setup.clinician : ''}`, `Client: ${S.setup.name}`, range(start) + ', ' + new Date(start).getFullYear(),
+    `Filled in ${f.filled} of ${f.total} days${f.late ? ` (${f.late} later from memory)` : ''}`];
+  if (w.quit != null) L.push(`Urge to quit therapy: ${w.quit}/5`);
+  if (f.flags.length) L.push('FLAGS: ' + f.flags.join('; '));
+  L.push('', 'Days ' + days.map((t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2) + new Date(t).getDate()).join(' ') + ' (- = blank)');
+  rows().forEach((r) => { if (r.g) L.push(r.g.replace(', 0 to 5', ' 0-5') + ':'); else L.push(r.type === 'use' ? line({ ...r, label: 'Skills code 0-7' }) : line(r)); });
+  if (f.used.size) L.push('', 'Skills used: ' + [...f.used].sort((a, b) => b[1] - a[1]).map(([k, n]) => skillName(k) + (n > 1 ? ' x' + n : '')).join(', '));
+  const notes = f.keys.filter((k) => S.days[k] && S.days[k].note).map((k) => new Date(fromDk(k)).toLocaleDateString(undefined, { weekday: 'short' }) + ': ' + S.days[k].note);
+  if (notes.length) L.push('', 'Notes: ' + notes.join(' / '));
+  if (w.note) L.push('Before session: ' + w.note);
+  L.push('', "Sent from the client's phone (Clinical Toolbox, Diary Card).");
+  return L.join('\n');
+}
+
+V.card = () => {
+  const start = ui.card, k = dk(start), f = cardFacts(start);
+  const w = S.weekly[k] || (S.weekly[k] = { quit: null, note: '' });
+  const sent = S.sends[k], how = S.setup.sendHow;
+  const sk = [...f.used.keys()].sort();
+  const cur = start === cardStart(Date.now());
+  return `${bar('Send the card', { back: 'home', meta: range(start) })}<main class="main">
+    <h1 tabindex="-1">${esc(S.setup.name)}’s card, ${esc(range(start))}</h1>
+    ${sent ? `<div class="note">Sent ${esc(fmtDay(sent.at))} at ${esc(fmtTime(sent.at))}. You can send it again if something changed.</div>` : ''}
+    ${cur && !sent && Date.now() < addDays(start, 6) ? `<p class="warn small"><b>This card isn’t finished.</b> It runs until ${esc(fmtDay(addDays(start, 6)))}. You’ll be reminded to send it then.</p>` : ''}
+    <section class="stack noprint" aria-labelledby="wqH"><h2 id="wqH">Before you send</h2>
+      ${scale('rateQuit', k, 'This week, how strong was the urge to quit therapy?', w.quit, 'quit')}
+      <div class="field"><label for="wn">Anything you want to talk about first?</label><textarea id="wn" maxlength="500" data-bind="w.note" placeholder="Optional">${esc(w.note)}</textarea></div></section>
+    <section class="sheet stack" aria-labelledby="sumH"><h2 id="sumH">The week</h2>
+      <ul class="list-plain small">
+        <li>Filled in ${f.filled} of ${f.total} days${f.late ? `, ${f.late} of them later from memory` : ''}</li>
+        <li>Skills used and helped on ${f.helped} day${f.helped === 1 ? '' : 's'}</li>
+        ${w.quit != null ? `<li>Urge to quit therapy: ${w.quit} of 5</li>` : ''}
+        ${f.flags.map((x) => `<li style="color:var(--carmine);font-weight:700">${esc(x)}</li>`).join('')}
+      </ul>
+      ${w.note ? `<p class="small printonly"><b>Before session:</b> ${esc(w.note)}</p>` : ''}</section>
+    ${cardTable(start)}${legend()}
+    <section class="sheet stack" aria-labelledby="skH"><h2 id="skH">Skills used</h2>
+      ${sk.length ? `<div class="cardwrap" tabindex="0" role="region" aria-label="Skills used by day"><table class="dc"><colgroup><col class="lab">${'<col>'.repeat(7)}</colgroup><thead><tr><td></td>${cardDays(start).map((t) => `<th scope="col" abbr="${esc(fmtDay(t))}"><span class="wd">${new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2)}</span><span class="dn">${new Date(t).getDate()}</span></th>`).join('')}</tr></thead><tbody>
+        ${sk.map((s) => `<tr><th scope="row">${esc(skillName(s))}</th>${cardDays(start).map((t) => { const e = S.days[dk(t)]; return `<td>${e && e.sk.includes(s) ? '<span class="c tick" aria-label="used">✓</span>' : '<span class="c"><span class="vh">not used</span></span>'}</td>`; }).join('')}</tr>`).join('')}
+        </tbody></table></div>` : '<p class="small muted">No skills ticked this week.</p>'}</section>
+    ${f.keys.some((kk) => S.days[kk] && S.days[kk].note) ? `<section class="sheet stack" aria-labelledby="ntH"><h2 id="ntH">Notes</h2><ul class="list-plain small">
+      ${f.keys.filter((kk) => S.days[kk] && S.days[kk].note).map((kk) => `<li><b>${esc(fmtDay(fromDk(kk)))}:</b> ${esc(S.days[kk].note)}</li>`).join('')}</ul></section>` : ''}
+    <p class="small muted printonly">Made ${esc(fmtDate(Date.now()))} in Diary Card, Clinical Toolbox, Perspective Behavioral Health. Urges and emotions 0 to 5; skills code 0 to 7 (5 and 7: used and helped). Days underlined were filled in later.</p>
+  </main><footer class="foot" style="flex-wrap:wrap">
+    ${how === 'print' ? `<button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button>`
+      : `<button class="btn grow" data-act="sendMsg">${ic(how === 'email' ? 'mail' : 'send', 18)} ${how === 'email' ? 'Email' : 'Text'} the card${S.setup.clinician ? ' to ' + esc(S.setup.clinician) : ''}</button>`}
+    <button class="btn sec" data-act="moreSend" aria-label="Other ways to send">More</button>
+  </footer>`;
+};
+
+V.past = () => {
+  const cur = cardStart(Date.now());
+  const starts = new Set(Object.keys(S.days).map((k) => dk(cardStart(fromDk(k)))));
+  const list = [...starts].map(fromDk).filter((s) => s < cur).sort((a, b) => b - a);
+  return `${bar('Past cards')}<main class="main"><h1 tabindex="-1">Past cards</h1>
+    ${list.length ? `<div class="stack">${list.map((s) => { const k = dk(s), f = cardFacts(s), sent = S.sends[k];
+      return `<button type="button" class="pick" data-act="openCard" data-v="${k}">${esc(range(s))}<small>${f.filled} of ${f.total} days${sent ? ' · sent ' + esc(fmtShort(sent.at)) : ' · not sent'}${f.flags.length ? ' · ' + f.flags.length + ' flagged' : ''}</small></button>`; }).join('')}</div>`
+      : '<p class="muted">Your earlier cards will be listed here after the first week.</p>'}
+  </main>`;
+};
+
+V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Settings</h1>
+  <section class="stack" aria-labelledby="ecH"><h2 id="ecH">Your card</h2>
+    <p class="small muted">Change these with your clinician. Past days keep what you entered.</p>
+    <button class="btn sec" data-act="edit" data-v="1">Name, clinician and session day</button>
+    <button class="btn sec" data-act="edit" data-v="2">What goes on the card</button>
+    <button class="btn sec" data-act="edit" data-v="3">Skills taught so far</button>
+    <button class="btn sec" data-act="edit" data-v="4">High urges plan</button>
+    <button class="btn sec" data-act="edit" data-v="5">Sending and reminders</button></section>
+  <section class="sheet stack" aria-labelledby="lkH"><h2 id="lkH">App lock</h2>
+    <p class="small muted">${S.pin ? 'The app asks for your PIN when it opens, and after 5 minutes away.' : 'Set a 4-digit PIN so the card asks for it when it opens. Useful on a shared phone.'}</p>
+    <p class="hint">This hides the card on this phone. It isn’t encryption: someone with technical skill could still read the phone’s browser data.</p>
+    ${S.pin ? '<div class="row"><button class="btn sec small" data-act="pinSet">Change PIN</button><button class="btn sec small" data-act="pinOff">Turn off</button></div>' : '<button class="btn" data-act="pinSet">Set a PIN</button>'}</section>
+  <section class="sheet stack" aria-labelledby="dtH"><h2 id="dtH">Your data</h2>
+    <p class="small muted">Everything is stored only in this phone’s browser. A backup file lets you move the card to a new phone or restore it if the data is cleared. The backup isn’t locked, so keep it somewhere private.</p>
+    <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
+    <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
+    <p class="small muted" id="persistNote">${persistText()}</p></section>
+  <a class="btn sec" href="guide.html">How Diary Card works</a>
+  <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete the card and all its data</button>
+  <p class="hint">Diary Card is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account and sends nothing by itself: a card leaves the phone only when you send it. Fonts and code are stored on the phone so it works offline.</p>
+</main>`;
+
+V.unlock = () => `<main class="main" style="align-items:center;text-align:center;padding-top:calc(env(safe-area-inset-top) + 48px)">
+  <div style="color:var(--plum)">${ic('lock', 40)}</div><h1 tabindex="-1">Enter your PIN</h1>
+  <form class="stack" data-form="unlock" style="width:100%;align-items:center"><label for="pinIn" class="vh">PIN</label>
+    <div class="pinrow" style="width:100%;display:flex;justify-content:center"><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+    <p class="small muted" id="pinMsg" role="alert">${S.pin && S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : ''}</p>
+    <button class="btn" type="submit" style="min-width:200px">Unlock</button></form>
+  <button class="linkbtn" data-act="pinForgot">Forgot PIN</button>
+  <p class="small muted" style="margin-top:24px">In a crisis, call or text <a href="tel:988">988</a>, or call <a href="tel:911">911</a>.</p></main>`;
+
+/* ---------- Render ---------- */
+let lastView = null;
+function render() {
+  let v = V[ui.view] ? ui.view : 'home';
+  if (ui.locked) v = 'unlock';
+  else if (!S.setup && v !== 'setup') v = 'setup';
+  app.innerHTML = V[v]();
+  if (v !== lastView) {
+    window.scrollTo(0, 0);
+    const pinIn = document.getElementById('pinIn'), h = app.querySelector('h1');
+    if (pinIn) pinIn.focus();
+    else if (h && lastView !== null) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    lastView = v;
+  } else if (ui.refocus) {
+    // A tap re-draws the screen; put focus back on the same control so keyboard and screen reader users keep their place.
+    const el = app.querySelector(`[data-act="${CSS.escape(ui.refocus[0])}"][data-v="${CSS.escape(ui.refocus[1])}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+  ui.refocus = null;
+  if ((v === 'setup' && ui.part === 5) || v === 'settings') askPersist();
+}
+function go(view, opts = {}) {
+  ui.view = view; ui.part = opts.part || 0; ui.draft = opts.draft || null;
+  if (view !== 'setup') ui.editing = false;
+  render();
+}
+
+/* ---------- Bindings: inputs update data without re-rendering ---------- */
+function setPath(path, val) {
+  const [root, ...rest] = path.split('.');
+  let o = root === 'd' ? ui.draft : root === 'w' ? S.weekly[dk(ui.card)] : S;
+  for (let i = 0; i < rest.length - 1; i++) o = o[rest[i]];
+  o[rest[rest.length - 1]] = val;
+  if (root !== 'd') saveSoon();
+}
+app.addEventListener('input', (e) => {
+  const el = e.target, b = el.dataset.bind;
+  if (!b || el.tagName === 'SELECT') return;
+  setPath(b, el.type === 'checkbox' ? el.checked : el.value);
+});
+app.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.dataset.num ? +el.value : el.value);
+  if (el.dataset.act === 'restore') restore(el);
+  else if (el.type === 'checkbox' && el.dataset.act) act(el.dataset.act, el.dataset.v, el);
+});
+app.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target.dataset.form;
+  if (f === 'addCustom') {
+    const inp = document.getElementById('newT'), t = inp.value.trim();
+    if (!t) { inp.focus(); return; }
+    if (S.custom.length >= 4) return;
+    S.custom.push({ id: uid(), label: t }); save(); render();
+    const n = document.getElementById('newT'); if (n) n.focus();
+  }
+  if (f === 'unlock') await tryUnlock(document.getElementById('pinIn').value);
+});
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT' || b.disabled) return;
+  ui.refocus = [b.dataset.act, b.dataset.v || ''];
+  act(b.dataset.act, b.dataset.v, b);
+});
+// Keep skill modules open or shut across re-draws
+app.addEventListener('toggle', (e) => { const m = e.target.dataset && e.target.dataset.mod; if (m && ui.draft) (ui.draft.open || (ui.draft.open = {}))[m] = e.target.open; }, true);
+
+/* ---------- Actions ---------- */
+function blankDay(k) {
+  const e = S.days[k];
+  return e ? JSON.parse(JSON.stringify(e)) : { at: 0, edited: 0, u: {}, e: {}, a: {}, c: {}, use: null, sk: [], note: '' };
+}
+const rateKV = (v) => { const i = v.lastIndexOf(':'); return [v.slice(0, i), +v.slice(i + 1)]; };
+async function act(a, v, el) {
+  const d = ui.draft;
+  switch (a) {
+    case 'go': { const to = el.dataset.to; if (to === 'setupBack') return act('setupBack'); if (to === 'home' && ui.view === 'day' && !(await leaveDay())) return; ui.planFrom = null; return go(to); }
+    case 'setupNext':
+      if (ui.part === 1 && !d.name.trim()) { toast('Add a first name or nickname to continue.'); document.getElementById('nm').focus(); return; }
+      ui.part++; return render();
+    case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
+    case 'setAge': d.age = v; if (v !== 'teen') S.mods = S.mods.filter((m) => m !== 'wmp'); return render();
+    case 'setHow': if (d.sendHow !== v) { d.sendHow = v; d.sendTo = v === 'sms' ? PRACTICE_SMS : v === 'email' ? '' : d.sendTo; } return render();
+    case 'setThreshold': S.plan.threshold = +v; save(); return render();
+    case 'toggleList': { const [list, key] = v.split(':'); S[list] = S[list].includes(key) ? S[list].filter((x) => x !== key) : [...S[list], key]; save(); return el.tagName === 'INPUT' ? null : render(); }
+    case 'removeCustom': {
+      const c = S.custom.find((x) => x.id === v); if (!c) return;
+      const n = Object.values(S.days).filter((e) => e.c[v]).length;
+      if (n && !(await ask({ title: `Remove ${esc(c.label)}?`, body: `It’s filled in on ${n} day${n > 1 ? 's' : ''}. Those entries will be removed from past cards too.`, ok: 'Remove', danger: true }))) return;
+      S.custom = S.custom.filter((x) => x.id !== v); Object.values(S.days).forEach((e) => delete e.c[v]); save(); return render();
+    }
+    case 'setupDone': case 'editDone': {
+      if (!d.name.trim()) { ui.part = 1; render(); return toast('Add a first name or nickname.'); }
+      d.sendTo = cleanAddr(d.sendTo);
+      if (d.sendHow !== 'print' && !addrOk(d.sendHow, d.sendTo)) { if (ui.part !== 5) { ui.part = 5; render(); } const i = document.getElementById('sto'); if (i) i.focus(); return toast(d.sendHow === 'email' ? 'Check the email address.' : 'Check the texting number: 10 digits.'); }
+      S.setup = { name: d.name.trim(), age: d.age, clinician: d.clinician.trim(), sessionDay: +d.sessionDay, sendHow: d.sendHow, sendTo: d.sendTo, remind: d.remind || '20:00', created: S.setup ? S.setup.created : Date.now() };
+      save(); toast(a === 'editDone' ? 'Saved' : 'Your card is ready'); return go(a === 'editDone' ? 'settings' : 'home');
+    }
+    case 'edit': ui.editing = true; ui.view = 'setup'; ui.part = +v; ui.draft = null; return render();
+    case 'ics': return ics(d || S.setup);
+    case 'openDay': case 'switchDay': {
+      if (a === 'switchDay' && !(await leaveDay())) return;
+      ui.day = v; ui.view = 'day'; ui.draft = blankDay(v); ui.draft.orig = JSON.stringify(S.days[v] || null); return render();
+    }
+    case 'rateU': case 'rateE': { const [k, n] = rateKV(v); const o = a === 'rateU' ? d.u : d.e; if (o[k] === n) delete o[k]; else o[k] = n; return render(); }
+    case 'rateCU': { const [k, n] = rateKV(v); const c = d.c[k] || (d.c[k] = { u: null, did: null }); c.u = c.u === n ? null : n; return render(); }
+    case 'setA': { const [k, n] = rateKV(v); const val = n === 1; if (d.a[k] === val) delete d.a[k]; else d.a[k] = val; return render(); }
+    case 'setCD': { const [k, n] = rateKV(v); const c = d.c[k] || (d.c[k] = { u: null, did: null }); const val = n === 1; c.did = c.did === val ? null : val; return render(); }
+    case 'countA': { const [k, n] = rateKV(v); d.a[k] = d.a[k] == null ? Math.max(0, n) : clamp(d.a[k] + n, 0, 99); return render(); }
+    case 'setUse': d.use = d.use === +v ? null : +v; return render();
+    case 'toggleSkill': d.sk = d.sk.includes(v) ? d.sk.filter((x) => x !== v) : [...d.sk, v]; (d.open || (d.open = {}))[v.split(':')[0]] = true; return render();
+    case 'daySave': return daySave();
+    case 'openCard': ui.card = fromDk(v); ui.view = 'card'; ui.draft = null; return render();
+    case 'rateQuit': { const [k, n] = rateKV(v); const w = S.weekly[k]; w.quit = w.quit === n ? null : n; save(); return render(); }
+    case 'sendMsg': return sendMsg();
+    case 'print': render(); window.print(); return afterManualSend('print');
+    case 'moreSend': return moreSend();
+    case 'backup': return backup();
+    case 'wipe': return wipe();
+    case 'lockNow': ui.locked = true; return render();
+    case 'pinSet': return pinSet();
+    case 'pinOff': if (await ask({ title: 'Turn off the app lock?', body: 'The card will open without a PIN.', ok: 'Turn off' })) { S.pin = null; save(); render(); toast('App lock off'); } return;
+    case 'pinForgot': return pinForgot();
+  }
+}
+
+async function leaveDay() {
+  if (ui.view !== 'day' || !ui.draft) return true;
+  const d = ui.draft, now = JSON.stringify(Object.assign({}, S.days[ui.day] || {}, pickDay(d)));
+  const was = JSON.stringify(Object.assign({}, S.days[ui.day] || {}));
+  const empty = !Object.keys(d.u).length && !Object.keys(d.e).length && !Object.keys(d.a).length && !Object.keys(d.c).length && d.use == null && !d.sk.length && !d.note.trim();
+  if ((S.days[ui.day] ? now === was : empty)) return true;
+  return !!(await ask({ title: 'Leave without saving?', body: 'What you entered for this day won’t be kept.', ok: 'Leave without saving', danger: true }));
+}
+const pickDay = (d) => ({ u: d.u, e: d.e, a: d.a, c: d.c, use: d.use, sk: d.sk, note: d.note.trim() });
+function daySave() {
+  const d = ui.draft, k = ui.day, prev = S.days[k];
+  const now = Date.now();
+  S.days[k] = Object.assign({ at: prev ? prev.at : now }, pickDay(d), { edited: now });
+  save();
+  const e = S.days[k], th = S.plan.threshold;
+  const high = URGES.some(([kk, , safety]) => safety && e.u[kk] != null && e.u[kk] >= th) || e.a.selfharm === true;
+  if (high && k === dk(now)) { ui.planFrom = 'save'; toast('Saved'); return go('plan'); }
+  toast(fmtDay(fromDk(k)) + ' saved'); go('home');
+}
+
+/* ---------- Sending ---------- */
+function markSent(how) { S.sends[dk(ui.card)] = { at: Date.now(), how }; save(); }
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function msgLink() {
+  const to = S.setup.sendTo, subject = 'Diary card: ' + S.setup.name + ', ' + range(ui.card);
+  if (S.setup.sendHow === 'email') return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(cardText(ui.card))}`;
+  return `sms:${to.replace(/[\s().\-]/g, '')}${isIOS() ? '&' : '?'}body=${encodeURIComponent(cardShort(ui.card))}`;
+}
+async function sendMsg() {
+  if (!addrOk(S.setup.sendHow, S.setup.sendTo)) { toast(S.setup.sendHow === 'email' ? 'Check the clinician’s email in Settings.' : 'Check the practice’s texting number in Settings.'); ui.editing = true; ui.view = 'setup'; ui.part = 5; ui.draft = null; return render(); }
+  const a = document.createElement('a'); a.href = msgLink(); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  await new Promise((r) => setTimeout(r, 900));
+  return afterManualSend(S.setup.sendHow);
+}
+async function sendShare() {
+  try { await navigator.share({ title: 'Diary card, ' + range(ui.card), text: cardText(ui.card) }); markSent('share'); render(); toast('Card sent'); }
+  catch (e) { /* closed the share menu */ }
+}
+async function afterManualSend(how) {
+  if (S.sends[dk(ui.card)]) return;
+  const app = how === 'email' ? 'Mail' : how === 'sms' ? 'Messages' : '';
+  const body = how === 'print' ? 'Tap <b>Yes</b> once it’s printed or uploaded, so the reminder stops for this week.'
+    : app ? `Tap <b>Yes</b> once you’ve sent the ${how === 'email' ? 'email' : 'text'}. If ${app} didn’t open, or you didn’t send it, tap <b>Not yet</b> and try again.` : 'Tap <b>Yes</b> once you’ve sent it, so the reminder stops for this week.';
+  if (await ask({ title: 'Did the card send?', body, ok: 'Yes, it sent', cancel: 'Not yet' })) { markSent(how); render(); toast('Card marked as sent'); }
+}
+async function moreSend() {
+  dlg.innerHTML = `<form method="dialog" class="stack"><h2 id="dlgTitle">Other ways to send</h2>
+    <button type="button" class="btn sec" data-more="copy">Copy the card as text</button>
+    <button type="button" class="btn sec" data-more="print">${ic('printer', 18)} Print or save as PDF</button>
+    ${navigator.share ? `<button type="button" class="btn sec" data-more="share">${ic('send', 18)} Share menu</button>` : ''}
+    <button type="button" class="btn sec" data-more="mark">Mark as sent</button>
+    <button type="button" class="linkbtn" data-more="close">Close</button></form>`;
+  dlg.showModal();
+  const choice = await new Promise((res) => { dlg.onclick = (e) => { const b = e.target.closest('[data-more]'); if (b) { e.preventDefault(); res(b.dataset.more); } }; dlg.oncancel = () => res('close'); });
+  dlg.onclick = null; dlg.oncancel = null; dlg.close();
+  if (choice === 'copy') {
+    try { await navigator.clipboard.writeText(cardText(ui.card)); toast('Card copied. Paste it into your portal message.'); setTimeout(() => afterManualSend('copy'), 600); }
+    catch (e) { toast('This browser didn’t allow copying. Try Print or save as PDF.'); }
+  }
+  if (choice === 'print') { render(); window.print(); afterManualSend('print'); }
+  if (choice === 'share') sendShare();
+  if (choice === 'mark') { markSent('other'); render(); toast('Card marked as sent'); }
+}
+
+/* Calendar reminders: a .ics file with two repeating events. Floating local
+   times, so they follow the phone's time zone. Titles carry no health detail. */
+function ics(st) {
+  const [hh, mm] = (st.remind || '20:00').split(':').map(Number);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const at = (t, h, m) => { const d = new Date(t); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00'; };
+  const today = midnight(Date.now());
+  const sDay = (+st.sessionDay + 6) % 7;
+  const firstSend = addDays(today, (sDay - new Date(today).getDay() + 7) % 7);
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const ev = (id, start, rule, summary) => ['BEGIN:VEVENT', 'UID:' + id + '-' + uid() + '@pbh-diary-card', 'DTSTAMP:' + stamp, 'DTSTART:' + start, 'DURATION:PT5M', 'RRULE:' + rule, 'SUMMARY:' + summary,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + summary, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Perspective Behavioral Health//Diary Card//EN', 'CALSCALE:GREGORIAN',
+    ...ev('daily', at(today, hh, mm), 'FREQ=DAILY', 'Diary card'),
+    ...ev('weekly', at(firstSend, 18, 0), 'FREQ=WEEKLY;BYDAY=' + BY[sDay], 'Diary card: send it'),
+    'END:VCALENDAR'];
+  download(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'diary-card-reminders.ics');
+  toast('Open the file to add the reminders to your calendar');
+}
+
+/* ---------- Data ---------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function backup() {
+  const copy = JSON.parse(JSON.stringify(S)); copy.pin = null;
+  download(new Blob([JSON.stringify({ app: 'pbh-dbt', exported: new Date().toISOString(), data: copy }, null, 1)], { type: 'application/json' }), 'diary-card-backup-' + dk(Date.now()) + '.json');
+  toast('Backup downloaded');
+}
+function restore(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    input.value = '';
+    let data; try { const j = JSON.parse(reader.result); data = j && j.app === 'pbh-dbt' ? j.data : null; } catch (e) { data = null; }
+    if (!(data && data.v === 1 && data.setup && typeof data.days === 'object')) { toast('That file isn’t a Diary Card backup.'); return; }
+    if (!(await ask({ title: 'Replace what’s on this phone?', body: 'This phone’s card will be replaced by the backup for ' + esc(str(data.setup.name, 30)) + '.', ok: 'Replace with backup', danger: true }))) return;
+    const pin = S.pin; S = clean(data); S.pin = pin; save(); toast('Backup restored'); go('home');
+  };
+  reader.readAsText(file);
+}
+async function wipe() {
+  if (!(await ask({ title: 'Delete the card?', body: 'Every day, every sent record and your plan will be deleted from this phone. This can’t be undone. Download a backup first if you might need it.', ok: 'Delete everything', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+
+/* ---------- App lock ---------- */
+async function hashPin(pin, salt) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function pinSet() {
+  if (!window.crypto || !crypto.subtle) { toast('This browser can’t set a PIN. Open the app from its web address or Home Screen icon.'); return; }
+  const p1 = await ask({ title: S.pin ? 'New PIN' : 'Set a PIN', body: '4 digits that others couldn’t guess.', ok: 'Next', input: { label: 'PIN', type: 'password', mode: 'numeric', max: 4 } });
+  if (p1 == null) return;
+  if (!/^\d{4}$/.test(p1)) { toast('Use exactly 4 digits.'); return; }
+  const p2 = await ask({ title: 'Type it again', ok: 'Save PIN', input: { label: 'PIN again', type: 'password', mode: 'numeric', max: 4 } });
+  if (p2 == null) return;
+  if (p1 !== p2) { toast('The PINs didn’t match. Try again.'); return; }
+  const salt = uid(); S.pin = { salt, hash: await hashPin(p1, salt), fails: 0, lockUntil: 0 }; save(); render(); toast('PIN saved');
+}
+async function tryUnlock(pin) {
+  const msg = document.getElementById('pinMsg');
+  if (!S.pin) { ui.locked = false; return render(); }
+  if (S.pin.lockUntil > Date.now()) { msg.textContent = 'Too many tries. Wait a minute and try again.'; return; }
+  if ((await hashPin(pin, S.pin.salt)) !== S.pin.hash) {
+    S.pin.fails++; if (S.pin.fails >= 5) { S.pin.fails = 0; S.pin.lockUntil = Date.now() + 60000; }
+    save(); msg.textContent = S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : 'That PIN didn’t match.';
+    const i = document.getElementById('pinIn'); i.value = ''; i.focus(); return;
+  }
+  S.pin.fails = 0; save(); ui.locked = false; lastView = null; render();
+}
+async function pinForgot() {
+  if (!(await ask({ title: 'Forgot your PIN?', body: 'The PIN protects the whole card, so the only way back in is to delete the card and set it up again. Restoring a backup brings your days back.', ok: 'Delete the card', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+document.addEventListener('visibilitychange', () => {
+  if (!S.pin) return;
+  if (document.hidden) ui.hiddenAt = Date.now();
+  else if (ui.hiddenAt && Date.now() - ui.hiddenAt > LOCK_AFTER_MS) { ui.locked = true; render(); }
+});
+
+/* ---------- Start ---------- */
+if (!S.setup) ui.view = 'setup';
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

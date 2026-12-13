@@ -1,2 +1,5 @@
 # The ERP Practice app is published on GitHub Pages only, not on Vercel.
 erp
+# Diary Card (dbt/) is not published yet: see docs/dbt-diary-card-notes.md.
+dbt
+docs

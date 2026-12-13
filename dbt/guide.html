@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Diary Card works — Clinical Toolbox</title>
+<meta name="description" content="A guide for teens and adults using Diary Card, a DBT diary card, with their clinician.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EDF0EB">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--paper:#EDF0EB;--sheet:#fff;--ink:#1F2A27;--muted:#4D5A55;--line:#D2D9D0;--plum:#5A2D5E;--plum-soft:#F1E8F1;--glass:#2B6E61;--glass-soft:#E0F0EB;--carmine:#A3213A;--carmine-soft:#FBE3E7;--amber:#6B4A00;--amber-soft:#FFF6DD;
+  --r1:#F1E8F1;--r2:#DCC4DD;--r3:#BF97C1;--r4:#8F5A92;--r5:#5A2D5E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 48px)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.top a{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:700;color:var(--plum);text-decoration:none;padding-right:8px}
+.brand{margin-left:auto;font-size:14px;color:var(--muted);text-align:right}
+h1{font-size:34px;line-height:1.1;font-weight:800;margin:0 0 12px;letter-spacing:-.015em}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:38px 0 10px}
+h3{font-size:17px;line-height:1.3;font-weight:700;margin:0 0 4px}
+p,li{font-size:17px;line-height:1.6}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted)}
+ul{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.note{background:var(--glass-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.note b{color:var(--glass)}
+.warn{background:var(--amber-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn b{color:var(--amber)}
+.safe{background:var(--carmine-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.safe b{color:var(--carmine)}
+.note p:last-child,.card p:last-child,.warn p:last-child,.safe p:last-child{margin:0}
+nav.toc{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:18px 0 8px}
+nav.toc ul{list-style:none;padding:0;margin:0;columns:2;column-gap:16px}
+nav.toc li{margin:0;break-inside:avoid}
+nav.toc a{display:block;min-height:40px;padding:8px 0;color:var(--plum);font-weight:700;text-decoration:none;font-size:16px}
+/* A real sequence, so it is numbered */
+ol.flow{list-style:none;padding:0;margin:14px 0;counter-reset:f;position:relative}
+ol.flow::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:3px;background:var(--line);border-radius:2px}
+ol.flow>li{counter-increment:f;position:relative;padding:0 0 18px 54px;margin:0}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:0;width:37px;height:37px;border-radius:50%;background:var(--plum);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+ol.flow>li.repeat::before{background:var(--glass)}
+ol.flow .who{display:block;font-size:15px;color:var(--muted);margin-bottom:2px}
+ol.flow p{margin:0}
+.ramp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.ramp span{height:40px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:12px}
+table.codes{width:100%;border-collapse:collapse;margin:10px 0 14px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.codes th,table.codes td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;vertical-align:top}
+table.codes tr:last-child th,table.codes tr:last-child td{border-bottom:none}
+table.codes th{width:52px;text-align:center;font-weight:800}
+table.codes tr.helped th{background:var(--glass);color:#fff}
+a{color:var(--plum)}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.foot{margin-top:40px;font-size:15px;color:var(--muted);line-height:1.5}
+@media (max-width:420px){nav.toc ul{columns:1}h1{font-size:30px}}
+@media print{body,html{background:#fff}.top a,nav.toc{display:none}.card,.note,.warn,.safe,ol.flow>li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to app</a>
+    <div class="brand">Clinical Toolbox</div>
+  </header>
+
+  <main>
+  <h1>How Diary Card works</h1>
+  <p class="lead">A guide for teens and adults in DBT, and for the parents of teens. Read it once at the start, and come back whenever something isn’t clear.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#privacy">Your privacy</a></li>
+    <li><a href="#flow">How a week goes</a></li>
+    <li><a href="#day">Filling in a day</a></li>
+    <li><a href="#urges">When urges are high</a></li>
+    <li><a href="#send">Sending your card</a></li>
+    <li><a href="#parents">For parents of teens</a></li>
+    <li><a href="#help">When something goes wrong</a></li>
+  </ul></nav>
+
+  <h2 id="what">What it is</h2>
+  <p><b>Dialectical behavior therapy (DBT)</b> teaches skills for strong emotions, urges and relationships. The <b>diary card</b> is how DBT keeps track between sessions. Each day you note your urges, your emotions, what you did, and which skills you used.</p>
+  <p>At the start of each session, you and your clinician look at the card together. It shows what happened in the week, and it decides what the session works on first. Filling it in each day also helps you notice patterns, like which emotions come before an urge and which skills actually help.</p>
+  <p>Diary Card is that card on your phone. It works like the paper one, with three differences: it reminds you, it gets the week ready to send before your session, and it shows when a day was filled in later from memory.</p>
+  <div class="warn"><p><b>Use it with your clinician.</b> Diary Card supports the treatment you’re getting; it isn’t treatment on its own. Your clinician picks what goes on your card with you, in a session.</p></div>
+  <div class="safe"><p><b>It isn’t for emergencies.</b> Nobody reads your card until you send it. If you’re in crisis or thinking about hurting yourself, use your plan in the app, call or text <b>988</b> (Suicide and Crisis Lifeline), or call <b>911</b>.</p></div>
+
+  <h2 id="privacy">Your privacy</h2>
+  <div class="note"><p><b>Everything stays on this phone.</b> There’s no account and no login, and the app never sends anything over the internet on its own. The only thing that leaves the phone is your weekly card, and only when you send it.</p></div>
+  <ul>
+    <li><b>The weekly card</b> is a text or email the app writes for your clinician. It opens in Messages or Mail so you can read it first, and nothing goes until you tap Send. It uses your first name or nickname only.</li>
+    <li>The card holds sensitive information, including urge ratings. Ordinary text messages and email aren’t a fully secure channel. If you’d rather not send it that way, choose <b>Print</b> in <b>Settings → Sending and reminders</b> and bring the card or upload the PDF.</li>
+    <li>On a shared phone, you can set a 4-digit PIN in <b>Settings → App lock</b>. The app then asks for it when it opens and after 5 minutes away. The PIN hides the card; it isn’t strong encryption.</li>
+    <li>Because the card lives only on the phone, it’s gone if the phone is lost or its browser data is cleared. Download a backup now and then (see <a href="#help">When something goes wrong</a>).</li>
+  </ul>
+
+  <h2 id="flow">How a week goes</h2>
+  <p>Step 1 happens once, in a session. Steps 2 to 4 repeat every week.</p>
+  <ol class="flow">
+    <li><span class="who">In session, with your clinician, about 10 minutes</span><h3>Set up your card</h3><p>Add the app to your Home Screen. Enter a first name or nickname and your session day. Choose what goes on the card: urges, actions, any other target behaviors, and up to 7 emotions. Turn on the skills modules you’ve learned. Write your plan for high urges, and add the evening reminders to your calendar.</p></li>
+    <li class="repeat"><span class="who">Every evening, about 2 minutes</span><h3>Fill in today’s row</h3><p>Tap <b>Fill in</b> on the home screen. Rate each urge and emotion, mark what you did, and pick the skills code that fits your day. Tick the skills you used, and add a note if you want.</p></li>
+    <li class="repeat"><span class="who">The evening before your session</span><h3>Send the card</h3><p>The home screen shows <b>Time to send your card</b>. Answer one question about the urge to quit therapy, add anything you want to talk about first, and send it.</p></li>
+    <li class="repeat"><span class="who">In session, with your clinician</span><h3>Go over the card together</h3><p>Your clinician starts with what’s on the card: high urges and anything you did first, then whatever got in the way of therapy, then the rest of your week. A new card starts on your session day.</p></li>
+  </ol>
+
+  <h2 id="day">Filling in a day</h2>
+  <h3>Urges and emotions: 0 to 5</h3>
+  <p>Rate the strongest each one got that day.</p>
+  <div class="ramp" aria-hidden="true">
+    <span style="background:#fff;border:1px solid var(--line)">0</span><span style="background:var(--r1)">1</span><span style="background:var(--r2)">2</span><span style="background:var(--r3)">3</span><span style="background:var(--r4);color:#fff">4</span><span style="background:var(--r5);color:#fff">5</span>
+  </div>
+  <div class="ends"><span>0 none</span><span>5 the strongest</span></div>
+  <p>There are no right numbers, only yours. An honest 4 is more useful than a hopeful 1. It shows where the work is.</p>
+
+  <h3>What you did</h3>
+  <p>Mark yes or no for each action on your card, such as self-harm or drugs, and count drinks. A 0 for drinks is an answer too: tap <b>−</b> to record none.</p>
+
+  <h3>Skills: the 0 to 7 code</h3>
+  <p>Pick the one line that best describes how skills went that day. The code separates trying from succeeding, because both tell your clinician something different.</p>
+  <table class="codes">
+    <tbody>
+      <tr><th scope="row">0</th><td>Didn’t think about or use skills</td></tr>
+      <tr><th scope="row">1</th><td>Thought about them, didn’t use them, didn’t want to</td></tr>
+      <tr><th scope="row">2</th><td>Thought about them, didn’t use them, wanted to</td></tr>
+      <tr><th scope="row">3</th><td>Tried, but couldn’t use them</td></tr>
+      <tr><th scope="row">4</th><td>Tried, could use them, but they didn’t help</td></tr>
+      <tr class="helped"><th scope="row">5</th><td>Tried, could use them, and they helped</td></tr>
+      <tr><th scope="row">6</th><td>Used them without trying, didn’t help</td></tr>
+      <tr class="helped"><th scope="row">7</th><td>Used them without trying, and they helped</td></tr>
+    </tbody>
+  </table>
+  <p>Then tick which skills you used, under each module you’ve learned. These make up the back of the card.</p>
+
+  <h3>Missed a day?</h3>
+  <p>Fill it in when you can: tap the day on the card, or pick it from the row of days at the top. The card marks it as <b>filled in later</b>, so your clinician knows it’s from memory. That’s fine. A day from memory is far better than a blank one, and you’ll never be scolded for it.</p>
+
+  <h2 id="urges">When urges are high</h2>
+  <p>With your clinician, you’ll write a plan for high urges: the skills to try first, who to call for coaching, and other people or places that help. You also choose a level from 1 to 5.</p>
+  <ul>
+    <li>If you rate a suicide or self-harm urge at that level or higher, or mark self-harm, saving the day opens your plan.</li>
+    <li>You can open it any time from <b>High urges plan</b> on the home screen.</li>
+    <li>988 and 911 are always on the plan, with buttons to call or text.</li>
+  </ul>
+  <div class="safe"><p><b>Your clinician doesn’t see a high rating when you save it.</b> They see it when you send the card. If you need help before then, use your plan now.</p></div>
+
+  <h2 id="send">Sending your card</h2>
+  <p>A card runs for seven days, from your session day to the day before your next session. From 5 p.m. on its last day, the home screen asks you to send it.</p>
+  <ul>
+    <li><b>Text</b> (the usual way) goes to the practice’s texting number, set up for you. The text lists each row of your week in one line, plus anything flagged and your notes.</li>
+    <li><b>Email</b> goes to your clinician’s address, if you’ve agreed on email.</li>
+    <li><b>Print or save as PDF</b> gives the full card as a grid, with the skills you used each day. It’s good for bringing in or uploading.</li>
+    <li>After Messages or Mail opens, the app asks whether the card sent. Tap <b>Yes, it sent</b> once it has, and the reminder stops for that week.</li>
+    <li>You can send a card again from <b>Past cards</b> if something changed.</li>
+  </ul>
+
+  <h2 id="parents">For parents of teens</h2>
+  <p>In DBT for teens, the diary card belongs to your teen and their clinician. It goes to the clinician, not to parents. Knowing it’s private lets your teen fill it in honestly, and an honest card is what makes it useful.</p>
+  <ul>
+    <li>Please don’t ask to read the card or check the phone. If you’re worried, talk with your teen’s clinician. They will have explained when they would need to tell you something, such as a safety concern.</li>
+    <li>You can help by making the evening routine easy: a quiet two minutes, the reminder, and praise for doing the card at all, whatever is on it.</li>
+    <li>If your teen is in danger right now, call 911. For a crisis, call or text 988.</li>
+  </ul>
+
+  <h2 id="help">When something goes wrong</h2>
+  <div class="card"><h3>The app opened empty</h3><p>The phone’s browser data was probably cleared. In <b>Settings</b>, tap <b>Restore</b> and choose your latest backup. Keeping the app on the Home Screen and using it daily makes this less likely.</p></div>
+  <div class="card"><h3>Messages or Mail didn’t open</h3><p>Tap <b>More</b> on the card screen and choose <b>Copy the card as text</b>, then paste it into a message yourself. Or choose <b>Print or save as PDF</b>.</p></div>
+  <div class="card"><h3>I forgot my PIN</h3><p>The PIN protects the whole card, so the only way back in is to delete the card and set it up again. Restoring a backup brings your days back.</p></div>
+  <div class="card"><h3>It won’t open without internet</h3><p>Open it once while online, from the Home Screen icon. After that it works offline.</p></div>
+  <div class="card"><h3>The card feels too long, or doesn’t fit my week</h3><p>Bring it up in session. Your clinician can change what’s on it in <b>Settings → What goes on the card</b>. Past days keep what you entered.</p></div>
+  </main>
+
+  <footer class="foot">Diary Card is part of the Clinical Toolbox from Perspective Behavioral Health. It has no account, and nothing leaves this phone unless you send it.</footer>
+</div>
+</body>
+</html>
