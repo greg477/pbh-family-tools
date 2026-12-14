@@ -3,7 +3,7 @@
    It never stores or sends any family data: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in erp/ changes. */
-const VERSION = 'erp-v5';
+const VERSION = 'erp-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -21,8 +21,8 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
 
-// Both apps share one site, so caches are shared too: clear only this app's old ones,
-// never Diary Card (dbt-)'s.
+// The apps share one site, so caches are shared too: clear only this app's old ones,
+// never another tool's (dbt-, sleep-, behavior-).
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
@@ -36,9 +36,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // Diary Card lives under dbt/ on the same site and has its own worker.
-  // Leave its requests alone, so this one never caches it or answers with ERP's page.
-  if (new URL(req.url).pathname.startsWith(new URL('dbt/', self.registration.scope).pathname)) return;
+  // Diary Card (dbt/), Sleep Diary (sleep/) and Behavior Card (behavior/) live on the
+  // same site with their own workers. Leave their requests alone, so this one never
+  // caches them or answers with ERP's page.
+  const path = new URL(req.url).pathname;
+  if (['dbt/', 'sleep/', 'behavior/'].some((d) => path.startsWith(new URL(d, self.registration.scope).pathname))) return;
   const fresh = fetch(req).then((res) => {
     if (res.ok && res.type === 'basic') {
       const copy = res.clone();

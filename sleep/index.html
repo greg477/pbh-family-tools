@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleep Diary — Clinical Toolbox</title>
+<meta name="description" content="A sleep diary for your phone, based on the Consensus Sleep Diary. Everything stays on this phone until you send it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E6E9F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sleep Diary">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+/* Blue-grey night paper, indigo for sleep, a pale hatch for time in bed awake,
+   and one dawn amber for the sleep window your clinician sets. */
+:root{--paper:#E6E9F0;--sheet:#FFFFFF;--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--field:#B5BCCB;
+  --indigo:#2E3A78;--indigo-soft:#E4E7F5;--dusk:#A9B1D6;--dawn:#9A5512;--dawn-soft:#FCEFDF;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.top .title{font-weight:700;font-size:16px;flex:1;min-width:0;margin:0}
+.top .meta{font-size:14px;color:var(--muted)}
+.main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:16px}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+h1,h2,h3{margin:0}
+h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
+h2{font-size:19px;line-height:1.25;font-weight:700}
+p{margin:0;line-height:1.5}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.note{background:var(--indigo-soft);color:var(--indigo);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn b{color:var(--amber)}
+.btn{min-height:52px;border-radius:10px;border:none;background:var(--indigo);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:var(--red)}
+.btn.grow{flex:1}
+.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:10px;cursor:pointer;padding:0}
+.linkbtn{background:none;border:none;color:var(--indigo);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
+.pick[aria-pressed=true]{border-color:var(--indigo);background:var(--indigo-soft)}
+.pick.chip{border-radius:999px;min-height:44px;font-weight:400;padding:8px 14px}
+.pick.chip[aria-pressed=true]{font-weight:700}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.seg .pick{text-align:center;padding:10px 4px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lbl{font-size:15px;font-weight:700}
+.hint{font-size:14px;color:var(--muted);line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],textarea,select{font-size:16px;background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
+input[type=time]{font-weight:700;font-size:18px}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--indigo)}
+.progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.progress span{height:6px;border-radius:3px;background:var(--line)}
+.progress span.on{background:var(--indigo)}
+
+/* The week of nights: one bar per night, 6 p.m. to 2 p.m., like the sleep graph used in CBT for insomnia */
+.graph svg{width:100%;height:auto;display:block;font-variant-numeric:tabular-nums}
+.graph .day{font-size:12px;fill:var(--ink);font-weight:700}
+.graph .tick{font-size:11px;fill:var(--muted)}
+.graph .stat{font-size:11px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:0;margin-right:5px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--muted)}
+table.nt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.nt th,table.nt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.nt th:first-child,table.nt td:first-child{text-align:left}
+table.nt thead th{font-size:13px;color:var(--muted);font-weight:700;vertical-align:bottom}
+table.nt td.late{text-decoration:underline dotted 2px;text-underline-offset:3px}
+
+/* Entering a night */
+.entry{display:flex;flex-direction:column;gap:16px}
+.entry>h2{border-top:1px solid var(--line);padding-top:16px}
+.entry>h2:first-child{border-top:none;padding-top:0}
+.q{display:flex;flex-direction:column;gap:6px}
+.q .lbl{display:flex;gap:10px;align-items:baseline}
+.q .lbl b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--indigo-soft);color:var(--indigo);display:grid;place-items:center;font-size:13px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper output{min-width:76px;text-align:center;font-weight:800;font-size:19px}
+.stepper .btn{width:48px;padding:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick .pick{min-height:40px;padding:6px 12px;font-weight:400;border-radius:999px}
+.daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.daytabs .pick{flex:none;text-align:center;min-width:54px;padding:6px 8px;line-height:1.2}
+.daytabs .pick small{margin:0}
+.calc{background:var(--indigo-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.5;color:var(--indigo)}
+.calc.bad{background:var(--amber-soft);color:var(--ink)}
+
+.banner{background:var(--indigo);color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn{background:#fff;color:var(--indigo)}
+.banner p{font-size:15px}
+.todaybox{display:flex;align-items:center;gap:12px}
+.list-plain{margin:0;padding-left:20px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+dialog{border:none;border-radius:12px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(26,34,51,.5)}
+dialog .stack{gap:12px}
+.pinrow input{max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.printonly{display:none}
+@media print{
+  @page{margin:12mm}
+  body,html{background:#fff}
+  .top,.foot,.noprint,.toast{display:none!important}
+  .printonly{display:block}
+  #app{max-width:720px}
+  .main{padding:0;gap:10px}
+  .sheet,.stats div{break-inside:avoid;border-color:#bbb}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<noscript><p style="padding:24px">Sleep Diary needs JavaScript to run.</p></noscript>
+<script>
+'use strict';
+/* Sleep Diary: the Consensus Sleep Diary kept on the phone.
+   Data stays in this phone's localStorage. It leaves the phone only when the
+   person sends the week themselves (text, email or print). No server. */
+
+const KEY = 'pbh-sleep-v1';
+const LOCK_AFTER_MS = 5 * 60 * 1000;
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Lucide icons (ISC licence), inlined so the app works offline */
+const ICON = {
+  back: '<path d="m15 18-6-6 6-6"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  trash: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  moon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
+
+/* ---------- Clinical content ----------
+   Items follow the Consensus Sleep Diary (Carney et al., 2012, Sleep 35:287):
+   the morning items 1 to 7 and 9 to 10 of the expanded version, and, if the
+   clinician turns them on, its evening items (naps, alcohol, caffeine, sleep
+   medicine). Here the evening items are asked the next morning, about the day
+   before, so there is one entry a day; that is a practice choice, not the CSD's
+   own timing. Wording is the CSD's, shortened for a phone. */
+const QUALITY = ['Very poor', 'Poor', 'Fair', 'Good', 'Very good'];
+const RESTED = ['Not at all rested', 'Slightly rested', 'Somewhat rested', 'Well rested', 'Very well rested'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ---------- State ---------- */
+function blank() {
+  return { v: 1, setup: null, evening: false, window: { bed: '', out: '' }, nights: {}, weekly: {}, sends: {}, pin: null };
+}
+const DK = /^\d{4}-\d{2}-\d{2}$/;
+const HM = /^\d{2}:\d{2}$/;
+const T = 9e15;
+const num = (v, a, b, d) => { if (v == null || v === '' || typeof v === 'boolean') return d; v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : d; };
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+const obj = (o) => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+const tm = (v) => HM.test(v) && +v.slice(0, 2) < 24 && +v.slice(3) < 60 ? v : '';
+const PRACTICE_SMS = '(402) 986-6250'; // the practice's texting number (Spruce), prefilled in setup
+const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
+const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(String(v).replace(/[\s().\-]/g, ''));
+function clean(x) {
+  x = Object.assign(blank(), x);
+  const s = obj(x.setup);
+  x.setup = x.setup ? { name: str(s.name, 30), who: s.who === 'parent' ? 'parent' : 'self', clinician: str(s.clinician, 60),
+    sessionDay: num(s.sessionDay, 0, 6, 2), sendHow: ['sms', 'email', 'print'].includes(s.sendHow) ? s.sendHow : 'sms',
+    sendTo: cleanAddr(s.sendTo), remind: tm(s.remind) || '08:00', created: num(s.created, 0, T, Date.now()) } : null;
+  x.evening = x.evening === true;
+  const w = obj(x.window); x.window = { bed: tm(w.bed), out: tm(w.out) };
+  const nights = {};
+  Object.entries(obj(x.nights)).forEach(([k, e]) => {
+    if (!DK.test(k)) return; e = obj(e);
+    const pair = (p, max) => { p = obj(p); return { n: num(p.n, 0, 20, null), min: num(p.min, 0, max, null), last: tm(p.last) }; };
+    const m = obj(e.med);
+    nights[k] = { at: num(e.at, 0, T, 0), edited: num(e.edited, 0, T, 0), bed: tm(e.bed), tried: tm(e.tried), final: tm(e.final), out: tm(e.out),
+      sol: num(e.sol, 0, 720, null), wakes: num(e.wakes, 0, 30, null), waso: num(e.waso, 0, 720, null),
+      quality: num(e.quality, 0, 4, null), rested: num(e.rested, 0, 4, null), note: str(e.note, 400),
+      nap: pair(e.nap, 720), alc: pair(e.alc, 0), caf: pair(e.caf, 0), med: { yes: typeof m.yes === 'boolean' ? m.yes : null, what: str(m.what, 120) } };
+  });
+  x.nights = nights;
+  const weekly = {}; Object.entries(obj(x.weekly)).forEach(([k, v]) => { if (DK.test(k)) weekly[k] = { note: str(obj(v).note, 500) }; }); x.weekly = weekly;
+  const sends = {}; Object.entries(obj(x.sends)).forEach(([k, v]) => { if (DK.test(k)) { v = obj(v); sends[k] = { at: num(v.at, 0, T, 0), how: str(v.how, 10) }; } }); x.sends = sends;
+  x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  if (x.setup && x.setup.sendHow === 'sms' && !x.setup.sendTo) x.setup.sendTo = PRACTICE_SMS;
+  x.v = 1;
+  return x;
+}
+function load() {
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) return clean(raw); } catch (e) { /* fresh start */ }
+  return blank();
+}
+let S = load();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
+}
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+
+const ui = { view: 'home', part: 0, draft: null, editing: false, locked: !!S.pin, hiddenAt: 0, card: null, day: null, refocus: null };
+
+/* ---------- Dates ----------
+   A night is filed under the morning it ended: the entry for Tuesday is
+   Monday night into Tuesday morning. A week runs for 7 mornings starting on
+   the session day. Day keys are local dates, YYYY-MM-DD. */
+const pad = (n) => String(n).padStart(2, '0');
+const dk = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fromDk = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const midnight = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+function weekStart(t = Date.now()) {
+  const d = new Date(midnight(t));
+  d.setDate(d.getDate() - (d.getDay() - S.setup.sessionDay + 7) % 7); return d.getTime();
+}
+const weekDays = (start) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtShort = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const fmtTime = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const wd2 = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+const range = (start) => fmtShort(start) + ' to ' + fmtShort(addDays(start, 6));
+const nightName = (k) => { const t = fromDk(k); return new Date(addDays(t, -1)).toLocaleDateString(undefined, { weekday: 'short' }) + ' night to ' + fmtDay(t); };
+const setupDay = () => midnight(S.setup.created);
+const counted = (t) => t >= setupDay() && t <= Date.now();
+// The CSD asks for the entry within an hour of getting up. Here an entry first
+// saved after the end of that morning's day is marked "filled in later".
+const isLate = (k, e) => !!e && e.at >= addDays(fromDk(k), 1);
+
+function dueWeek(now = Date.now()) {
+  if (!S.setup) return null;
+  const cur = weekStart(now);
+  for (const s of [cur, addDays(cur, -7)]) {
+    const from = addDays(s, 6) + 17 * 3600000, till = addDays(s, 9);
+    if (now >= from && now < till && !S.sends[dk(s)] && addDays(s, 7) > S.setup.created) return s;
+  }
+  return null;
+}
+
+/* ---------- Sleep arithmetic ----------
+   Clock times are placed on a line of minutes from midnight of the morning the
+   night ended: into bed at noon or later counts as the evening before. Each
+   later time is the first one at or after the time before it, so a night
+   that crosses midnight works out without asking for dates.
+   Time in bed  = out of bed - into bed
+   Time asleep  = (final awakening - tried to sleep) - time to fall asleep - time awake in the night
+   Efficiency   = time asleep / time in bed. */
+const hm = (s) => HM.test(s || '') ? +s.slice(0, 2) * 60 + +s.slice(3) : null;
+const after = (prev, t) => { let x = t - 1440; while (x < prev) x += 1440; return x; };
+function calc(e) {
+  if (!e) return null;
+  const b0 = hm(e.bed), t0 = hm(e.tried), f0 = hm(e.final), o0 = hm(e.out);
+  if ([b0, t0, f0, o0].includes(null) || e.sol == null) return null;
+  const waso = e.wakes === 0 ? 0 : e.waso;
+  if (waso == null) return null;
+  const bed = b0 >= 720 ? b0 - 1440 : b0, tried = after(bed, t0), final = after(tried, f0), out = after(final, o0);
+  const tib = out - bed, span = final - tried, tst = span - e.sol - waso;
+  const ok = tst >= 0 && tib > 0 && tib <= 20 * 60;
+  return { bed, tried, onset: tried + e.sol, final, out, tib, tst: Math.max(0, tst), sol: e.sol, waso, se: ok ? Math.round(tst / tib * 100) : null, ok };
+}
+const dur = (m) => m == null ? '–' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + pad(m % 60) : '');
+const durS = (m) => m == null ? '-' : Math.floor(m / 60) + 'h' + pad(m % 60);
+const clock = (m) => { if (m == null) return '–'; m = ((Math.round(m) % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return new Date(2000, 0, 1, h, mm).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+const clock24 = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const rnd = (v) => v == null ? null : Math.round(v);
+// The sleep window the clinician set, on the same line (bed the evening before)
+function win() { const b = hm(S.window.bed), o = hm(S.window.out); if (b == null || o == null) return null; const bed = b >= 720 ? b - 1440 : b; return { bed, out: after(bed, o) }; }
+
+function weekFacts(start) {
+  const days = weekDays(start).filter((t) => counted(t) || dk(t) in S.nights);
+  const keys = days.map(dk), entries = keys.map((k) => S.nights[k]);
+  const cs = entries.map(calc).filter((c) => c && c.ok);
+  const W = win();
+  const kept = W ? cs.filter((c) => Math.abs(c.bed - W.bed) <= 30 && Math.abs(c.out - W.out) <= 30).length : null;
+  const outs = cs.map((c) => c.out);
+  const q = entries.filter((e) => e && e.quality != null).map((e) => e.quality + 1);
+  return { keys, total: keys.length, filled: entries.filter(Boolean).length, late: keys.filter((k) => isLate(k, S.nights[k])).length, n: cs.length,
+    tst: rnd(avg(cs.map((c) => c.tst))), tib: rnd(avg(cs.map((c) => c.tib))), se: cs.length ? rnd(avg(cs.map((c) => c.tst)) / avg(cs.map((c) => c.tib)) * 100) : null,
+    sol: rnd(avg(cs.map((c) => c.sol))), waso: rnd(avg(cs.map((c) => c.waso))), wakes: avg(entries.filter((e) => e && e.wakes != null).map((e) => e.wakes)),
+    bed: rnd(avg(cs.map((c) => c.bed))), out: rnd(avg(outs)), outSpread: outs.length > 1 ? Math.max(...outs) - Math.min(...outs) : null,
+    quality: avg(q), kept, W };
+}
+
+/* ---------- Toast and dialog ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+let dlgResolve = null;
+function ask({ title, body, ok, cancel = 'Cancel', danger = false, input = null }) {
+  dlg.innerHTML = `<form method="dialog" class="stack">
+    <h2 id="dlgTitle">${esc(title)}</h2>
+    ${body ? `<p class="muted">${body}</p>` : ''}
+    ${input ? `<div class="field"><label for="dlgIn">${esc(input.label)}</label><input id="dlgIn" type="${input.type || 'text'}" inputmode="${input.mode || 'text'}" autocomplete="off" maxlength="${input.max || 80}"></div>` : ''}
+    <div class="row" style="justify-content:flex-end">
+      ${cancel ? `<button type="button" class="btn sec small" data-dlg="0">${esc(cancel)}</button>` : ''}
+      <button type="submit" class="btn small ${danger ? 'danger' : ''}" data-dlg="1">${esc(ok)}</button>
+    </div></form>`;
+  return new Promise((res) => {
+    dlgResolve = res; dlg.showModal();
+    const f = dlg.querySelector(input ? '#dlgIn' : '[data-dlg="0"]') || dlg.querySelector('[data-dlg="1"]'); if (f) f.focus();
+  });
+}
+dlg.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dlg]'); if (!b) return;
+  e.preventDefault();
+  const yes = b.dataset.dlg === '1', inp = dlg.querySelector('#dlgIn');
+  dlg.close(); if (dlgResolve) { dlgResolve(yes ? (inp ? inp.value : true) : null); dlgResolve = null; }
+});
+dlg.addEventListener('cancel', () => { if (dlgResolve) { dlgResolve(null); dlgResolve = null; } });
+
+/* ---------- Shared pieces ---------- */
+function bar(title, { back = 'home', meta = '' } = {}) {
+  return `<header class="top">
+    ${back ? `<button class="iconbtn" data-act="go" data-to="${back}" aria-label="Back">${ic('back')}</button>` : '<span style="width:8px"></span>'}
+    <div class="title">${esc(title)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</header>`;
+}
+const progress = (n, at) => `<div class="progress" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="${i <= at ? 'on' : ''}"></span>`).join('')}</div>`;
+const pick = (act, val, label, on, cls = '', extra = '') => `<button type="button" class="pick ${cls}" aria-pressed="${on ? 'true' : 'false'}" data-act="${act}" data-v="${esc(val)}"${extra}>${label}</button>`;
+
+/* The graph: x is minutes from midnight of the morning, -360 (6 p.m.) to 840 (2 p.m.) */
+const X0 = -360, X1 = 840;
+function graph(start, { label = true } = {}) {
+  const days = weekDays(start), W = win();
+  const L = 46, R = 352, top = 22, rowH = 30, H = top + rowH * 7 + 6;
+  const x = (m) => L + (clamp(m, X0, X1) - X0) / (X1 - X0) * (R - L);
+  const ticks = [-360, -180, 0, 180, 360, 540, 720].map((m) => `<line x1="${x(m)}" x2="${x(m)}" y1="${top - 4}" y2="${H - 4}" stroke="#D5DAE5" stroke-width="1"/><text class="tick" x="${x(m)}" y="13" text-anchor="middle">${['6p', '9p', '12a', '3a', '6a', '9a', '12p'][[-360, -180, 0, 180, 360, 540, 720].indexOf(m)]}</text>`).join('');
+  const win_ = W ? `<rect x="${x(W.bed)}" y="${top - 4}" width="${x(W.out) - x(W.bed)}" height="${H - top}" fill="#FCEFDF" opacity=".7"/>
+    <line x1="${x(W.bed)}" x2="${x(W.bed)}" y1="${top - 4}" y2="${H - 4}" stroke="#9A5512" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="${x(W.out)}" x2="${x(W.out)}" y1="${top - 4}" y2="${H - 4}" stroke="#9A5512" stroke-width="1.5" stroke-dasharray="4 3"/>` : '';
+  const rowsSvg = days.map((t, i) => {
+    const k = dk(t), e = S.nights[k], c = calc(e), y = top + i * rowH, pre = t < setupDay() && !e, future = t > Date.now();
+    const name = `<text class="day" x="2" y="${y + 18}">${esc(wd2(t))} ${new Date(t).getDate()}</text>`;
+    if (!c || !c.ok) {
+      const msg = pre || future ? '' : e ? 'times don’t add up' : 'not filled in';
+      return name + (msg ? `<line x1="${L}" x2="${R}" y1="${y + 14}" y2="${y + 14}" stroke="#B5BCCB" stroke-dasharray="2 4"/><text class="stat" x="${(L + R) / 2}" y="${y + 18}" text-anchor="middle" style="paint-order:stroke;stroke:#E6E9F0;stroke-width:4px">${msg}</text>` : '');
+    }
+    return `${name}<rect x="${x(c.bed)}" y="${y + 6}" width="${Math.max(2, x(c.out) - x(c.bed))}" height="16" rx="3" fill="url(#hatch)" stroke="#A9B1D6"/>
+      <rect x="${x(c.onset)}" y="${y + 6}" width="${Math.max(2, x(c.final) - x(c.onset))}" height="16" rx="3" fill="#2E3A78"/>
+      ${c.waso ? `<text x="${(x(c.onset) + x(c.final)) / 2}" y="${y + 18}" text-anchor="middle" fill="#fff" style="font-size:10px;font-weight:700">${e.wakes || ''}${e.wakes ? '×' : ''}</text>` : ''}
+      ${isLate(k, e) ? `<text class="stat" x="${x(c.out) + 4}" y="${y + 18}">* later</text>` : ''}`;
+  }).join('');
+  const desc = days.map((t) => { const e = S.nights[dk(t)], c = calc(e); return c && c.ok ? `${fmtDay(t)}: in bed ${clock(c.bed)} to ${clock(c.out)}, asleep ${dur(c.tst)}` : ''; }).filter(Boolean).join('; ');
+  return `<figure class="graph" style="margin:0"><svg viewBox="0 0 360 ${H}" role="img" aria-label="${esc('Sleep graph, ' + range(start) + (desc ? '. ' + desc : '. No nights yet.'))}">
+    <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EEF0F7"/><line x1="0" y1="0" x2="0" y2="5" stroke="#A9B1D6" stroke-width="2"/></pattern></defs>
+    ${win_}${ticks}${rowsSvg}</svg></figure>
+    ${label ? `<div class="legend" aria-hidden="true"><span><i style="background:#2E3A78"></i>asleep</span><span><i style="background:repeating-linear-gradient(45deg,#EEF0F7 0 2px,#A9B1D6 2px 4px);border:1px solid #A9B1D6"></i>in bed, awake</span>${W ? '<span><i style="background:#FCEFDF;border-left:2px dashed #9A5512;border-right:2px dashed #9A5512"></i>your sleep window</span>' : ''}<span>2× woke twice</span></div>` : ''}`;
+}
+function statsBox(f) {
+  return `<div class="stats"><div><b>${f.tst == null ? '–' : durS(f.tst)}</b><span>asleep a night</span></div>
+    <div><b>${f.se == null ? '–' : f.se + '%'}</b><span>of time in bed asleep</span></div>
+    <div><b>${f.sol == null ? '–' : f.sol + 'm'}</b><span>to fall asleep</span></div></div>`;
+}
+function nightTable(start) {
+  const rows = weekDays(start).filter((t) => counted(t) || S.nights[dk(t)]).map((t) => {
+    const k = dk(t), e = S.nights[k], c = calc(e);
+    if (!e) return `<tr><td>${esc(fmtDay(t))}</td><td colspan="5" style="text-align:left" class="muted">not filled in</td></tr>`;
+    return `<tr><td class="${isLate(k, e) ? 'late' : ''}">${esc(fmtDay(t))}${isLate(k, e) ? '<span class="vh">, filled in later</span>' : ''}</td><td>${c ? esc(clock(c.bed)) + '–' + esc(clock(c.out)) : '–'}</td><td>${c && c.ok ? dur(c.tst) : '–'}</td><td>${c && c.se != null ? c.se + '%' : '–'}</td><td>${e.sol == null ? '–' : e.sol}/${c ? c.waso : '–'}</td><td>${e.quality == null ? '–' : e.quality + 1}</td></tr>`;
+  }).join('');
+  return `<div style="overflow-x:auto" tabindex="0" role="region" aria-label="Nights in numbers"><table class="nt"><thead><tr><th scope="col">Morning</th><th scope="col">In bed</th><th scope="col">Asleep</th><th scope="col">Effic.</th><th scope="col">To sleep / awake (min)</th><th scope="col">Quality 1–5</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted" style="text-align:left">No nights yet.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---------- Views ---------- */
+const V = {};
+
+V.setup = () => {
+  const p = ui.part, N = 4, ed = ui.editing;
+  const head = (t) => `${bar(ed ? 'Settings' : 'Setup', { back: ed ? 'settings' : 'setupBack', meta: ed ? '' : `Part ${p} of ${N}` })}<main class="main">${ed ? '' : progress(N, p - 1)}<h1 tabindex="-1">${t}</h1>`;
+  const foot = (label, act = 'setupNext') => `</main><footer class="foot">${!ed && p > 1 ? '<button class="btn sec" data-act="setupBack">Back</button>' : ''}<button class="btn grow" data-act="${ed ? 'editDone' : act}">${ed ? 'Done' : label}</button></footer>`;
+  const st = ui.draft || (ui.draft = S.setup ? Object.assign({}, S.setup) : { name: '', who: 'self', clinician: '', sessionDay: 2, sendHow: 'sms', sendTo: PRACTICE_SMS, remind: '08:00' });
+  if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--indigo)">${ic('moon', 44)}<span class="small muted" style="line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
+    <h1 tabindex="-1">Each morning, a minute on last night</h1>
+    <p class="muted">When you got into bed, how long it took to fall asleep, how often you woke and when you got up. The app works out how long you slept and draws the week, so you and your clinician can see the pattern instead of guessing.</p>
+    <p class="muted">Set it up together in a session with your clinician. It takes about 5 minutes.</p>
+    <div class="sheet stack"><h2 style="display:flex;gap:8px;align-items:center;color:var(--indigo)">${ic('shield', 20)} It stays on this phone until you send it</h2>
+    <p class="small muted">There’s no account and no server. Your diary leaves the phone only when you send it yourself. If the phone is lost or its browser data is cleared, the diary is gone, so download a backup now and then.</p></div>
+    <a class="btn sec" href="guide.html">How Sleep Diary works</a>
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
+  if (p === 1) return head('About you and your sessions') + `
+    <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
+    <div class="field"><span class="lbl" id="whoL">Who fills it in</span><div class="seg" style="--n:2" role="group" aria-labelledby="whoL">
+      ${pick('setWho', 'self', 'I do', st.who === 'self')}${pick('setWho', 'parent', 'A parent, for a child', st.who === 'parent')}</div>
+      ${st.who === 'parent' ? '<p class="hint">Answer as best you can from what you saw and what your child tells you in the morning. “Not sure” is better than a guess, so leave an item blank if you don’t know.</p>' : ''}</div>
+    <div class="field"><label for="cl">Your clinician’s name</label><input id="cl" type="text" autocomplete="off" maxlength="60" value="${esc(st.clinician)}" data-bind="d.clinician" placeholder="e.g. Dr. Rivera"></div>
+    <div class="field"><label for="sd">Your usual session day</label>
+      <select id="sd" data-bind="d.sessionDay" data-num="1">${WEEKDAYS.map((w, i) => `<option value="${i}" ${+st.sessionDay === i ? 'selected' : ''}>${w}</option>`).join('')}</select>
+      <p class="hint">Each week starts on your session day. You’ll be asked to send it the evening before the next one.</p></div>` + foot('Next');
+  if (p === 2) return head('What the diary asks') + `
+    <p class="muted">Every morning it asks the standard sleep diary questions: times, minutes, how many times you woke, sleep quality and how rested you feel. Pick with your clinician whether to add these:</p>
+    <label class="check"><input type="checkbox" data-act="toggleEvening" ${S.evening ? 'checked' : ''}><span><b>Yesterday’s naps, caffeine, alcohol and sleep medicine</b><br><span class="hint">Asked in the same morning entry. Useful early in treatment, or when one of these may be part of the problem.</span></span></label>
+    <section class="stack" aria-labelledby="swH"><h2 id="swH">Sleep window</h2>
+      <p class="hint">If your clinician has set times to go to bed and get up, enter them. They show on your graph. Leave blank if you haven’t set one.</p>
+      <div class="row"><div class="field" style="flex:1;min-width:130px"><label for="wb">Into bed at</label><input id="wb" type="time" value="${esc(S.window.bed)}" data-bind="s.window.bed"></div>
+      <div class="field" style="flex:1;min-width:130px"><label for="wo">Out of bed at</label><input id="wo" type="time" value="${esc(S.window.out)}" data-bind="s.window.out"></div></div>
+      <p class="warn small"><b>A shorter time in bed makes you sleepier at first.</b> Don’t drive or use machinery if you feel drowsy, and tell your clinician.</p>
+      ${S.window.bed || S.window.out ? '<button type="button" class="linkbtn" data-act="clearWindow">Remove the sleep window</button>' : ''}</section>` + foot('Next');
+  return head('Sending your diary') + `
+    <p class="muted">The evening before each session, the app gets the week ready. You send it yourself with one tap, the same way the other Clinical Toolbox apps do. The app never sends anything on its own.</p>
+    <div class="field"><span class="lbl" id="shL">Send it by</span><div class="seg" style="--n:3" role="group" aria-labelledby="shL">
+      ${pick('setHow', 'sms', 'Text', st.sendHow === 'sms')}${pick('setHow', 'email', 'Email', st.sendHow === 'email')}${pick('setHow', 'print', 'Print', st.sendHow === 'print')}</div></div>
+    ${st.sendHow === 'print' ? '<p class="hint">You’ll print the week or save it as a PDF and bring or upload it.</p>'
+      : `<div class="field"><label for="sto">${st.sendHow === 'email' ? 'Clinician’s email' : 'Practice’s texting number'}</label>
+      <input id="sto" type="${st.sendHow === 'email' ? 'email' : 'tel'}" maxlength="80" autocomplete="off" value="${esc(st.sendTo)}" data-bind="d.sendTo">
+      <p class="hint">${st.sendHow === 'email' ? 'Regular email isn’t as private as the practice’s texting line. Use it only if you and your clinician have agreed to.' : 'This is the practice’s secure texting line. The text goes from your own Messages app.'}</p></div>`}
+    <div class="field"><label for="rt">Morning reminder time</label><input id="rt" type="time" value="${esc(st.remind)}" data-bind="d.remind">
+      <p class="hint">Fill it in within an hour of getting up, while the night is fresh. Web apps can’t reliably remind you on their own, so this adds two repeating reminders to your phone’s calendar: one each morning, and one the evening before your session. They say only “Sleep diary”.</p>
+      <button type="button" class="btn sec" data-act="ics">${ic('calendar', 18)} Add reminders to my calendar</button></div>
+    <div class="sheet stack"><h2>Keep it on the Home Screen</h2>
+      <p class="small"><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen. <b>Android:</b> in Chrome, tap the menu, then Install app.</p>
+      <p class="small muted" id="persistNote">${persistText()}</p></div>` + foot('Start my diary', 'setupDone');
+};
+let persistState = 'unknown';
+function persistText() {
+  if (persistState === 'yes') return 'This browser has agreed to keep the diary unless you clear it yourself.';
+  if (persistState === 'no') return 'This browser hasn’t promised to keep the diary yet. Adding it to the Home Screen and using it daily helps. Download a backup now and then.';
+  return 'Checking whether this browser will keep the diary…';
+}
+async function askPersist() {
+  try { persistState = navigator.storage && navigator.storage.persist && ((await navigator.storage.persisted()) || (await navigator.storage.persist())) ? 'yes' : 'no'; }
+  catch (e) { persistState = 'no'; }
+  const n = document.getElementById('persistNote'); if (n) n.textContent = persistText();
+}
+
+V.home = () => {
+  const now = Date.now(), start = weekStart(now), tk = dk(now), te = S.nights[tk];
+  const due = dueWeek(now), f = weekFacts(start);
+  const yk = dk(addDays(midnight(now), -1));
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+      ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
+      <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
+    <main class="main">
+      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:17px">Time to send your sleep diary</h2>
+        <p>The week of ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
+        <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
+      <section class="sheet todaybox" aria-label="Last night">
+        <div style="flex:1"><h2>${te ? 'Last night is filled in' : 'How did you sleep last night?'}</h2><p class="small muted">${te ? 'Saved at ' + esc(fmtTime(te.edited || te.at)) + '.' : esc(nightName(tk)) + '. About a minute.'}</p>
+        ${!S.nights[yk] && fromDk(yk) >= setupDay() && weekDays(start).some((t) => dk(t) === yk) ? `<button class="linkbtn" data-act="openNight" data-v="${yk}">The night before isn’t filled in</button>` : ''}</div>
+        <button class="btn ${te ? 'sec small' : ''}" data-act="openNight" data-v="${tk}">${te ? ic('pencil', 18) + ' Edit' : 'Fill in'}</button></section>
+      <section class="stack" aria-labelledby="wH">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="wH">This week</h2><span class="small muted">${f.filled} of ${f.total} night${f.total === 1 ? '' : 's'} filled in</span></div>
+        <p class="small muted">Mornings ${esc(range(start))}.</p>
+        ${graph(start)}
+        ${f.n ? statsBox(f) : ''}
+        ${f.W ? `<p class="small muted">Sleep window ${esc(clock(f.W.bed))} to ${esc(clock(f.W.out))}${f.n ? `: kept within half an hour on ${f.kept} of ${f.n} night${f.n === 1 ? '' : 's'}` : ''}.</p>` : ''}
+      </section>
+      <div class="row">
+        <button class="btn sec grow" data-act="openWeek" data-v="${dk(start)}">${ic('send', 20)} Send this week</button>
+        <button class="btn sec grow" data-act="go" data-to="past">${ic('history', 20)} Past weeks</button>
+      </div>
+      <p class="small" style="text-align:center"><a href="guide.html">How Sleep Diary works</a></p>
+    </main>`;
+};
+
+/* Minutes steppers with quick picks, for items 3 and 5 */
+function minutes(key, label, n, val, quick, hint = '') {
+  return `<div class="q"><span class="lbl" id="q-${key}">${n !== '' ? `<b>${n}</b>` : ''}<span>${esc(label)}</span></span>${hint ? `<p class="hint">${hint}</p>` : ''}
+    <div class="stepper" role="group" aria-labelledby="q-${key}"><button type="button" class="btn sec small" data-act="step" data-v="${key}:-5" aria-label="5 minutes less">−</button>
+      <output aria-live="polite">${val == null ? '–' : dur(val)}</output><button type="button" class="btn sec small" data-act="step" data-v="${key}:5" aria-label="5 minutes more">+</button></div>
+    <div class="quick">${quick.map((m) => pick('setMin', key + ':' + m, m < 60 ? m + ' min' : dur(m), val === m)).join('')}</div></div>`;
+}
+function timeQ(key, label, n, val, hint = '') {
+  return `<div class="q"><label class="lbl" for="t-${key}"><b>${n}</b><span>${esc(label)}</span></label>${hint ? `<p class="hint">${hint}</p>` : ''}<input id="t-${key}" type="time" value="${esc(val)}" data-bind="d.${key}" data-live="1"></div>`;
+}
+function calcBox(d) {
+  const c = calc(d);
+  if (!c) return `<div class="calc" id="calcBox">Fill in the times and minutes above to see how long you slept.</div>`;
+  if (!c.ok) return `<div class="calc bad" id="calcBox"><b>These don’t add up yet.</b> From trying to sleep to your final awakening is ${esc(dur(c.final - c.tried))}, but the minutes to fall asleep and awake in the night come to ${esc(dur(c.sol + c.waso))}. Check the times, including a.m. and p.m.</div>`;
+  return `<div class="calc" id="calcBox">In bed ${esc(dur(c.tib))}, asleep about <b>${esc(dur(c.tst))}</b>: ${c.se}% of the time in bed.</div>`;
+}
+const pair = (d, k) => d[k] || (d[k] = { n: null, min: null, last: '' });
+V.night = () => {
+  const k = ui.night, d = ui.draft, t = fromDk(k);
+  const late = !S.nights[k] && Date.now() >= addDays(t, 1);
+  const tabs = weekDays(weekStart(Date.now())).concat(weekDays(addDays(weekStart(Date.now()), -7))).filter((x) => x <= Date.now() && (x >= setupDay() || S.nights[dk(x)])).sort((a, b) => b - a).slice(0, 8);
+  const parent = S.setup.who === 'parent';
+  return `${bar(fmtDay(t), { meta: S.nights[k] ? 'Editing' : '' })}<main class="main">
+    <nav class="daytabs" aria-label="Pick a morning">${tabs.map((x) => pick('switchNight', dk(x), `${new Date(x).toLocaleDateString(undefined, { weekday: 'short' })}<small>${new Date(x).getDate()}</small>`, dk(x) === k, '', S.nights[dk(x)] ? '' : ' style="border-style:dashed"')).join('')}</nav>
+    <h1 tabindex="-1" style="font-size:24px">${esc(nightName(k))}</h1>
+    <p class="hint">Your best estimate is fine. Don’t watch the clock at night to get these exact.</p>
+    ${late ? '<div class="warn small"><b>Filling in an earlier night.</b> That’s fine. The week will show it was filled in later, so your clinician knows it’s from memory.</div>' : ''}
+    <div class="entry">
+      <h2>The night</h2>
+      ${timeQ('bed', parent ? 'What time did they get into bed?' : 'What time did you get into bed?', 1, d.bed)}
+      ${timeQ('tried', parent ? 'What time did they try to go to sleep?' : 'What time did you try to go to sleep?', 2, d.tried, 'This may be later than getting into bed, if you read or watched something first.')}
+      ${d.bed && !d.tried ? `<button type="button" class="linkbtn" style="align-self:flex-start" data-act="sameAsBed">Same time as getting into bed</button>` : ''}
+      ${minutes('sol', 'How long did it take to fall asleep?', 3, d.sol, [5, 15, 30, 45, 60, 90, 120])}
+      <div class="q"><span class="lbl" id="q-wakes"><b>4</b><span>How many times did ${parent ? 'they' : 'you'} wake up, not counting the final awakening?</span></span>
+        <div class="stepper" role="group" aria-labelledby="q-wakes"><button type="button" class="btn sec small" data-act="wakes" data-v="-1" aria-label="One fewer">−</button><output aria-live="polite">${d.wakes == null ? '–' : d.wakes}</output><button type="button" class="btn sec small" data-act="wakes" data-v="1" aria-label="One more">+</button></div></div>
+      ${d.wakes ? minutes('waso', 'In total, how long did these awakenings last?', 5, d.waso, [5, 10, 20, 30, 60, 90, 120], 'Add them up: woke 3 times for 20, 35 and 15 minutes is 70 minutes.') : ''}
+      ${timeQ('final', 'What time was the final awakening?', 6, d.final)}
+      ${timeQ('out', 'What time did ' + (parent ? 'they' : 'you') + ' get out of bed for the day?', 7, d.out, 'With no more trying to sleep. This can be later than the final awakening.')}
+      ${calcBox(d)}
+      <h2 id="qH">How it felt</h2>
+      <div class="q"><span class="lbl" id="qq"><b>8</b><span>How would you rate the quality of ${parent ? 'their' : 'your'} sleep?</span></span>
+        <div class="seg" style="--n:5" role="group" aria-labelledby="qq">${QUALITY.map((l, i) => pick('setQ', 'quality:' + i, `<span style="font-size:13px">${esc(l)}</span>`, d.quality === i)).join('')}</div></div>
+      <div class="q"><span class="lbl" id="qr"><b>9</b><span>How rested or refreshed ${parent ? 'did they seem' : 'did you feel'} on waking up for the day?</span></span>
+        <div class="seg" style="--n:5" role="group" aria-labelledby="qr">${RESTED.map((l, i) => pick('setQ', 'rested:' + i, `<span style="font-size:13px">${esc(l)}</span>`, d.rested === i)).join('')}</div></div>
+      ${S.evening ? eveningItems(d, t) : ''}
+      <div class="field"><label for="dn">Anything unusual? (optional)</label><textarea id="dn" maxlength="400" data-bind="d.note" placeholder="e.g. Sick, noise, travel, a late game">${esc(d.note)}</textarea></div>
+    </div>
+  </main><footer class="foot"><button class="btn grow" data-act="nightSave">Save this night</button></footer>`;
+};
+function counter(act, key, label, val, id) {
+  return `<div class="stepper" role="group" aria-labelledby="${id}"><button type="button" class="btn sec small" data-act="${act}" data-v="${key}:-1" aria-label="One fewer ${esc(label)}">−</button><output aria-live="polite">${val == null ? '–' : val}</output><button type="button" class="btn sec small" data-act="${act}" data-v="${key}:1" aria-label="One more ${esc(label)}">+</button></div>`;
+}
+function eveningItems(d, t) {
+  const day = new Date(addDays(t, -1)).toLocaleDateString(undefined, { weekday: 'long' });
+  const nap = pair(d, 'nap'), alc = pair(d, 'alc'), caf = pair(d, 'caf');
+  return `<h2>Yesterday, ${esc(day)}</h2>
+    <div class="q"><span class="lbl" id="q-nap"><b>10</b><span>How many times did you nap or doze?</span></span><p class="hint">Count dozing off without meaning to, like in front of the TV.</p>${counter('cnt', 'nap', 'nap', nap.n, 'q-nap')}</div>
+    ${nap.n ? minutes('napmin', 'In total, how long did you nap or doze?', '', nap.min, [10, 20, 30, 60, 90]) : ''}
+    <div class="q"><span class="lbl" id="q-alc"><b>11</b><span>How many drinks with alcohol?</span></span><p class="hint">One drink: a 12 oz beer, 5 oz wine, or 1.5 oz liquor.</p>${counter('cnt', 'alc', 'drink', alc.n, 'q-alc')}</div>
+    ${alc.n ? `<div class="field"><label for="t-alc">Time of the last one</label><input id="t-alc" type="time" value="${esc(alc.last)}" data-bind="d.alc.last"></div>` : ''}
+    <div class="q"><span class="lbl" id="q-caf"><b>12</b><span>How many drinks with caffeine?</span></span><p class="hint">Coffee, tea, soda or energy drinks.</p>${counter('cnt', 'caf', 'caffeinated drink', caf.n, 'q-caf')}</div>
+    ${caf.n ? `<div class="field"><label for="t-caf">Time of the last one</label><input id="t-caf" type="time" value="${esc(caf.last)}" data-bind="d.caf.last"></div>` : ''}
+    <div class="q"><span class="lbl" id="q-med"><b>13</b><span>Did you take any medicine or supplement to help you sleep last night?</span></span>
+      <div class="seg" style="--n:2" role="group" aria-labelledby="q-med">${pick('setMed', '1', 'Yes', d.med.yes === true)}${pick('setMed', '0', 'No', d.med.yes === false)}</div></div>
+    ${d.med.yes ? `<div class="field"><label for="medw">What, how much, and when</label><input id="medw" type="text" maxlength="120" value="${esc(d.med.what)}" data-bind="d.med.what" placeholder="e.g. melatonin 3 mg, 10 pm. Write “same” if unchanged."></div>` : ''}`;
+}
+
+/* ---------- The week to send ---------- */
+function weekText(start, short) {
+  const f = weekFacts(start), w = S.weekly[dk(start)] || {};
+  const L = [`Sleep diary${S.setup.clinician ? ' for ' + S.setup.clinician : ''}`, `Client: ${S.setup.name}${S.setup.who === 'parent' ? ' (filled in by a parent)' : ''}`,
+    'Mornings ' + range(start) + ', ' + new Date(start).getFullYear(), `Nights filled in: ${f.filled} of ${f.total}${f.late ? ` (${f.late} later from memory)` : ''}`];
+  if (f.n) {
+    L.push(`Average a night: asleep ${durS(f.tst)}, in bed ${durS(f.tib)}, efficiency ${f.se}%`);
+    L.push(`To fall asleep ${f.sol} min; awake in the night ${f.waso} min${f.wakes != null ? ', ' + f.wakes.toFixed(1) + ' wakings' : ''}${f.quality != null ? '; quality ' + f.quality.toFixed(1) + '/5' : ''}`);
+    L.push(`Average into bed ${clock24(f.bed)}, out of bed ${clock24(f.out)}${f.outSpread != null ? ` (out-of-bed times varied by ${dur(f.outSpread)})` : ''}`);
+  }
+  if (f.W) L.push(`Sleep window ${clock24(f.W.bed)}-${clock24(f.W.out)}: kept within 30 min on ${f.kept} of ${f.n} nights`);
+  if (w.note) L.push('Before session: ' + w.note);
+  L.push('', short ? 'Night by night (morning: bed-out, asleep, efficiency, min to sleep/awake, quality 1-5):' : 'Night by night:');
+  f.keys.forEach((k) => {
+    const e = S.nights[k], c = calc(e), t = fromDk(k), late = isLate(k, e) ? ' *later' : '';
+    const day = short ? wd2(t) + new Date(t).getDate() : fmtDay(t);
+    if (!e) { L.push(day + ': not filled in'); return; }
+    const core = c ? `${clock24(c.bed)}-${clock24(c.out)}, ${c.ok ? durS(c.tst) : 'times don\'t add up'}${c.se != null ? ', ' + c.se + '%' : ''}, ${e.sol}/${c.waso}${e.wakes ? ' (' + e.wakes + 'x)' : ''}` : 'incomplete';
+    L.push(`${day}: ${core}, Q${e.quality == null ? '-' : e.quality + 1}${late}`);
+    if (!short) {
+      L.push(`  Tried to sleep ${e.tried || '-'}, final awakening ${e.final || '-'}; rested: ${e.rested == null ? '-' : RESTED[e.rested].toLowerCase()}`);
+      if (S.evening) L.push(`  Day before: naps ${e.nap.n == null ? '-' : e.nap.n}${e.nap.n ? ' (' + (e.nap.min || 0) + ' min)' : ''}, alcohol ${e.alc.n == null ? '-' : e.alc.n}${e.alc.n && e.alc.last ? ' (last ' + e.alc.last + ')' : ''}, caffeine ${e.caf.n == null ? '-' : e.caf.n}${e.caf.n && e.caf.last ? ' (last ' + e.caf.last + ')' : ''}, sleep medicine ${e.med.yes == null ? '-' : e.med.yes ? (e.med.what || 'yes') : 'no'}`);
+      if (e.note) L.push('  Note: ' + e.note);
+    }
+  });
+  if (short) {
+    if (S.evening) { const sub = f.keys.map((k) => S.nights[k]).filter(Boolean); const tot = (g) => sub.reduce((a, e) => a + (e[g].n || 0), 0);
+      const meds = sub.filter((e) => e.med.yes).length;
+      L.push('', `Days before: naps ${tot('nap')}, alcohol drinks ${tot('alc')}, caffeine drinks ${tot('caf')}, sleep medicine on ${meds} night${meds === 1 ? '' : 's'}`); }
+    const notes = f.keys.filter((k) => S.nights[k] && S.nights[k].note).map((k) => wd2(fromDk(k)) + ': ' + S.nights[k].note);
+    if (notes.length) L.push('Notes: ' + notes.join(' / '));
+    L.push('', "Sent from the client's phone (Clinical Toolbox, Sleep Diary).");
+  } else L.push('', 'Sent from Sleep Diary, Clinical Toolbox, Perspective Behavioral Health. Items from the Consensus Sleep Diary.');
+  return L.join('\n');
+}
+
+V.week = () => {
+  const start = ui.card, k = dk(start), f = weekFacts(start);
+  const w = S.weekly[k] || (S.weekly[k] = { note: '' });
+  const sent = S.sends[k], how = S.setup.sendHow, cur = start === weekStart(Date.now());
+  return `${bar('Send the week', { meta: range(start) })}<main class="main">
+    <h1 tabindex="-1">${esc(S.setup.name)}’s sleep, ${esc(range(start))}</h1>
+    ${sent ? `<div class="note">Sent ${esc(fmtDay(sent.at))} at ${esc(fmtTime(sent.at))}. You can send it again if something changed.</div>` : ''}
+    ${cur && !sent && Date.now() < addDays(start, 6) ? `<p class="warn small"><b>This week isn’t finished.</b> It runs until the morning of ${esc(fmtDay(addDays(start, 6)))}. You’ll be reminded to send it then.</p>` : ''}
+    <p class="small muted">Nights filled in: ${f.filled} of ${f.total}${f.late ? `, ${f.late} of them later from memory (marked *)` : ''}.</p>
+    ${graph(start)}
+    ${f.n ? statsBox(f) : ''}
+    ${f.n ? `<ul class="list-plain small"><li>Average in bed ${esc(dur(f.tib))}; awake in the night ${esc(dur(f.waso))}${f.quality != null ? `; sleep quality ${f.quality.toFixed(1)} of 5` : ''}</li>
+      <li>Average into bed ${esc(clock(f.bed))}, out of bed ${esc(clock(f.out))}${f.outSpread != null ? `. Out-of-bed time varied by ${esc(dur(f.outSpread))}` : ''}</li>
+      ${f.W ? `<li>Sleep window kept within half an hour on ${f.kept} of ${f.n} nights</li>` : ''}</ul>` : ''}
+    ${nightTable(start)}
+    <section class="stack noprint" aria-labelledby="wnH"><h2 id="wnH">Before you send</h2>
+      <div class="field"><label for="wn">Anything you want to talk about first?</label><textarea id="wn" maxlength="500" data-bind="w.note" placeholder="Optional">${esc(w.note)}</textarea></div></section>
+    ${w.note ? `<p class="small printonly"><b>Before session:</b> ${esc(w.note)}</p>` : ''}
+    <p class="small muted printonly">Made ${esc(fmtDate(Date.now()))} in Sleep Diary, Clinical Toolbox, Perspective Behavioral Health. Items from the Consensus Sleep Diary (Carney et al., 2012). Time asleep = from trying to sleep to the final awakening, less time to fall asleep and time awake in the night. Efficiency = time asleep ÷ time in bed.</p>
+  </main><footer class="foot" style="flex-wrap:wrap">
+    ${how === 'print' ? `<button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button>`
+      : `<button class="btn grow" data-act="sendMsg">${ic(how === 'email' ? 'mail' : 'send', 18)} ${how === 'email' ? 'Email' : 'Text'} the week${S.setup.clinician ? ' to ' + esc(S.setup.clinician) : ''}</button>`}
+    <button class="btn sec" data-act="moreSend" aria-label="Other ways to send">More</button>
+  </footer>`;
+};
+
+V.past = () => {
+  const cur = weekStart(Date.now());
+  const starts = new Set(Object.keys(S.nights).map((k) => dk(weekStart(fromDk(k)))));
+  const list = [...starts].map(fromDk).filter((s) => s < cur).sort((a, b) => b - a);
+  return `${bar('Past weeks')}<main class="main"><h1 tabindex="-1">Past weeks</h1>
+    ${list.length ? `<div class="stack">${list.map((s) => { const k = dk(s), f = weekFacts(s), sent = S.sends[k];
+      return `<button type="button" class="pick" data-act="openWeek" data-v="${k}">${esc(range(s))}<small>${f.filled} of ${f.total} nights${f.n ? ', asleep ' + durS(f.tst) + ', ' + f.se + '%' : ''}${sent ? ', sent ' + esc(fmtShort(sent.at)) : ', not sent'}</small></button>`; }).join('')}</div>`
+      : '<p class="muted">Your earlier weeks will be listed here after the first week.</p>'}
+  </main>`;
+};
+
+V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Settings</h1>
+  <section class="stack" aria-labelledby="ecH"><h2 id="ecH">Your diary</h2>
+    <p class="small muted">Change these with your clinician. Past nights keep what you entered.</p>
+    <button class="btn sec" data-act="edit" data-v="1">Name, clinician and session day</button>
+    <button class="btn sec" data-act="edit" data-v="2">Questions and sleep window</button>
+    <button class="btn sec" data-act="edit" data-v="3">Sending and reminders</button></section>
+  <section class="sheet stack" aria-labelledby="lkH"><h2 id="lkH">App lock</h2>
+    <p class="small muted">${S.pin ? 'The app asks for your PIN when it opens, and after 5 minutes away.' : 'Set a 4-digit PIN so the diary asks for it when it opens. Useful on a shared phone.'}</p>
+    <p class="hint">This hides the diary on this phone. It isn’t encryption: someone with technical skill could still read the phone’s browser data.</p>
+    ${S.pin ? '<div class="row"><button class="btn sec small" data-act="pinSet">Change PIN</button><button class="btn sec small" data-act="pinOff">Turn off</button></div>' : '<button class="btn" data-act="pinSet">Set a PIN</button>'}</section>
+  <section class="sheet stack" aria-labelledby="dtH"><h2 id="dtH">Your data</h2>
+    <p class="small muted">Everything is stored only in this phone’s browser. A backup file lets you move the diary to a new phone or restore it if the data is cleared. The backup isn’t locked, so keep it somewhere private.</p>
+    <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
+    <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
+    <p class="small muted" id="persistNote">${persistText()}</p></section>
+  <a class="btn sec" href="guide.html">How Sleep Diary works</a>
+  <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete the diary and all its data</button>
+  <p class="hint">Sleep Diary is part of the Clinical Toolbox from Perspective Behavioral Health. Its questions come from the Consensus Sleep Diary (Carney et al., 2012). It keeps no account and sends nothing by itself.</p>
+</main>`;
+
+V.unlock = () => `<main class="main" style="align-items:center;text-align:center;padding-top:calc(env(safe-area-inset-top) + 48px)">
+  <div style="color:var(--indigo)">${ic('lock', 40)}</div><h1 tabindex="-1">Enter your PIN</h1>
+  <form class="stack" data-form="unlock" style="width:100%;align-items:center"><label for="pinIn" class="vh">PIN</label>
+    <div class="pinrow" style="width:100%;display:flex;justify-content:center"><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+    <p class="small muted" id="pinMsg" role="alert">${S.pin && S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : ''}</p>
+    <button class="btn" type="submit" style="min-width:200px">Unlock</button></form>
+  <button class="linkbtn" data-act="pinForgot">Forgot PIN</button></main>`;
+
+/* ---------- Render ---------- */
+let lastView = null;
+function render() {
+  let v = V[ui.view] ? ui.view : 'home';
+  if (ui.locked) v = 'unlock';
+  else if (!S.setup && v !== 'setup') v = 'setup';
+  app.innerHTML = V[v]();
+  if (v !== lastView) {
+    window.scrollTo(0, 0);
+    const pinIn = document.getElementById('pinIn'), h = app.querySelector('h1');
+    if (pinIn) pinIn.focus();
+    else if (h && lastView !== null) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    lastView = v;
+  } else if (ui.refocus) {
+    const el = app.querySelector(`[data-act="${CSS.escape(ui.refocus[0])}"][data-v="${CSS.escape(ui.refocus[1])}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+  ui.refocus = null;
+  if ((v === 'setup' && ui.part === 3) || v === 'settings') askPersist();
+}
+function go(view, opts = {}) {
+  ui.view = view; ui.part = opts.part || 0; ui.draft = opts.draft || null;
+  if (view !== 'setup') ui.editing = false;
+  render();
+}
+
+/* ---------- Bindings: inputs update data without re-rendering ---------- */
+function setPath(path, val) {
+  const [root, ...rest] = path.split('.');
+  let o = root === 'd' ? ui.draft : root === 'w' ? S.weekly[dk(ui.card)] : S;
+  for (let i = 0; i < rest.length - 1; i++) o = o[rest[i]];
+  o[rest[rest.length - 1]] = val;
+  if (root !== 'd') saveSoon();
+}
+app.addEventListener('input', (e) => {
+  const el = e.target, b = el.dataset.bind;
+  if (!b || el.tagName === 'SELECT') return;
+  setPath(b, el.type === 'checkbox' ? el.checked : el.value);
+  if (el.dataset.live) { const box = document.getElementById('calcBox'); if (box) box.outerHTML = calcBox(ui.draft); }
+});
+app.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.dataset.num ? +el.value : el.value);
+  if (el.dataset.act === 'restore') restore(el);
+  else if (el.type === 'checkbox' && el.dataset.act) act(el.dataset.act, el.dataset.v, el);
+  // A time typed in shows its follow-up (such as "same as into bed") once it's complete
+  else if (el.type === 'time' && el.dataset.bind === 'd.bed' && ui.view === 'night') render();
+});
+app.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (e.target.dataset.form === 'unlock') await tryUnlock(document.getElementById('pinIn').value);
+});
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT' || b.disabled) return;
+  ui.refocus = [b.dataset.act, b.dataset.v || ''];
+  act(b.dataset.act, b.dataset.v, b);
+});
+
+/* ---------- Actions ---------- */
+function blankNight(k) {
+  const e = S.nights[k];
+  return e ? JSON.parse(JSON.stringify(e)) : { at: 0, edited: 0, bed: '', tried: '', final: '', out: '', sol: null, wakes: null, waso: null, quality: null, rested: null, note: '',
+    nap: { n: null, min: null, last: '' }, alc: { n: null, min: null, last: '' }, caf: { n: null, min: null, last: '' }, med: { yes: null, what: '' } };
+}
+const kv = (v) => { const i = v.lastIndexOf(':'); return [v.slice(0, i), +v.slice(i + 1)]; };
+async function act(a, v, el) {
+  const d = ui.draft;
+  switch (a) {
+    case 'go': { const to = el.dataset.to; if (to === 'setupBack') return act('setupBack'); if (ui.view === 'night' && !(await leaveNight())) return; return go(to); }
+    case 'setupNext':
+      if (ui.part === 1 && !d.name.trim()) { toast('Add a first name or nickname to continue.'); document.getElementById('nm').focus(); return; }
+      if (ui.part === 2 && !windowOk()) return;
+      ui.part++; return render();
+    case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
+    case 'setWho': d.who = v; return render();
+    case 'setHow': if (d.sendHow !== v) { d.sendHow = v; d.sendTo = v === 'sms' ? PRACTICE_SMS : v === 'email' ? '' : d.sendTo; } return render();
+    case 'toggleEvening': S.evening = !!el.checked; save(); return;
+    case 'clearWindow': S.window = { bed: '', out: '' }; save(); return render();
+    case 'setupDone': case 'editDone': {
+      if (!d.name.trim()) { ui.part = 1; render(); return toast('Add a first name or nickname.'); }
+      if (!windowOk()) return;
+      d.sendTo = cleanAddr(d.sendTo);
+      if (d.sendHow !== 'print' && !addrOk(d.sendHow, d.sendTo)) { if (ui.part !== 3) { ui.part = 3; render(); } const i = document.getElementById('sto'); if (i) i.focus(); return toast(d.sendHow === 'email' ? 'Check the email address.' : 'Check the texting number: 10 digits.'); }
+      S.setup = { name: d.name.trim(), who: d.who, clinician: d.clinician.trim(), sessionDay: +d.sessionDay, sendHow: d.sendHow, sendTo: d.sendTo, remind: tm(d.remind) || '08:00', created: S.setup ? S.setup.created : Date.now() };
+      save(); toast(a === 'editDone' ? 'Saved' : 'Your sleep diary is ready'); return go(a === 'editDone' ? 'settings' : 'home');
+    }
+    case 'edit': ui.editing = true; ui.view = 'setup'; ui.part = +v; ui.draft = null; return render();
+    case 'ics': return ics(d || S.setup);
+    case 'openNight': case 'switchNight': {
+      if (a === 'switchNight' && !(await leaveNight())) return;
+      ui.night = v; ui.view = 'night'; ui.draft = blankNight(v); ui.draft.orig = JSON.stringify(pickNight(ui.draft)); return render();
+    }
+    case 'sameAsBed': d.tried = d.bed; return render();
+    case 'step': { const [k, n] = kv(v); const cur = k === 'napmin' ? d.nap.min : d[k]; const nv = cur == null ? Math.max(0, n) : clamp(cur + n, 0, 720); if (k === 'napmin') d.nap.min = nv; else d[k] = nv; return render(); }
+    case 'setMin': { const [k, n] = kv(v); if (k === 'napmin') d.nap.min = d.nap.min === n ? null : n; else d[k] = d[k] === n ? null : n; return render(); }
+    case 'wakes': d.wakes = d.wakes == null ? Math.max(0, +v) : clamp(d.wakes + +v, 0, 30); if (d.wakes === 0) d.waso = 0; else if (d.waso === 0) d.waso = null; return render();
+    case 'setQ': { const [k, n] = kv(v); d[k] = d[k] === n ? null : n; return render(); }
+    case 'cnt': { const [k, n] = kv(v); const p = pair(d, k); p.n = p.n == null ? Math.max(0, n) : clamp(p.n + n, 0, 20); if (!p.n) { p.min = null; p.last = ''; } return render(); }
+    case 'setMed': d.med.yes = d.med.yes === (v === '1') ? null : v === '1'; return render();
+    case 'nightSave': return nightSave();
+    case 'openWeek': ui.card = fromDk(v); ui.view = 'week'; ui.draft = null; return render();
+    case 'sendMsg': return sendMsg();
+    case 'print': render(); window.print(); return afterManualSend('print');
+    case 'moreSend': return moreSend();
+    case 'backup': return backup();
+    case 'wipe': return wipe();
+    case 'lockNow': ui.locked = true; return render();
+    case 'pinSet': return pinSet();
+    case 'pinOff': if (await ask({ title: 'Turn off the app lock?', body: 'The diary will open without a PIN.', ok: 'Turn off' })) { S.pin = null; save(); render(); toast('App lock off'); } return;
+    case 'pinForgot': return pinForgot();
+  }
+}
+function windowOk() {
+  const b = S.window.bed, o = S.window.out;
+  if (!!b !== !!o) { toast('Enter both sleep window times, or neither.'); const i = document.getElementById(b ? 'wo' : 'wb'); if (i) i.focus(); return false; }
+  const W = win(); if (W && (W.out - W.bed < 180 || W.out - W.bed > 14 * 60)) { toast('Check the sleep window: it should be between 3 and 14 hours.'); return false; }
+  return true;
+}
+const pickNight = (d) => ({ bed: d.bed, tried: d.tried, final: d.final, out: d.out, sol: d.sol, wakes: d.wakes, waso: d.wakes === 0 ? 0 : d.waso,
+  quality: d.quality, rested: d.rested, note: (d.note || '').trim(), nap: d.nap, alc: d.alc, caf: d.caf, med: d.med });
+async function leaveNight() {
+  if (ui.view !== 'night' || !ui.draft) return true;
+  if (JSON.stringify(pickNight(ui.draft)) === ui.draft.orig) return true;
+  return !!(await ask({ title: 'Leave without saving?', body: 'What you entered for this night won’t be kept.', ok: 'Leave without saving', danger: true }));
+}
+function nightSave() {
+  const d = ui.draft, k = ui.night, prev = S.nights[k];
+  const miss = [['bed', 1], ['tried', 2], ['sol', 3], ['wakes', 4], ['final', 6], ['out', 7]].filter(([f]) => d[f] == null || d[f] === '');
+  if (d.wakes && d.waso == null) miss.push(['waso', 5]);
+  if (miss.length) {
+    toast(`Question ${miss.map((m) => m[1]).join(', ')} ${miss.length > 1 ? 'aren’t' : 'isn’t'} answered yet.`);
+    const f = document.getElementById('t-' + miss[0][0]) || document.getElementById('q-' + miss[0][0]); if (f) { f.scrollIntoView({ block: 'center' }); if (f.focus) f.focus(); }
+    return;
+  }
+  const c = calc(d);
+  if (!c || !c.ok) { toast('The times and minutes don’t add up. Check them, including a.m. and p.m.'); const b = document.getElementById('calcBox'); if (b) b.scrollIntoView({ block: 'center' }); return; }
+  const now = Date.now();
+  S.nights[k] = Object.assign({ at: prev ? prev.at : now }, pickNight(d), { edited: now });
+  save(); toast('Night saved: asleep about ' + dur(c.tst)); go('home');
+}
+
+/* ---------- Sending ---------- */
+function markSent(how) { S.sends[dk(ui.card)] = { at: Date.now(), how }; save(); }
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function msgLink() {
+  const to = S.setup.sendTo, subject = 'Sleep diary: ' + S.setup.name + ', ' + range(ui.card);
+  if (S.setup.sendHow === 'email') return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(weekText(ui.card, false))}`;
+  return `sms:${to.replace(/[\s().\-]/g, '')}${isIOS() ? '&' : '?'}body=${encodeURIComponent(weekText(ui.card, true))}`;
+}
+async function sendMsg() {
+  if (!addrOk(S.setup.sendHow, S.setup.sendTo)) { toast(S.setup.sendHow === 'email' ? 'Check the clinician’s email in Settings.' : 'Check the practice’s texting number in Settings.'); ui.editing = true; ui.view = 'setup'; ui.part = 3; ui.draft = null; return render(); }
+  const a = document.createElement('a'); a.href = msgLink(); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  await new Promise((r) => setTimeout(r, 900));
+  return afterManualSend(S.setup.sendHow);
+}
+async function afterManualSend(how) {
+  if (S.sends[dk(ui.card)]) return;
+  const app_ = how === 'email' ? 'Mail' : how === 'sms' ? 'Messages' : '';
+  const body = how === 'print' ? 'Tap <b>Yes</b> once it’s printed or uploaded, so the reminder stops for this week.'
+    : app_ ? `Tap <b>Yes</b> once you’ve sent the ${how === 'email' ? 'email' : 'text'}. If ${app_} didn’t open, or you didn’t send it, tap <b>Not yet</b> and try again.` : 'Tap <b>Yes</b> once you’ve sent it, so the reminder stops for this week.';
+  if (await ask({ title: 'Did it send?', body, ok: 'Yes, it sent', cancel: 'Not yet' })) { markSent(how); render(); toast('Week marked as sent'); }
+}
+async function moreSend() {
+  dlg.innerHTML = `<form method="dialog" class="stack"><h2 id="dlgTitle">Other ways to send</h2>
+    <button type="button" class="btn sec" data-more="copy">Copy the week as text</button>
+    <button type="button" class="btn sec" data-more="print">${ic('printer', 18)} Print or save as PDF</button>
+    ${navigator.share ? `<button type="button" class="btn sec" data-more="share">${ic('send', 18)} Share menu</button>` : ''}
+    <button type="button" class="btn sec" data-more="mark">Mark as sent</button>
+    <button type="button" class="linkbtn" data-more="close">Close</button></form>`;
+  dlg.showModal();
+  const choice = await new Promise((res) => { dlg.onclick = (e) => { const b = e.target.closest('[data-more]'); if (b) { e.preventDefault(); res(b.dataset.more); } }; dlg.oncancel = () => res('close'); });
+  dlg.onclick = null; dlg.oncancel = null; dlg.close();
+  if (choice === 'copy') {
+    try { await navigator.clipboard.writeText(weekText(ui.card, false)); toast('Copied. Paste it into your portal message.'); setTimeout(() => afterManualSend('copy'), 600); }
+    catch (e) { toast('This browser didn’t allow copying. Try Print or save as PDF.'); }
+  }
+  if (choice === 'print') { render(); window.print(); afterManualSend('print'); }
+  if (choice === 'share') { try { await navigator.share({ title: 'Sleep diary, ' + range(ui.card), text: weekText(ui.card, false) }); markSent('share'); render(); toast('Week sent'); } catch (e) { /* closed */ } }
+  if (choice === 'mark') { markSent('other'); render(); toast('Week marked as sent'); }
+}
+
+/* Calendar reminders: a .ics file with two repeating events. Titles carry no health detail. */
+function ics(st) {
+  const [hh, mm] = (tm(st.remind) || '08:00').split(':').map(Number);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const at = (t, h, m) => { const d = new Date(t); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00'; };
+  const today = midnight(Date.now()), sDay = (+st.sessionDay + 6) % 7;
+  const firstSend = addDays(today, (sDay - new Date(today).getDay() + 7) % 7);
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const ev = (id, start, rule, summary) => ['BEGIN:VEVENT', 'UID:' + id + '-' + uid() + '@pbh-sleep-diary', 'DTSTAMP:' + stamp, 'DTSTART:' + start, 'DURATION:PT5M', 'RRULE:' + rule, 'SUMMARY:' + summary,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + summary, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Perspective Behavioral Health//Sleep Diary//EN', 'CALSCALE:GREGORIAN',
+    ...ev('daily', at(addDays(today, 1), hh, mm), 'FREQ=DAILY', 'Sleep diary'),
+    ...ev('weekly', at(firstSend, 18, 0), 'FREQ=WEEKLY;BYDAY=' + BY[sDay], 'Sleep diary: send it'),
+    'END:VCALENDAR'];
+  download(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'sleep-diary-reminders.ics');
+  toast('Open the file to add the reminders to your calendar');
+}
+
+/* ---------- Data ---------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function backup() {
+  const copy = JSON.parse(JSON.stringify(S)); copy.pin = null;
+  download(new Blob([JSON.stringify({ app: 'pbh-sleep', exported: new Date().toISOString(), data: copy }, null, 1)], { type: 'application/json' }), 'sleep-diary-backup-' + dk(Date.now()) + '.json');
+  toast('Backup downloaded');
+}
+function restore(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    input.value = '';
+    let data; try { const j = JSON.parse(reader.result); data = j && j.app === 'pbh-sleep' ? j.data : null; } catch (e) { data = null; }
+    if (!(data && data.v === 1 && data.setup && typeof data.nights === 'object')) { toast('That file isn’t a Sleep Diary backup.'); return; }
+    if (!(await ask({ title: 'Replace what’s on this phone?', body: 'This phone’s diary will be replaced by the backup for ' + esc(str(data.setup.name, 30)) + '.', ok: 'Replace with backup', danger: true }))) return;
+    const pin = S.pin; S = clean(data); S.pin = pin; save(); toast('Backup restored'); go('home');
+  };
+  reader.readAsText(file);
+}
+async function wipe() {
+  if (!(await ask({ title: 'Delete the diary?', body: 'Every night and every sent record will be deleted from this phone. This can’t be undone. Download a backup first if you might need it.', ok: 'Delete everything', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+
+/* ---------- App lock ---------- */
+async function hashPin(pin, salt) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function pinSet() {
+  if (!window.crypto || !crypto.subtle) { toast('This browser can’t set a PIN. Open the app from its web address or Home Screen icon.'); return; }
+  const p1 = await ask({ title: S.pin ? 'New PIN' : 'Set a PIN', body: '4 digits that others couldn’t guess.', ok: 'Next', input: { label: 'PIN', type: 'password', mode: 'numeric', max: 4 } });
+  if (p1 == null) return;
+  if (!/^\d{4}$/.test(p1)) { toast('Use exactly 4 digits.'); return; }
+  const p2 = await ask({ title: 'Type it again', ok: 'Save PIN', input: { label: 'PIN again', type: 'password', mode: 'numeric', max: 4 } });
+  if (p2 == null) return;
+  if (p1 !== p2) { toast('The PINs didn’t match. Try again.'); return; }
+  const salt = uid(); S.pin = { salt, hash: await hashPin(p1, salt), fails: 0, lockUntil: 0 }; save(); render(); toast('PIN saved');
+}
+async function tryUnlock(pin) {
+  const msg = document.getElementById('pinMsg');
+  if (!S.pin) { ui.locked = false; return render(); }
+  if (S.pin.lockUntil > Date.now()) { msg.textContent = 'Too many tries. Wait a minute and try again.'; return; }
+  if ((await hashPin(pin, S.pin.salt)) !== S.pin.hash) {
+    S.pin.fails++; if (S.pin.fails >= 5) { S.pin.fails = 0; S.pin.lockUntil = Date.now() + 60000; }
+    save(); msg.textContent = S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : 'That PIN didn’t match.';
+    const i = document.getElementById('pinIn'); i.value = ''; i.focus(); return;
+  }
+  S.pin.fails = 0; save(); ui.locked = false; lastView = null; render();
+}
+async function pinForgot() {
+  if (!(await ask({ title: 'Forgot your PIN?', body: 'The PIN protects the whole diary, so the only way back in is to delete it and set it up again. Restoring a backup brings your nights back.', ok: 'Delete the diary', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+document.addEventListener('visibilitychange', () => {
+  if (!S.pin) return;
+  if (document.hidden) ui.hiddenAt = Date.now();
+  else if (ui.hiddenAt && Date.now() - ui.hiddenAt > LOCK_AFTER_MS) { ui.locked = true; render(); }
+});
+
+/* ---------- Start ---------- */
+if (!S.setup) ui.view = 'setup';
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

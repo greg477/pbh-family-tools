@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Behavior Card works — Clinical Toolbox</title>
+<meta name="description" content="A guide for parents using Behavior Card, and for teachers filling in the school card.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E9F0F4">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--paper:#E9F0F4;--sheet:#fff;--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--accent:#1C5A80;--good:#2C7148;--glass-soft:#E0F1E6;--amber:#6B4A00;--amber-soft:#FFF6DD;--carmine:#A3213A;--carmine-soft:#FBE3E7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 48px)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.top a{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:700;color:var(--accent);text-decoration:none;padding-right:8px}
+.brand{margin-left:auto;font-size:14px;color:var(--muted);text-align:right}
+h1{font-size:34px;line-height:1.1;font-weight:800;margin:0 0 12px;letter-spacing:-.015em}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:38px 0 10px}
+h3{font-size:17px;line-height:1.3;font-weight:700;margin:0 0 4px}
+p,li{font-size:17px;line-height:1.6}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted)}
+ul{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.note{background:var(--glass-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.note b{color:var(--good)}
+.warn{background:var(--amber-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn b{color:var(--amber)}
+.safe{background:var(--carmine-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.safe b{color:var(--carmine)}
+.note p:last-child,.card p:last-child,.warn p:last-child,.safe p:last-child{margin:0}
+nav.toc{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:18px 0 8px}
+nav.toc ul{list-style:none;padding:0;margin:0;columns:2;column-gap:16px}
+nav.toc li{margin:0;break-inside:avoid}
+nav.toc a{display:block;min-height:40px;padding:8px 0;color:var(--accent);font-weight:700;text-decoration:none;font-size:16px}
+/* A real sequence, so it is numbered */
+ol.flow{list-style:none;padding:0;margin:14px 0;counter-reset:f;position:relative}
+ol.flow::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:3px;background:var(--line);border-radius:2px}
+ol.flow>li{counter-increment:f;position:relative;padding:0 0 18px 54px;margin:0}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:0;width:37px;height:37px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+ol.flow>li.repeat::before{background:var(--good)}
+ol.flow .who{display:block;font-size:15px;color:var(--muted);margin-bottom:2px}
+ol.flow p{margin:0}
+.ramp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.ramp span{height:40px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:12px}
+table.codes{width:100%;border-collapse:collapse;margin:10px 0 14px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.codes th,table.codes td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;vertical-align:top}
+table.codes tr:last-child th,table.codes tr:last-child td{border-bottom:none}
+table.codes th{width:52px;text-align:center;font-weight:800}
+table.codes tr.helped th{background:var(--good);color:#fff}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.foot{margin-top:40px;font-size:15px;color:var(--muted);line-height:1.5}
+@media (max-width:420px){nav.toc ul{columns:1}h1{font-size:30px}}
+@media print{body,html{background:#fff}.top a,nav.toc{display:none}.card,.note,.warn,.safe,ol.flow>li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to app</a>
+    <div class="brand">Clinical Toolbox</div>
+  </header>
+
+  <main>
+  <h1>How Behavior Card works</h1>
+  <p class="lead">A guide for parents in parent training, and for the teachers who fill in the school card. Read it once at the start.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#privacy">Your privacy</a></li>
+    <li><a href="#flow">How a week goes</a></li>
+    <li><a href="#goals">Good goals</a></li>
+    <li><a href="#practice">Your practice</a></li>
+    <li><a href="#school">The school report card</a></li>
+    <li><a href="#teachers">For teachers</a></li>
+    <li><a href="#help">When something goes wrong</a></li>
+  </ul></nav>
+
+  <h2 id="what">What it is</h2>
+  <p>In parent training, change comes from what happens at home between sessions. Behavior Card keeps track of three things each evening: the <b>goals</b> you and your clinician picked for your child, the <b>skills you practiced</b> as a parent, and, if your child has one, the <b>daily report card</b> from school.</p>
+  <p>Before each session you send the week to your clinician, so the session can start from what actually happened instead of from memory.</p>
+  <div class="warn"><p><b>Use it with your clinician.</b> Behavior Card supports the treatment you’re getting; it isn’t treatment on its own. Goals, skills and rewards are set together in session.</p></div>
+
+  <h2 id="privacy">Your privacy</h2>
+  <div class="note"><p><b>Everything stays on this phone.</b> There’s no account and no login, and the app never sends anything over the internet on its own. The weekly summary leaves the phone only when you send it.</p></div>
+  <ul>
+    <li>The summary uses your child’s first name or nickname only, and opens in Messages or Mail so you can read it first.</li>
+    <li>The printed teacher’s card shows only the school goals, not your rewards or your notes.</li>
+    <li>If your child uses your phone, set a PIN in <b>Settings → App lock</b>.</li>
+    <li>Download a backup now and then from <b>Settings</b>. If the phone’s browser data is cleared, the card is gone without one.</li>
+  </ul>
+
+  <h2 id="flow">How a week goes</h2>
+  <ol class="flow">
+    <li><span class="who">In session, with your clinician, about 10 minutes</span><h3>Set up the card</h3><p>Add up to 4 goals for home, turn on the skills you’ve learned, and, if you’re using one, set up the school report card: goals, parts of the day, school days and rewards. Add the evening reminder to your calendar.</p></li>
+    <li class="repeat"><span class="who">Once a week</span><h3>Print the teacher’s card</h3><p>Tap <b>Teacher’s card</b> on the home screen, print it, and send it to school.</p></li>
+    <li class="repeat"><span class="who">Every evening, about a minute</span><h3>Fill in the day</h3><p>Mark each goal, copy the Y and N marks from the school card, and mark what you practiced. If there’s a school card, the app shows the day’s score and the reward it earned.</p></li>
+    <li class="repeat"><span class="who">The evening before your session</span><h3>Send the week</h3><p>The home screen shows <b>Time to send the week</b>. Add anything you want to talk about, and send it.</p></li>
+  </ol>
+
+  <h2 id="goals">Good goals</h2>
+  <p>A good goal says what you’d see and how much counts, so anyone would mark it the same way.</p>
+  <ul>
+    <li><b>Met or not:</b> “Ready for school by 7:45 with 2 reminders or fewer.”</li>
+    <li><b>Counted:</b> “Tantrums”, with a goal of 1 or fewer a day. The app marks the day met when the count is at or under the goal.</li>
+  </ul>
+  <p>Start with goals your child can meet on most days, and make them harder as they succeed.</p>
+
+  <h2 id="practice">Your practice</h2>
+  <p>Each skill appears once your clinician turns it on. Mark it honestly, including the days it didn’t happen. A week with two days of special play tells your clinician more than a week left blank.</p>
+
+  <h2 id="school">The school report card</h2>
+  <p>The teacher circles Y or N for each goal in each part of the day. Each evening, copy the marks into the app. The day’s score is the share of Y’s among the boxes the teacher filled in, and it sets the reward at home.</p>
+  <ul>
+    <li>Give the reward that evening, every time it’s earned, and keep it small enough to give every day.</li>
+    <li>On a low day, skip the lecture. Say something like “Tomorrow is a fresh start.”</li>
+    <li>If the card doesn’t come home, the app follows the rule you agreed with your clinician: either it counts as 0%, or the day isn’t counted.</li>
+  </ul>
+
+  <h2 id="teachers">For teachers</h2>
+  <div class="card"><p>Thank you for filling in the card. Please circle <b>Y</b> if the goal was met in that part of the day and <b>N</b> if not, and initial each day. A short positive comment helps too. It takes under a minute a day, and the family handles the rewards at home.</p></div>
+
+  <h2 id="help">When something goes wrong</h2>
+  <div class="card"><h3>The app opened empty</h3><p>The phone’s browser data was probably cleared. In <b>Settings</b>, tap <b>Restore</b> and choose your latest backup.</p></div>
+  <div class="card"><h3>Messages or Mail didn’t open</h3><p>Tap <b>More</b> on the send screen and choose <b>Copy the week as text</b>, then paste it into a message yourself.</p></div>
+  <div class="card"><h3>A goal isn’t working</h3><p>Bring it up in session. Your clinician can change goals in <b>Settings</b>. Past days keep what you entered.</p></div>
+  <div class="card"><h3>It won’t open without internet</h3><p>Open it once while online, from the Home Screen icon. After that it works offline.</p></div>
+  </main>
+
+  <footer class="foot">Behavior Card is part of the Clinical Toolbox from Perspective Behavioral Health. It has no account, and nothing leaves this phone unless you send it.</footer>
+</div>
+</body>
+</html>

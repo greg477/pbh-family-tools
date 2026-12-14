@@ -2,4 +2,7 @@
 erp
 # Diary Card (dbt/) is not published yet: see docs/dbt-diary-card-notes.md.
 dbt
+# Sleep Diary and Behavior Card are published on GitHub Pages only.
+sleep
+behavior
 docs
