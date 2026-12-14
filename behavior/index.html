@@ -618,7 +618,7 @@ function weekText(start, short) {
     L.push('Parent practice:');
     skillsOn().forEach(([k, l, type]) => L.push(`${type === 'min' ? 'Special play (min)' : l}: ${days.map((t) => val(dk(t), (e) => { const v = e.p[k]; return v == null ? null : type === 'yn' ? (v ? 'Y' : 'N') : v; })).join(' ')}`));
   }
-  const notes = f.keys.filter((k) => S.days[k] && S.days[k].note).map((k) => wd2(fromDk(k)) + ': ' + S.days[k].note);
+  const notes = f.keys.filter((k) => S.days[k] && S.days[k].note).map((k) => new Date(fromDk(k)).toLocaleDateString(undefined, { weekday: 'short' }) + ': ' + S.days[k].note);
   if (notes.length) L.push('', 'Notes: ' + notes.join(' / '));
   L.push('', short ? "Sent from the parent's phone (Clinical Toolbox, Behavior Card)." : 'Sent from Behavior Card, Clinical Toolbox, Perspective Behavioral Health.');
   return L.join('\n');
