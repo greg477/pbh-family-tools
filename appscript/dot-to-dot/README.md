@@ -1,5 +1,9 @@
 # Dot-to-Dot Reward Chart (Google Apps Script)
 
+Families use this as a family tool on the website (`dot-to-dot.html`, listed on the landing page).
+This folder is only needed to run the same page as a Google Apps Script web app, for example inside
+the practice's Google Workspace.
+
 A web app where a parent or clinician builds a printable dot-to-dot reward chart:
 the child's prize in the middle, a ring of numbered dots around it, and the
 behaviors that earn a dot. Each time the child does the behavior they fill in
@@ -13,14 +17,14 @@ never sent to the script, saved, or logged: `Code.gs` only serves the page.
 | File | What it is |
 |---|---|
 | `Code.gs` | `doGet()`: serves `Index.html` |
-| `Index.html` | The whole app: form, live preview, print layout |
+| `../../dot-to-dot.html` | The whole app: form, live preview, print layout. The same file is the family tool on the website, so there is one copy to keep up to date. |
 | `appsscript.json` | Manifest: V8, web app runs as the deployer, open to anyone with the link |
 
 ## Set it up (about 5 minutes)
 
 1. Go to script.google.com and choose **New project**. Name it "Dot-to-Dot Reward Chart".
 2. Replace the contents of `Code.gs` with this folder's `Code.gs`.
-3. Choose **+** > **HTML**, name it `Index` (no `.html`), and paste in `Index.html`.
+3. Choose **+** > **HTML**, name it `Index` (no `.html`), and paste in the repository's `dot-to-dot.html`.
 4. Optional: **Project Settings** > tick **Show "appsscript.json"**, then paste in this folder's manifest.
 5. **Deploy** > **New deployment** > type **Web app**.
    - **Execute as:** Me.

@@ -58,7 +58,7 @@
   .pill .d{color:var(--accent);}
   .chooser{margin-top:26px;}
   .hero .chooser .cq{color:var(--ink); font-size:.95rem; margin:0 0 10px; font-weight:700;} .chooser .cq{font-weight:700; font-size:.95rem; margin:0 0 10px;}
-  .chooser .copts{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .chooser .copts{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
   .copt{display:flex; flex-direction:column; justify-content:center; min-height:64px; padding:10px 14px; border-radius:14px; background:#fff;
     border:1px solid var(--accent-soft); box-shadow:var(--shadow-sm); color:var(--ink); text-decoration:none; line-height:1.25;}
   .copt:hover{border-color:var(--accent);}
@@ -67,7 +67,7 @@
   .hero .installnote{margin:14px 0 0; font-size:.92rem;} .installnote{margin:14px 0 0; font-size:.92rem; color:var(--ink-soft);}
   .installnote a{color:var(--accent); font-weight:700;}
   .tool{scroll-margin-top:16px;}
-  @media (max-width:620px){ .chooser .copts{grid-template-columns:1fr 1fr;} }
+  @media (max-width:620px){ .chooser .copts{grid-template-columns:1fr 1fr;} .chooser .copt:last-child{grid-column:span 2;} }
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
 
   .progress-note{font-family:"Caveat","Figtree",cursive; font-size:1.9rem; line-height:1; color:var(--accent); font-weight:700; margin:0 0 16px; display:flex; align-items:center; gap:10px;}
@@ -95,6 +95,12 @@
   .btn:focus-visible,.headlink:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
 
   /* motifs */
+  .tool.t-dot .motif{background:#F8EAF1;} .t-dot .age{color:#9A2F64;}
+  .m-dot{width:84px; height:84px; position:relative;}
+  .m-dot i{position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%; background:#fff; border:2.5px solid #9A2F64;}
+  .m-dot i.f{background:#9A2F64;}
+  .m-dot svg{position:absolute; inset:0;}
+  .m-dot b{position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:#fff; border:2px dashed #9A2F64; display:grid; place-items:center; color:#9A2F64; font-size:17px; line-height:1;}
   .m-jar{width:66px; height:84px; position:relative;}
   .m-jar .lid{position:absolute; top:0; left:50%; transform:translateX(-50%); width:44px; height:11px; background:var(--accent-soft); border:2px solid #fff; border-radius:5px;}
   .m-jar .gl{position:absolute; top:9px; left:50%; transform:translateX(-50%); width:58px; height:74px; border:3px solid rgba(255,255,255,.9); border-radius:10px 10px 16px 16px; background:rgba(255,255,255,.4); overflow:hidden;}
@@ -290,6 +296,7 @@
       <p class="cq">How old is your child?</p>
       <div class="copts">
         <a class="copt" href="#tool-points"><span class="ca">Ages 3–8</span><span class="cn">Points &amp; Prize Jar</span></a>
+        <a class="copt" href="#tool-dots"><span class="ca">Ages 3–8</span><span class="cn">Dot-to-Dot Chart</span></a>
         <a class="copt" href="#tool-wheel"><span class="ca">Ages 3–11</span><span class="cn">Prize Wheel</span></a>
         <a class="copt" href="#tool-game"><span class="ca">Ages 8–13</span><span class="cn">Game Time</span></a>
         <a class="copt" href="#tool-allow"><span class="ca">Ages 13+</span><span class="cn">Weekly Allowance</span></a>
@@ -322,6 +329,24 @@
           <a class="btn dl" href="points-parent-guide.pdf" target="_blank" rel="noopener"><span class="bi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/></svg></span> Parent guide (PDF)</a>
         </div>
         <a class="glink" href="#guides">Phone sync &amp; child's screen guides ↓</a>
+      </div>
+    </article>
+
+    <!-- DOT-TO-DOT -->
+    <article class="tool t-dot" id="tool-dots">
+      <div class="motif">
+        <div class="m-dot" aria-hidden="true"><svg viewBox="0 0 84 84" width="84" height="84"><polyline points="42.0,9.0 61.4,15.3 73.4,31.8 73.4,52.2" fill="none" stroke="#9A2F64" stroke-width="2.5" stroke-linecap="round"/></svg><i class="f" style="left:42.0px;top:9.0px"></i><i class="f" style="left:61.4px;top:15.3px"></i><i class="f" style="left:73.4px;top:31.8px"></i><i class="f" style="left:73.4px;top:52.2px"></i><i style="left:61.4px;top:68.7px"></i><i style="left:42.0px;top:75.0px"></i><i style="left:22.6px;top:68.7px"></i><i style="left:10.6px;top:52.2px"></i><i style="left:10.6px;top:31.8px"></i><i style="left:22.6px;top:15.3px"></i><b>★</b></div>
+      </div>
+      <div class="body">
+        <div class="age">Little kids · roughly ages 3–8 · printable</div>
+        <h3>Dot-to-Dot Reward Chart</h3>
+        <p class="desc">A printable chart to help your child learn one new habit. You choose the behavior and a prize your child really wants. The prize goes in the middle of the page with a ring of dots around it. Each time your child does the behavior, they fill in the next dot and draw a line to it. When the last dot is filled, they’ve earned the prize.</p>
+        <p class="mech"><b>The aim:</b> young children find it hard to wait for a reward. Seeing the dots fill in shows them how close the prize is, so it feels worth working for. Start with a chart your child can finish in a day or two, so they succeed early. Give the dot right away and say what they did well. As the behavior becomes a habit, make each chart a little longer, then stop the charts and keep the praise going. Earn-only: dots are never taken away.</p>
+        <p class="mech"><b>How it works:</b> type your child’s first name and the behavior · pick a prize, or use a photo of the real one · choose how many dots and the shape they make · print it at home, or save it as a PDF. Nothing you type is saved or sent anywhere.</p>
+        <p class="mech"><b>When to ask for help:</b> if a few weeks of charts and praise haven’t helped, or your child’s behavior is unsafe or getting worse, talk with your child’s doctor or a therapist. Perspective Behavioral Health can help.</p>
+        <div class="actions">
+          <a class="btn go" href="dot-to-dot.html"><span class="ic">▶</span> Make a chart</a>
+        </div>
       </div>
     </article>
 

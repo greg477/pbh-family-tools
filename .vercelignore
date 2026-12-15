@@ -6,3 +6,5 @@ dbt
 sleep
 behavior
 docs
+# The Apps Script copy of Dot-to-Dot; the website serves dot-to-dot.html instead.
+appscript
