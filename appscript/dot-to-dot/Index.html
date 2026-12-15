@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot-to-Dot Reward Chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EDF0F3; --panel: #FFFFFF; --ink: #1B2430; --muted: #5B6675; --line: #D3D9E0;
+    --accent: #1F5F8B; --accent-soft: #E3EEF6;
+    --emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  /* ---------- app layout ---------- */
+  .app { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; min-height: 100vh; }
+  .panel { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 22px 40px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+  .brand { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 0 0 6px; font-weight: 800; }
+  .lede { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 22px; }
+  legend { font-weight: 800; font-size: 17px; margin-bottom: 10px; padding: 0; }
+  .step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; margin-right: 8px; vertical-align: 2px; }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 5px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; font-weight: 400; }
+  input[type=text], select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  input[type=text]:focus, select:focus, button:focus-visible, input[type=range]:focus-visible, input[type=checkbox]:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input[type=text] { flex: 1; }
+  .icon-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; width: 42px; height: 42px; cursor: pointer; font-size: 18px; flex: none; }
+  .icon-btn:hover { border-color: var(--accent); }
+  .text-btn { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 8px 0; cursor: pointer; }
+  .text-btn:disabled { color: var(--muted); cursor: default; }
+  .behaviors .row + .row { margin-top: 8px; }
+
+  .prizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .prize { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px 6px; cursor: pointer; text-align: center; font-size: 11.5px; line-height: 1.2; min-height: 74px; }
+  .prize .e { font-family: var(--emoji); font-size: 26px; display: block; margin-bottom: 3px; }
+  .prize[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .upload { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .upload label.file { display: inline-block; margin: 0; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
+  .upload label.file:hover { border-color: var(--accent); }
+  .upload input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .upload input[type=file]:focus-visible + label.file { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .count { display: flex; align-items: center; gap: 12px; }
+  .count input[type=range] { flex: 1; accent-color: var(--accent); }
+  .count output { font-weight: 800; font-size: 22px; min-width: 2ch; text-align: right; }
+
+  .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .choice { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px; cursor: pointer; font-size: 13px; text-align: center; }
+  .choice svg { display: block; margin: 0 auto 4px; }
+  .choice[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; }
+  .swatch[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 10px 0 0; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+
+  .print-btn { width: 100%; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 800; font-size: 17px; padding: 14px; cursor: pointer; margin-top: 6px; }
+  .print-btn:hover { background: #2C3A4C; }
+  .privacy { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+  .stage { padding: 28px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+  .sheet-wrap { transform-origin: top center; }
+
+  /* ---------- the handout (8.5 x 11 in) ---------- */
+  .sheet { --t: #1F5F8B; --t-soft: #E3EEF6; width: 8.5in; height: 11in; background: #fff; box-shadow: 0 1px 2px rgba(27,36,48,.12), 0 8px 28px rgba(27,36,48,.10); padding: 0.5in 0.55in 0.45in; display: flex; flex-direction: column; color: #1B2430; }
+  .sheet h2 { font-size: 40px; line-height: 1.05; margin: 0; font-weight: 800; color: var(--t); letter-spacing: -0.01em; text-align: center; }
+  .sheet .earn { text-align: center; margin: 10px auto 0; max-width: 6.6in; font-size: 19px; }
+  .sheet .earn ul { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+  .sheet .earn li { border: 2px solid var(--t); border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 18px; }
+  .sheet .art { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+  .sheet .art svg { width: 100%; height: 100%; }
+  .sheet .goal { border: 2.5px solid var(--t); border-radius: 18px; padding: 12px 18px; display: flex; align-items: center; gap: 14px; }
+  .sheet .goal .e { font-family: var(--emoji); font-size: 40px; line-height: 1; }
+  .sheet .goal img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+  .sheet .goal p { margin: 0; font-size: 18px; }
+  .sheet .goal b { font-size: 22px; display: block; line-height: 1.2; }
+  .sheet .dates { display: flex; gap: 28px; margin: 12px 4px 0; font-size: 15px; color: #3A4556; }
+  .sheet .dates span { flex: 1; border-bottom: 1.5px solid #9AA4B1; padding-bottom: 3px; }
+  .sheet .tips { margin-top: 12px; border-top: 1.5px dashed #B8C0CA; padding-top: 10px; font-size: 12.5px; line-height: 1.4; color: #2B3545; columns: 2; column-gap: 22px; }
+  .sheet .tips h3 { font-size: 13.5px; margin: 0 0 4px; column-span: all; }
+  .sheet .tips ol { margin: 0; padding-left: 18px; }
+  .sheet .tips li { margin-bottom: 4px; break-inside: avoid; }
+  .sheet .foot { margin-top: 8px; font-size: 11px; color: #7A8492; text-align: right; }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .panel { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    .stage { padding: 16px 8px 40px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .prize, .choice, .swatch { transition: border-color .12s, background-color .12s; }
+  }
+
+  @page { size: letter portrait; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .panel { display: none; }
+    .app { display: block; }
+    .stage { padding: 0; display: block; }
+    .sheet-wrap { transform: none !important; height: auto !important; }
+    .sheet { box-shadow: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <form class="panel" id="form" onsubmit="return false" aria-label="Chart settings">
+    <p class="brand">Perspective Behavioral Health · Clinical Toolbox</p>
+    <h1>Dot-to-Dot Reward Chart</h1>
+    <p class="lede">Build a chart with your child’s prize in the middle. Each time they do the target behavior, they fill in the next dot. When every dot is filled, they earn the prize.</p>
+
+    <fieldset>
+      <legend><span class="step">1</span>Child</legend>
+      <label for="name">First name</label>
+      <input type="text" id="name" maxlength="24" autocomplete="off" placeholder="Maya">
+      <p class="hint">First name only. It prints on the chart.</p>
+    </fieldset>
+
+    <fieldset class="behaviors">
+      <legend><span class="step">2</span>What earns a dot</legend>
+      <p class="hint" style="margin-top:-4px">One to three behaviors. Say what your child <em>will</em> do, in words they understand.</p>
+      <div id="behaviorList"></div>
+      <button type="button" class="text-btn" id="addBehavior">+ Add another behavior</button>
+      <datalist id="behaviorIdeas">
+        <option value="Follow directions the first time">
+        <option value="Get ready for school on time">
+        <option value="Stay in my bed all night">
+        <option value="Use kind words">
+        <option value="Keep my hands to myself">
+        <option value="Finish my homework">
+        <option value="Try a bite of a new food">
+        <option value="Use the potty">
+        <option value="Brush my teeth">
+        <option value="Play nicely with my brother or sister">
+      </datalist>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">3</span>Prize to earn</legend>
+      <div class="prizes" id="prizes" role="group" aria-label="Prize ideas"></div>
+      <label for="prizeLabel">Prize, in words</label>
+      <input type="text" id="prizeLabel" maxlength="40">
+      <div class="upload">
+        <input type="file" id="photo" accept="image/*">
+        <label class="file" for="photo">Use a photo of the prize</label>
+        <button type="button" class="text-btn" id="clearPhoto" hidden>Remove photo</button>
+      </div>
+      <p class="hint">A photo of the real prize works well for young children. It stays on this device.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">4</span>Dots</legend>
+      <label for="dots">How many dots to earn the prize</label>
+      <div class="count"><input type="range" id="dots" min="3" max="30" value="10"><output id="dotsOut" for="dots">10</output></div>
+      <p class="hint" id="dotsHint"></p>
+      <label>Shape the dots make</label>
+      <div class="choices" id="shapes" role="group" aria-label="Shape"></div>
+      <label class="check"><input type="checkbox" id="numbers" checked><span>Number the dots, so your child connects them in order</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">5</span>Look</legend>
+      <div class="swatches" id="themes" role="group" aria-label="Color"></div>
+      <label class="check"><input type="checkbox" id="tips" checked><span>Print tips for parents at the bottom</span></label>
+      <label class="check"><input type="checkbox" id="brand" checked><span>Print the practice name</span></label>
+    </fieldset>
+
+    <button type="button" class="print-btn" id="printBtn">Print the chart</button>
+    <p class="privacy">Nothing you type here is saved or sent anywhere. To keep a copy, choose <b>Save as PDF</b> in the print window.</p>
+  </form>
+
+  <main class="stage" id="stage" aria-label="Chart preview">
+    <div class="sheet-wrap" id="wrap"><div class="sheet" id="sheet"></div></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PRIZES = [
+    { e: '🏞️', t: 'Trip to the park' },
+    { e: '🎨', t: 'Art time with Mom or Dad' },
+    { e: '🍪', t: 'Bake cookies together' },
+    { e: '🚲', t: 'Bike ride together' },
+    { e: '📺', t: 'Family movie night' },
+    { e: '🍕', t: 'Pick what’s for dinner' },
+    { e: '🌙', t: 'Stay up 15 minutes later' },
+    { e: '📚', t: 'Trip to the library' },
+    { e: '🍦', t: 'Ice cream treat' },
+    { e: '🎮', t: '15 extra minutes of games' },
+    { e: '🧸', t: 'A small toy' },
+    { e: '⭐', t: 'Pick from the prize box' }
+  ];
+  var THEMES = [
+    { id: 'ocean', name: 'Ocean blue', t: '#1F5F8B', soft: '#E3EEF6' },
+    { id: 'berry', name: 'Berry', t: '#9A2F64', soft: '#F6E4EE' },
+    { id: 'leaf', name: 'Leaf green', t: '#2E6B3A', soft: '#E4F0E6' },
+    { id: 'sunset', name: 'Sunset orange', t: '#B4501A', soft: '#FBEADF' },
+    { id: 'grape', name: 'Grape', t: '#5A3E99', soft: '#ECE6F7' },
+    { id: 'ink', name: 'Black and white (saves ink)', t: '#1B2430', soft: '#FFFFFF' }
+  ];
+  var SHAPES = [
+    { id: 'circle', name: 'Circle' },
+    { id: 'heart', name: 'Heart' },
+    { id: 'star', name: 'Star' },
+    { id: 'square', name: 'Square' }
+  ];
+
+  var S = {
+    name: '', behaviors: [''], prize: 0, prizeLabel: PRIZES[0].t, photo: null,
+    dots: 10, shape: 'circle', numbers: true, theme: 'ocean', tips: true, brand: true
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- geometry: points spread along each shape's outline ---------- */
+  function polygonPoints(verts, n) {
+    var m = verts.length, out = [], i, k;
+    if (n < m) return resample(densify(verts, 40), n);
+    // Put a dot on every corner, then share the rest out along the edges by length.
+    var lens = verts.map(function (v, j) { var w = verts[(j + 1) % m]; return Math.hypot(w[0] - v[0], w[1] - v[1]); });
+    var total = lens.reduce(function (a, b) { return a + b; }, 0), extra = n - m;
+    var share = lens.map(function (l) { return extra * l / total; });
+    var per = share.map(Math.floor), left = extra - per.reduce(function (a, b) { return a + b; }, 0);
+    share.map(function (s, j) { return [s - per[j], j]; }).sort(function (a, b) { return b[0] - a[0]; })
+      .slice(0, left).forEach(function (p) { per[p[1]]++; });
+    for (i = 0; i < m; i++) {
+      var a = verts[i], b = verts[(i + 1) % m];
+      out.push(a);
+      for (k = 1; k <= per[i]; k++) { var f = k / (per[i] + 1); out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); }
+    }
+    return out;
+  }
+  function densify(verts, steps) {
+    var out = [];
+    verts.forEach(function (a, i) {
+      var b = verts[(i + 1) % verts.length];
+      for (var k = 0; k < steps; k++) out.push([a[0] + (b[0] - a[0]) * k / steps, a[1] + (b[1] - a[1]) * k / steps]);
+    });
+    return out;
+  }
+  function resample(path, n) {
+    var cum = [0], i;
+    for (i = 1; i <= path.length; i++) {
+      var a = path[i - 1], b = path[i % path.length];
+      cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    }
+    var total = cum[cum.length - 1], out = [], j = 0;
+    for (i = 0; i < n; i++) {
+      var d = total * i / n;
+      while (cum[j + 1] < d) j++;
+      var p = path[j], q = path[(j + 1) % path.length], seg = cum[j + 1] - cum[j], f = seg ? (d - cum[j]) / seg : 0;
+      out.push([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]);
+    }
+    return out;
+  }
+  // Each shape: outline points in a box of about -1..1, plus the picture's centre and radius.
+  function shapeGeometry(shape, n) {
+    var i, pts;
+    if (shape === 'circle') {
+      pts = [];
+      for (i = 0; i < n; i++) { var a = -Math.PI / 2 + 2 * Math.PI * i / n; pts.push([Math.cos(a), Math.sin(a)]); }
+      return { pts: pts, cx: 0, cy: 0, r: 0.6 };
+    }
+    if (shape === 'square') {
+      // Start at the top middle so dot 1 sits at the top, like the other shapes.
+      var sq = [[0, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+      return { pts: n >= 5 ? polygonPoints(sq, n) : resample(densify(sq, 40), n), cx: 0, cy: 0, r: 0.64 };
+    }
+    if (shape === 'star') {
+      var st = [];
+      for (i = 0; i < 10; i++) { var b = -Math.PI / 2 + Math.PI * i / 5, rr = i % 2 ? 0.54 : 1; st.push([rr * Math.cos(b), rr * Math.sin(b) + 0.1]); }
+      return { pts: polygonPoints(st, n), cx: 0, cy: 0.1, r: 0.34 };
+    }
+    // heart: the classic parametric heart, scaled into -1..1, starting at the top dip
+    var hp = [];
+    for (i = 0; i < 720; i++) {
+      var t = 2 * Math.PI * i / 720;
+      var x = 16 * Math.pow(Math.sin(t), 3);
+      var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      hp.push([x / 16, (y - 2.5) / 14.5]);
+    }
+    return { pts: resample(hp, n), cx: 0, cy: 0.08, r: 0.42 };
+  }
+
+  /* ---------- the dot art (SVG) ---------- */
+  function art() {
+    var th = theme(), n = S.dots, g = shapeGeometry(S.shape, n);
+    var W = 1000, H = 1000, pad = 78, sc = (W - 2 * pad) / 2;
+    var X = function (v) { return W / 2 + v * sc; }, Y = function (v) { return H / 2 + v * sc; };
+    var dotR = n <= 8 ? 40 : n <= 14 ? 34 : n <= 20 ? 28 : 23;
+    var fs = Math.max(30, dotR * 1.05), cx = X(g.cx), cy = Y(g.cy), pr = g.r * sc;
+    var o = [];
+    o.push('<svg viewBox="0 -80 ' + W + ' ' + (H + 80) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
+      esc(n + ' dots in a ' + S.shape + ' around the prize: ' + (S.prizeLabel || 'prize')) + '">');
+    o.push('<defs><clipPath id="pc"><circle cx="' + cx + '" cy="' + cy + '" r="' + (pr - 10) + '"/></clipPath></defs>');
+    // the prize in the middle
+    o.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + pr + '" fill="' + th.soft + '" stroke="' + th.t + '" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>');
+    if (S.photo) {
+      o.push('<image href="' + S.photo + '" x="' + (cx - pr + 10) + '" y="' + (cy - pr + 10) + '" width="' + (2 * pr - 20) + '" height="' + (2 * pr - 20) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>');
+    } else {
+      o.push('<text x="' + cx + '" y="' + (cy + pr * 0.06) + '" font-size="' + (pr * 0.95) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:' + "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" + '">' + esc(PRIZES[S.prize] ? PRIZES[S.prize].e : '⭐') + '</text>');
+    }
+    // dots, numbers, and a start flag
+    g.pts.forEach(function (p, i) {
+      var x = X(p[0]), y = Y(p[1]);
+      var dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, off = dotR + fs * 0.75;
+      if (S.numbers) {
+        o.push('<text x="' + (x + dx / d * off) + '" y="' + (y + dy / d * off) + '" font-size="' + fs + '" font-weight="800" fill="#1B2430" text-anchor="middle" dominant-baseline="central">' + (i + 1) + '</text>');
+      }
+      o.push('<circle cx="' + x + '" cy="' + y + '" r="' + dotR + '" fill="#fff" stroke="' + th.t + '" stroke-width="' + (dotR > 22 ? 5 : 4) + '"/>');
+      if (i === 0) {
+        var sx = x + dx / d * (off + fs * 1.15), sy = y + dy / d * (off + fs * 1.15);
+        if (!S.numbers) { sx = x + dx / d * (dotR + fs * 0.9); sy = y + dy / d * (dotR + fs * 0.9); }
+        o.push('<text x="' + sx + '" y="' + sy + '" font-size="' + (fs * 0.8) + '" font-weight="800" fill="' + th.t + '" text-anchor="middle" dominant-baseline="central">Start</text>');
+      }
+    });
+    o.push('</svg>');
+    return o.join('');
+  }
+
+  function theme() { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === S.theme) return THEMES[i]; return THEMES[0]; }
+
+  /* ---------- the handout ---------- */
+  function sheet() {
+    var th = theme(), name = S.name.trim(), bs = S.behaviors.map(function (b) { return b.trim(); }).filter(Boolean);
+    var prize = S.prizeLabel.trim() || 'a prize';
+    var title = name ? esc(name) + '’s Dot-to-Dot' : 'My Dot-to-Dot';
+    var earn;
+    if (!bs.length) earn = '<p class="earn">I fill in a dot each time I do my goal.</p>';
+    else if (bs.length === 1) earn = '<div class="earn">I fill in a dot each time I:<ul><li>' + esc(bs[0]) + '</li></ul></div>';
+    else earn = '<div class="earn">I fill in a dot each time I:<ul>' + bs.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
+    var pic = S.photo ? '<img src="' + S.photo + '" alt="">' : '<span class="e" aria-hidden="true">' + esc(PRIZES[S.prize] ? PRIZES[S.prize].e : '⭐') + '</span>';
+    var tips = !S.tips ? '' :
+      '<div class="tips"><h3>For parents</h3><ol>' +
+      '<li><b>Give the dot right away,</b> with praise that says what your child did: “You put your shoes away the first time I asked. Fill in a dot!”</li>' +
+      '<li><b>Never take a dot away.</b> Dots are only for the target behavior. Handle other problems the way you planned with your clinician.</li>' +
+      '<li><b>Give the prize as soon as the last dot is filled,</b> the same day if you can. A prize that is promised but late teaches less.</li>' +
+      '<li><b>Start small.</b> Choose a number of dots your child can finish in a day or two. Once they succeed, make the next chart a little longer.</li>' +
+      '<li><b>Keep the chart where your child can see it,</b> and let them fill in the dot and draw the line themselves.</li>' +
+      '</ol></div>';
+    return '<h2>' + title + '</h2>' + earn +
+      '<div class="art">' + art() + '</div>' +
+      '<div class="goal">' + pic + '<p>When all ' + S.dots + ' dots are filled in, I earn:<b>' + esc(prize) + '</b></p></div>' +
+      '<div class="dates"><span>Started:</span><span>Finished:</span></div>' +
+      tips +
+      (S.brand ? '<div class="foot">Perspective Behavioral Health</div>' : '');
+  }
+
+  function render() {
+    var el = $('sheet'), th = theme();
+    el.style.setProperty('--t', th.t);
+    el.style.setProperty('--t-soft', th.soft);
+    el.innerHTML = sheet();
+    fit();
+  }
+  function fit() {
+    var wrap = $('wrap'), stage = $('stage');
+    var avail = stage.clientWidth - (window.innerWidth <= 860 ? 16 : 56);
+    var w = 8.5 * 96, s = Math.min(1, avail / w);
+    wrap.style.transform = 'scale(' + s + ')';
+    wrap.style.height = (11 * 96 * s) + 'px';
+  }
+
+  /* ---------- form ---------- */
+  function drawBehaviors() {
+    var list = $('behaviorList');
+    list.innerHTML = S.behaviors.map(function (b, i) {
+      return '<div class="row"><label class="sr" for="b' + i + '" style="position:absolute;left:-9999px">Behavior ' + (i + 1) + '</label>' +
+        '<input type="text" id="b' + i + '" data-b="' + i + '" list="behaviorIdeas" maxlength="48" value="' + esc(b) + '" placeholder="' + (i ? 'Another behavior' : 'Follow directions the first time') + '">' +
+        (S.behaviors.length > 1 ? '<button type="button" class="icon-btn" data-remove="' + i + '" aria-label="Remove behavior ' + (i + 1) + '">×</button>' : '') + '</div>';
+    }).join('');
+    $('addBehavior').disabled = S.behaviors.length >= 3;
+    $('addBehavior').textContent = S.behaviors.length >= 3 ? 'Three behaviors is the most' : '+ Add another behavior';
+  }
+  function drawPrizes() {
+    $('prizes').innerHTML = PRIZES.map(function (p, i) {
+      return '<button type="button" class="prize" data-prize="' + i + '" aria-pressed="' + (!S.photo && S.prize === i) + '"><span class="e" aria-hidden="true">' + p.e + '</span>' + esc(p.t) + '</button>';
+    }).join('');
+  }
+  function drawShapes() {
+    $('shapes').innerHTML = SHAPES.map(function (s) {
+      var g = shapeGeometry(s.id, 12), pts = g.pts.map(function (p) { return '<circle cx="' + (20 + p[0] * 15) + '" cy="' + (20 + p[1] * 15) + '" r="2.2" fill="currentColor"/>'; }).join('');
+      return '<button type="button" class="choice" data-shape="' + s.id + '" aria-pressed="' + (S.shape === s.id) + '"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' + pts + '</svg>' + s.name + '</button>';
+    }).join('');
+  }
+  function drawThemes() {
+    $('themes').innerHTML = THEMES.map(function (t) {
+      var bg = t.id === 'ink' ? 'linear-gradient(135deg,#1B2430 50%,#fff 50%)' : t.t;
+      return '<button type="button" class="swatch" data-theme="' + t.id + '" aria-pressed="' + (S.theme === t.id) + '" aria-label="' + t.name + '" title="' + t.name + '" style="background:' + bg + '"></button>';
+    }).join('');
+  }
+  function dotsHint() {
+    var n = S.dots;
+    $('dotsOut').textContent = n;
+    $('dotsHint').textContent = n <= 6 ? 'A short chart: good for young children or a brand-new behavior.'
+      : n <= 15 ? 'Pick a number your child can finish in a day or two at first.'
+      : 'A long chart. Use it once your child has finished shorter ones.';
+    var min = { star: 10, heart: 10, square: 8 }[S.shape];
+    if (min && n < min) $('dotsHint').textContent += ' The ' + S.shape + ' shape shows clearly with ' + min + ' or more dots.';
+  }
+
+  $('name').addEventListener('input', function (e) { S.name = e.target.value; render(); });
+  $('behaviorList').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-b'); if (i == null) return;
+    S.behaviors[+i] = e.target.value; render();
+  });
+  $('behaviorList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remove]'); if (!b) return;
+    S.behaviors.splice(+b.getAttribute('data-remove'), 1); drawBehaviors(); render();
+    var first = $('b0'); if (first) first.focus();
+  });
+  $('addBehavior').addEventListener('click', function () {
+    if (S.behaviors.length >= 3) return;
+    S.behaviors.push(''); drawBehaviors(); render();
+    $('b' + (S.behaviors.length - 1)).focus();
+  });
+  $('prizes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-prize]'); if (!b) return;
+    S.prize = +b.getAttribute('data-prize'); S.prizeLabel = PRIZES[S.prize].t; S.photo = null;
+    $('prizeLabel').value = S.prizeLabel; $('clearPhoto').hidden = true; $('photo').value = '';
+    drawPrizes(); render();
+  });
+  $('prizeLabel').addEventListener('input', function (e) { S.prizeLabel = e.target.value; render(); });
+  $('photo').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        // Shrink big phone photos so the page stays quick to draw and print.
+        var max = 900, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        S.photo = c.toDataURL('image/jpeg', 0.88);
+        $('clearPhoto').hidden = false; drawPrizes(); render();
+      };
+      img.onerror = function () { alert('That file could not be opened as a picture. Try a JPG or PNG.'); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+  $('clearPhoto').addEventListener('click', function () {
+    S.photo = null; $('photo').value = ''; this.hidden = true; drawPrizes(); render();
+  });
+  $('dots').addEventListener('input', function (e) { S.dots = +e.target.value; dotsHint(); render(); });
+  $('shapes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-shape]'); if (!b) return;
+    S.shape = b.getAttribute('data-shape'); drawShapes(); dotsHint(); render();
+  });
+  $('numbers').addEventListener('change', function (e) { S.numbers = e.target.checked; render(); });
+  $('themes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-theme]'); if (!b) return;
+    S.theme = b.getAttribute('data-theme'); drawThemes(); render();
+  });
+  $('tips').addEventListener('change', function (e) { S.tips = e.target.checked; render(); });
+  $('brand').addEventListener('change', function (e) { S.brand = e.target.checked; render(); });
+  $('printBtn').addEventListener('click', function () { window.print(); });
+  window.addEventListener('resize', fit);
+
+  $('prizeLabel').value = S.prizeLabel;
+  drawBehaviors(); drawPrizes(); drawShapes(); drawThemes(); dotsHint(); render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>
