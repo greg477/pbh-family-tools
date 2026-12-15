@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Sleep Diary works — Clinical Toolbox</title>
+<meta name="description" content="A guide for people keeping a sleep diary with their clinician.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E6E9F0">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--paper:#E6E9F0;--sheet:#fff;--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--accent:#2E3A78;--good:#2E3A78;--glass-soft:#E4E7F5;--amber:#6B4A00;--amber-soft:#FFF6DD;--carmine:#A3213A;--carmine-soft:#FBE3E7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 48px)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.top a{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:700;color:var(--accent);text-decoration:none;padding-right:8px}
+.brand{margin-left:auto;font-size:14px;color:var(--muted);text-align:right}
+h1{font-size:34px;line-height:1.1;font-weight:800;margin:0 0 12px;letter-spacing:-.015em}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:38px 0 10px}
+h3{font-size:17px;line-height:1.3;font-weight:700;margin:0 0 4px}
+p,li{font-size:17px;line-height:1.6}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted)}
+ul{padding-left:22px;margin:0 0 12px}
+li{margin-bottom:6px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.note{background:var(--glass-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.note b{color:var(--good)}
+.warn{background:var(--amber-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn b{color:var(--amber)}
+.safe{background:var(--carmine-soft);border-radius:10px;padding:14px 16px;margin:12px 0}
+.safe b{color:var(--carmine)}
+.note p:last-child,.card p:last-child,.warn p:last-child,.safe p:last-child{margin:0}
+nav.toc{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:18px 0 8px}
+nav.toc ul{list-style:none;padding:0;margin:0;columns:2;column-gap:16px}
+nav.toc li{margin:0;break-inside:avoid}
+nav.toc a{display:block;min-height:40px;padding:8px 0;color:var(--accent);font-weight:700;text-decoration:none;font-size:16px}
+/* A real sequence, so it is numbered */
+ol.flow{list-style:none;padding:0;margin:14px 0;counter-reset:f;position:relative}
+ol.flow::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:3px;background:var(--line);border-radius:2px}
+ol.flow>li{counter-increment:f;position:relative;padding:0 0 18px 54px;margin:0}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:0;width:37px;height:37px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+ol.flow>li.repeat::before{background:var(--good)}
+ol.flow .who{display:block;font-size:15px;color:var(--muted);margin-bottom:2px}
+ol.flow p{margin:0}
+.ramp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.ramp span{height:40px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:12px}
+table.codes{width:100%;border-collapse:collapse;margin:10px 0 14px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.codes th,table.codes td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;vertical-align:top}
+table.codes tr:last-child th,table.codes tr:last-child td{border-bottom:none}
+table.codes th{width:52px;text-align:center;font-weight:800}
+table.codes tr.helped th{background:var(--good);color:#fff}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.foot{margin-top:40px;font-size:15px;color:var(--muted);line-height:1.5}
+@media (max-width:420px){nav.toc ul{columns:1}h1{font-size:30px}}
+@media print{body,html{background:#fff}.top a,nav.toc{display:none}.card,.note,.warn,.safe,ol.flow>li{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to app</a>
+    <div class="brand">Clinical Toolbox</div>
+  </header>
+
+  <main>
+  <h1>How Sleep Diary works</h1>
+  <p class="lead">A guide for anyone keeping a sleep diary with their clinician, and for parents keeping one for a child. Read it once at the start.</p>
+
+  <nav class="toc" aria-label="On this page"><ul>
+    <li><a href="#what">What it is</a></li>
+    <li><a href="#privacy">Your privacy</a></li>
+    <li><a href="#flow">How a week goes</a></li>
+    <li><a href="#night">Filling in a night</a></li>
+    <li><a href="#graph">Reading your graph</a></li>
+    <li><a href="#window">If you have a sleep window</a></li>
+    <li><a href="#send">Sending the week</a></li>
+    <li><a href="#help">When something goes wrong</a></li>
+  </ul></nav>
+
+  <h2 id="what">What it is</h2>
+  <p>A <b>sleep diary</b> is the standard way to track sleep in treatment for insomnia and other sleep problems. Each morning you write down when you went to bed, how long it took to fall asleep, how often you woke, and when you got up. A week of these shows patterns that are hard to see night by night.</p>
+  <p>Sleep Diary asks the questions of the <b>Consensus Sleep Diary</b>, a form sleep experts agreed on so diaries can be compared. From your answers, the app works out how long you slept and how much of your time in bed was spent asleep, and draws the week as a graph.</p>
+  <div class="warn"><p><b>Use it with your clinician.</b> Sleep Diary supports the treatment you’re getting; it isn’t treatment on its own. Don’t change your sleep schedule or any medicine because of what the graph shows without talking to your clinician first.</p></div>
+
+  <h2 id="privacy">Your privacy</h2>
+  <div class="note"><p><b>Everything stays on this phone.</b> There’s no account and no login, and the app never sends anything over the internet on its own. The only thing that leaves the phone is your weekly summary, and only when you send it.</p></div>
+  <ul>
+    <li>The weekly summary opens in Messages or Mail so you can read it first. Nothing goes until you tap Send.</li>
+    <li>On a shared phone, you can set a 4-digit PIN in <b>Settings → App lock</b>.</li>
+    <li>Because the diary lives only on the phone, it’s gone if the phone is lost or its browser data is cleared. Download a backup now and then from <b>Settings</b>.</li>
+  </ul>
+
+  <h2 id="flow">How a week goes</h2>
+  <ol class="flow">
+    <li><span class="who">In session, with your clinician, about 5 minutes</span><h3>Set up the diary</h3><p>Add the app to your Home Screen. Enter a first name and your session day. Decide together whether to add yesterday’s naps, caffeine, alcohol and sleep medicine, and enter your sleep window if you have one. Add the morning reminder to your calendar.</p></li>
+    <li class="repeat"><span class="who">Every morning, about a minute</span><h3>Fill in last night</h3><p>Within an hour of getting up, while the night is fresh. Tap <b>Fill in</b> and answer the questions.</p></li>
+    <li class="repeat"><span class="who">The evening before your session</span><h3>Send the week</h3><p>The home screen shows <b>Time to send your sleep diary</b>. Add anything you want to talk about, and send it.</p></li>
+    <li class="repeat"><span class="who">In session</span><h3>Look at the week together</h3><p>Your clinician uses the averages and the pattern to plan the next step.</p></li>
+  </ol>
+
+  <h2 id="night">Filling in a night</h2>
+  <p>Each entry is about the night that ended that morning. Tuesday’s entry is Monday night into Tuesday morning.</p>
+  <ul>
+    <li><b>Into bed</b> and <b>tried to go to sleep</b> can be different, if you read or watched something first.</li>
+    <li><b>Time to fall asleep</b> and <b>time awake in the night</b> are your best guesses in minutes. Add up all the times you were awake: 20, 35 and 15 minutes is 70.</li>
+    <li><b>Final awakening</b> is the last time you woke. <b>Out of bed</b> is when you got up for the day, which can be later.</li>
+    <li>Don’t watch the clock at night to get these exact. Watching the clock makes sleep worse, and estimates are what the diary is built on.</li>
+  </ul>
+  <p>If the numbers can’t all be true, for example more minutes awake than hours in bed, the app says so before saving. Usually an a.m. and p.m. got swapped.</p>
+  <h3>Missed a morning?</h3>
+  <p>Fill it in when you can, or leave it blank. A night filled in after that day is marked <b>later</b>, so your clinician knows it’s from memory.</p>
+
+  <h2 id="graph">Reading your graph</h2>
+  <p>Each row is a night, from 6 p.m. on the left to 2 p.m. on the right.</p>
+  <ul>
+    <li>The <b>dark bar</b> runs from falling asleep to your final awakening.</li>
+    <li>The <b>striped bar</b> around it is time in bed awake: before falling asleep and after waking up. A number like <b>2×</b> means you woke twice in the night.</li>
+    <li><b>Sleep efficiency</b> is the share of time in bed spent asleep. Time asleep is from trying to sleep to the final awakening, minus the time it took to fall asleep and the time awake in the night.</li>
+  </ul>
+
+  <h2 id="window">If you have a sleep window</h2>
+  <p>In treatment for insomnia, your clinician may set times to go to bed and get up, and change them week by week. The window shows on your graph between two dashed lines, and the summary counts the nights you kept within half an hour of it.</p>
+  <div class="warn"><p><b>A shorter time in bed makes you sleepier at first.</b> Don’t drive or use machinery if you feel drowsy, and tell your clinician.</p></div>
+
+  <h2 id="send">Sending the week</h2>
+  <ul>
+    <li><b>Text</b> goes to the practice’s texting number: the week’s averages and one line per night.</li>
+    <li><b>Email</b> goes to your clinician’s address, if you’ve agreed on email, with each night in full.</li>
+    <li><b>Print or save as PDF</b> gives the graph and a table of nights.</li>
+    <li>After Messages or Mail opens, tap <b>Yes, it sent</b> once it has, and the reminder stops for that week.</li>
+  </ul>
+
+  <h2 id="help">When something goes wrong</h2>
+  <div class="card"><h3>The app opened empty</h3><p>The phone’s browser data was probably cleared. In <b>Settings</b>, tap <b>Restore</b> and choose your latest backup.</p></div>
+  <div class="card"><h3>Messages or Mail didn’t open</h3><p>Tap <b>More</b> on the send screen and choose <b>Copy the week as text</b>, then paste it into a message yourself.</p></div>
+  <div class="card"><h3>I sleep during the day</h3><p>The diary works for shift work too, but tell your clinician, because the graph is drawn for night-time sleep.</p></div>
+  <div class="card"><h3>It won’t open without internet</h3><p>Open it once while online, from the Home Screen icon. After that it works offline.</p></div>
+  </main>
+
+  <footer class="foot">Sleep Diary is part of the Clinical Toolbox from Perspective Behavioral Health. Its questions come from the Consensus Sleep Diary (Carney and colleagues, 2012). It has no account, and nothing leaves this phone unless you send it.</footer>
+</div>
+</body>
+</html>

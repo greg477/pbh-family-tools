@@ -178,6 +178,14 @@
   .m-dbt{display:grid; grid-template-columns:repeat(7,9px); gap:3px; padding:8px; background:#fff; border:3px solid #5A2D5E; border-radius:8px;}
   .m-dbt i{height:12px; border-radius:2px; background:#fff; box-shadow:inset 0 0 0 1px #D2D9D0;}
   .m-dbt i.a{background:#F1E8F1; box-shadow:none;} .m-dbt i.b{background:#DCC4DD; box-shadow:none;} .m-dbt i.c{background:#BF97C1; box-shadow:none;} .m-dbt i.d{background:#8F5A92; box-shadow:none;}
+  .tool.t-sleep .motif{background:#E6E9F0;} .t-sleep .age{color:#2E3A78;}
+  .t-sleep .btn.go{background:#2E3A78;} .t-sleep .btn.go:hover{background:#232D5E;}
+  .m-sleep{width:84px; display:grid; gap:5px; padding:10px 0; border-top:2px dashed #9A5512; border-bottom:2px dashed #9A5512;}
+  .m-sleep i{display:block; height:7px; border-radius:2px; background:#2E3A78;}
+  .tool.t-behavior .motif{background:#E9F0F4;} .t-behavior .age{color:#1C5A80;}
+  .t-behavior .btn.go{background:#1C5A80;} .t-behavior .btn.go:hover{background:#154663;}
+  .m-beh{display:grid; grid-template-columns:repeat(3,20px); gap:5px;}
+  .m-beh i{height:20px; border-radius:4px; background:#2C7148;} .m-beh i.n{background:#9B3B26;}
   .m-erp{width:56px; height:84px; position:relative;}
   .m-erp i{position:absolute; top:0; bottom:0; width:6px; border-radius:3px; background:var(--th);}
   .m-erp i:first-child{left:6px;} .m-erp i:nth-child(2){right:6px;}
@@ -428,12 +436,38 @@
           </div>
         </div>
       </article>
+      <article class="tool t-sleep" id="tool-sleep">
+        <div class="motif"><div class="m-sleep" aria-hidden="true"><i style="margin-left:14px;width:56px"></i><i style="margin-left:4px;width:70px"></i><i style="margin-left:22px;width:44px"></i><i style="margin-left:10px;width:62px"></i></div></div>
+        <div class="body">
+          <div class="age">Teens, adults, and parents of children with sleep problems · with your clinician</div>
+          <h3>Sleep Diary</h3>
+          <p class="desc">The Consensus Sleep Diary, the standard morning sleep log used in research and in cognitive behavioral therapy for insomnia (CBT-I), on your phone. Each morning you note when you went to bed, how long it took to fall asleep, time awake in the night and when you got up. The app works out time asleep and sleep efficiency and draws your week as a graph.</p>
+          <p class="mech"><b>How it works:</b> set it up with your clinician in session · fill in last night each morning, in about a minute · if your clinician sets a sleep window, it shows on your graph and you see how many nights you kept it · before your session, send the week by text yourself · go over it together. An optional PIN locks the app on a shared phone.</p>
+          <div class="actions">
+            <a class="btn go" href="https://greg477.github.io/pbh-family-tools/sleep/"><span class="ic">▶</span> Open the app</a>
+            <a class="btn dl" href="https://greg477.github.io/pbh-family-tools/sleep/guide.html">How Sleep Diary works</a>
+          </div>
+        </div>
+      </article>
+      <article class="tool t-behavior" id="tool-behavior">
+        <div class="motif"><div class="m-beh" aria-hidden="true"><i></i><i></i><i class="n"></i><i></i><i></i><i></i><i class="n"></i><i></i><i></i></div></div>
+        <div class="body">
+          <div class="age">Parents of children with behavior problems or ADHD · with your clinician</div>
+          <h3>Behavior Card</h3>
+          <p class="desc">A daily behavior record for parent training. Each evening you mark whether your child met a few clear goals at home, and note the parenting skills you practised that day. If your clinician adds a school daily report card, the teacher marks it each day and you enter it here; the app adds it up and shows the reward your child earned.</p>
+          <p class="mech"><b>How it works:</b> choose up to four goals with your clinician in session · mark the day each evening, in about a minute · print the teacher’s card from the app if you use one · before your session, send the week by text yourself · go over it together and adjust the goals. An optional PIN locks the app on a shared phone.</p>
+          <div class="actions">
+            <a class="btn go" href="https://greg477.github.io/pbh-family-tools/behavior/"><span class="ic">▶</span> Open the app</a>
+            <a class="btn dl" href="https://greg477.github.io/pbh-family-tools/behavior/guide.html">How Behavior Card works</a>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
   <section class="howto" id="howto">
     <h2 class="ht">Getting it on your phone</h2>
-    <p class="hsub">Each tool is a web page that installs like an app — no app store, nothing to pay for. Add each tool you use on its own; ERP Practice and Diary Card are separate apps, each with its own icon.</p>
+    <p class="hsub">Each tool is a web page that installs like an app — no app store, nothing to pay for. Add each tool you use on its own; each therapy tool is a separate app with its own icon.</p>
     <div class="steps">
       <div>
         <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2ZM12 18h.01"/></svg> iPhone &amp; iPad</h3>

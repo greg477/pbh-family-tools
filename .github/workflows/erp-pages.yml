@@ -1,5 +1,6 @@
 # Publishes the therapy tools to GitHub Pages: ERP Practice at the site root
-# (its address is unchanged) and Diary Card under /dbt/.
+# (its address is unchanged), Diary Card under /dbt/, Sleep Diary under /sleep/
+# and Behavior Card under /behavior/.
 # No client data is ever stored here: each app keeps it on the phone.
 name: Publish therapy tools to GitHub Pages
 
@@ -9,6 +10,8 @@ on:
     paths:
       - 'erp/**'
       - 'dbt/**'
+      - 'sleep/**'
+      - 'behavior/**'
       - '.github/workflows/erp-pages.yml'
   workflow_dispatch:
 
@@ -30,13 +33,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Put ERP Practice at the root and Diary Card in dbt/
+      - name: Put ERP Practice at the root and the other tools in their folders
         run: |
           mkdir _site
           cp -R erp/. _site/
           test ! -e _site/dbt
           cp -R dbt _site/dbt
           rm -f _site/dbt/*.md
+          test ! -e _site/sleep
+          cp -R sleep _site/sleep
+          test ! -e _site/behavior
+          cp -R behavior _site/behavior
           ls -R _site
       - uses: actions/upload-pages-artifact@v3
         with:

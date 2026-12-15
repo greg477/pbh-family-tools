@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Behavior Card — Clinical Toolbox</title>
+<meta name="description" content="A daily behavior record and school report card for parents in parent training. Everything stays on this phone until you send it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E9F0F4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Behavior Card">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+/* Pale sky paper, schoolroom blue, green for a goal met, and a gold star kept
+   for the reward the day earned. Met and missed always carry a mark, not only a colour. */
+:root{--paper:#E9F0F4;--sheet:#FFFFFF;--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--field:#AFC0CB;
+  --blue:#1C5A80;--blue-soft:#DDEBF4;--met:#2C7148;--met-soft:#E0F1E6;--miss:#9B3B26;--miss-soft:#F8E6E0;--gold:#8A5A00;--gold-soft:#FFF1CC;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.top .title{font-weight:700;font-size:16px;flex:1;min-width:0;margin:0}
+.top .meta{font-size:14px;color:var(--muted)}
+.main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:16px}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+h1,h2,h3{margin:0}
+h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
+h2{font-size:19px;line-height:1.25;font-weight:700}
+p{margin:0;line-height:1.5}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.note{background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.warn b{color:var(--amber)}
+.btn{min-height:52px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:var(--red)}
+.btn.grow{flex:1}
+.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:10px;cursor:pointer;padding:0}
+.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
+.pick[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
+.pick.chip{border-radius:999px;min-height:44px;font-weight:400;padding:8px 14px}
+.pick.chip[aria-pressed=true]{font-weight:700}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.seg .pick{text-align:center;padding:10px 4px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lbl{font-size:15px;font-weight:700}
+.hint{font-size:14px;color:var(--muted);line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],input[type=number],textarea,select{font-size:16px;background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
+.progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.progress span{height:6px;border-radius:3px;background:var(--line)}
+.progress span.on{background:var(--blue)}
+.listed{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px}
+.listed span{flex:1}
+
+/* The week, laid out like the card on the fridge */
+.cardwrap{overflow-x:auto;margin:0 -18px;padding:0 18px;-webkit-overflow-scrolling:touch}
+table.wk{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;width:100%;min-width:340px;table-layout:fixed}
+table.wk col.lab{width:33%}
+table.wk th,table.wk td{padding:0;font-size:14px}
+table.wk thead th{font-weight:700;text-align:center;vertical-align:bottom;padding-bottom:4px;line-height:1.15}
+table.wk thead th .dn{display:block;font-size:16px;font-weight:800}
+table.wk thead th .wd{display:block;font-size:13px;color:var(--muted);font-weight:400}
+table.wk thead th.today .dn{color:#fff;background:var(--blue);border-radius:6px;margin:1px 3px 0}
+table.wk tbody th{position:sticky;left:0;z-index:1;background:var(--paper);text-align:left;font-weight:400;padding-right:6px;line-height:1.2;font-size:14px;overflow-wrap:anywhere}
+table.wk tr.grp th{font-weight:700;font-size:13px;color:var(--muted);padding:10px 0 2px}
+.c{width:100%;height:34px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.c.e{color:#93A3AD;border:1px dashed var(--field)}
+.c.pre{background:transparent}
+.c.met{background:var(--met);color:#fff}
+.c.miss{background:var(--miss-soft);color:var(--miss);border:1px solid #E7B9AC}
+.c.val{background:var(--sheet);border:1px solid var(--line)}
+.c.off{color:var(--muted);font-weight:400;font-size:12px}
+.c.p80{background:var(--met);color:#fff}.c.p50{background:var(--met-soft);color:var(--met)}.c.p0{background:var(--miss-soft);color:var(--miss)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+
+/* Entering a day */
+.entry{display:flex;flex-direction:column;gap:14px}
+.entry>h2{border-top:1px solid var(--line);padding-top:16px}
+.entry>h2:first-child{border-top:none;padding-top:0}
+.ynrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:6px 6px 6px 14px}
+.ynrow .seg{--n:2;width:150px}
+.ynrow .seg .pick{min-height:42px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper output{min-width:34px;text-align:center;font-weight:800;font-size:18px}
+.stepper .btn{width:44px;padding:0}
+.drc{display:grid;gap:4px;align-items:center;font-size:14px}
+.drc .h{font-size:13px;color:var(--muted);text-align:center;font-weight:700;line-height:1.15}
+.drc .t{font-weight:700;line-height:1.25;padding-right:4px}
+.drc .yn{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.drc .yn button{min-height:42px;border-radius:6px;border:2px solid var(--line);background:var(--sheet);font-weight:800;cursor:pointer;padding:0}
+.drc .yn button[aria-pressed=true][data-y="1"]{background:var(--met);border-color:var(--met);color:#fff}
+.drc .yn button[aria-pressed=true][data-y="0"]{background:var(--miss-soft);border-color:var(--miss);color:var(--miss)}
+.reward{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border-radius:10px;padding:12px 14px}
+.reward .pct{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:72px}
+.reward b{color:var(--gold)}
+.daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.daytabs .pick{flex:none;text-align:center;min-width:54px;padding:6px 8px;line-height:1.2}
+.daytabs .pick small{margin:0}
+
+.banner{background:var(--blue);color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn{background:#fff;color:var(--blue)}
+.banner p{font-size:15px}
+.todaybox{display:flex;align-items:center;gap:12px}
+.list-plain{margin:0;padding-left:20px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+dialog{border:none;border-radius:12px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(24,43,54,.5)}
+dialog .stack{gap:12px}
+.pinrow input{max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The teacher's card: printed once a week, filled in by hand at school */
+.tcard{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px;color:#000;overflow-x:auto}
+.tcard table{min-width:520px}
+.tcard h2{font-size:20px}
+.tcard table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
+.tcard th,.tcard td{border:1px solid #333;padding:4px;text-align:center;vertical-align:middle}
+.tcard th.tg{text-align:left;font-weight:700;width:30%}
+.tcard td.box{height:30px;font-size:11px;color:#666;letter-spacing:.1em}
+.tcard .sig{height:34px}
+.printonly{display:none}
+@media print{
+  @page{size:landscape;margin:10mm}
+  body,html{background:#fff}
+  .top,.foot,.noprint,.toast{display:none!important}
+  .printonly{display:block}
+  #app{max-width:none}
+  .main{padding:0;gap:10px}
+  .cardwrap{overflow:visible;margin:0;padding:0}
+  table.wk tbody th{background:#fff}
+  table.wk{max-width:820px}
+  table.wk thead th.today .dn{color:inherit;background:none}
+  .tcard{border-width:2px}
+  .sheet{break-inside:avoid;border-color:#bbb}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<noscript><p style="padding:24px">Behavior Card needs JavaScript to run.</p></noscript>
+<script>
+'use strict';
+/* Behavior Card: a parent's daily behavior record and school daily report card.
+   Data stays in this phone's localStorage. It leaves the phone only when the
+   parent sends the week themselves (text, email or print). No server. */
+
+const KEY = 'pbh-behavior-v1';
+const LOCK_AFTER_MS = 5 * 60 * 1000;
+const app = document.getElementById('app');
+const dlg = document.getElementById('dlg');
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Lucide icons (ISC licence), inlined so the app works offline */
+const ICON = {
+  back: '<path d="m15 18-6-6 6-6"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  gear: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  download: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  trash: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  school: '<path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/><path d="M18 5v17"/><path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/>',
+  star: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON[n]}</svg>`;
+
+/* ---------- Clinical content ----------
+   Home: up to 4 target behaviors the clinician and parent define, each either
+   a goal met or not (phrased with its criterion) or a count with a most-allowed
+   number. Parent practice: the skills of behavioral parent training in the
+   order Helping the Noncompliant Child teaches them (McMahon & Forehand, 2003);
+   the clinician turns each on once it's taught. School: a daily report card in
+   the form Pelham and Fabiano's group describe (targets with criteria, a yes or
+   no per target per period, the share of yeses setting the home reward). The
+   teacher fills in a printed card; the parent enters it here each evening.
+   Wording is ours. */
+const PSK = [
+  ['play', 'Special play time (child’s game)', 'min', 'Minutes of child-led play with no instructions or questions'],
+  ['attend', 'Attended to and praised good behavior', 'yn', 'Described and praised what your child did well'],
+  ['ignore', 'Ignored minor misbehavior', 'yn', 'Planned ignoring of whining or showing off'],
+  ['instr', 'Gave clear instructions', 'yn', 'Direct, one at a time, then waited 5 seconds'],
+  ['to', 'Time-outs used', 'n', 'How many times, after a warning'],
+  ['rules', 'Used standing rules', 'yn', 'Followed through on a rule set in advance']
+];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ---------- State ---------- */
+function blank() {
+  return { v: 1, setup: null, home: [], skills: ['play', 'attend'],
+    school: { on: false, teacher: '', periods: ['Morning', 'Afternoon'], targets: [], days: [1, 2, 3, 4, 5], tiers: [{ min: 80, label: 'Big reward' }, { min: 60, label: 'Small reward' }], nocard: 'zero' },
+    days: {}, weekly: {}, sends: {}, pin: null };
+}
+const ID = /^[a-z0-9]{4,40}$/i;
+const DK = /^\d{4}-\d{2}-\d{2}$/;
+const T = 9e15;
+const num = (v, a, b, d) => { if (v == null || v === '' || typeof v === 'boolean') return d; v = Number(v); return Number.isFinite(v) ? clamp(Math.round(v), a, b) : d; };
+const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+const obj = (o) => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+const PRACTICE_SMS = '(402) 986-6250'; // the practice's texting number (Spruce), prefilled in setup
+const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
+const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(String(v).replace(/[\s().\-]/g, ''));
+function clean(x) {
+  x = Object.assign(blank(), x);
+  const s = obj(x.setup);
+  x.setup = x.setup ? { name: str(s.name, 30), clinician: str(s.clinician, 60), sessionDay: num(s.sessionDay, 0, 6, 2),
+    sendHow: ['sms', 'email', 'print'].includes(s.sendHow) ? s.sendHow : 'sms', sendTo: cleanAddr(s.sendTo),
+    remind: /^\d{2}:\d{2}$/.test(s.remind) ? s.remind : '19:30', created: num(s.created, 0, T, Date.now()) } : null;
+  x.home = (Array.isArray(x.home) ? x.home : []).filter((h) => h && ID.test(h.id)).slice(0, 4)
+    .map((h) => ({ id: h.id, label: str(h.label, 60), kind: h.kind === 'count' ? 'count' : 'goal', max: num(h.max, 0, 50, 0) }));
+  x.skills = Array.isArray(x.skills) ? [...new Set(x.skills.filter((k) => PSK.some((p) => p[0] === k)))] : [];
+  const sc = obj(x.school);
+  const periods = (Array.isArray(sc.periods) ? sc.periods : []).map((p) => str(p, 24).trim()).filter(Boolean).slice(0, 8);
+  const tiers = (Array.isArray(sc.tiers) ? sc.tiers : []).map((t) => ({ min: num(obj(t).min, 1, 100, 50), label: str(obj(t).label, 40) })).filter((t) => t.label).slice(0, 3).sort((a, b) => b.min - a.min);
+  x.school = { on: sc.on === true, teacher: str(sc.teacher, 60), periods: periods.length ? periods : ['Whole day'],
+    targets: (Array.isArray(sc.targets) ? sc.targets : []).filter((t) => t && ID.test(t.id)).slice(0, 5).map((t) => ({ id: t.id, label: str(t.label, 80) })),
+    days: Array.isArray(sc.days) ? [...new Set(sc.days.map((d) => num(d, 0, 6, null)).filter((d) => d != null))].sort() : [1, 2, 3, 4, 5],
+    tiers, nocard: sc.nocard === 'skip' ? 'skip' : 'zero' };
+  const hIds = new Set(x.home.map((h) => h.id)), tIds = new Set(x.school.targets.map((t) => t.id));
+  const days = {};
+  Object.entries(obj(x.days)).forEach(([k, e]) => {
+    if (!DK.test(k)) return; e = obj(e);
+    const h = {}; Object.entries(obj(e.h)).forEach(([id, v]) => { if (!hIds.has(id)) return; if (typeof v === 'boolean') h[id] = v; else { const n = num(v, 0, 99, null); if (n != null) h[id] = n; } });
+    const p = {}; Object.entries(obj(e.p)).forEach(([kk, v]) => { const def = PSK.find((q) => q[0] === kk); if (!def) return; if (def[2] === 'yn') { if (typeof v === 'boolean') p[kk] = v; } else { const n = num(v, 0, def[2] === 'min' ? 240 : 50, null); if (n != null) p[kk] = n; } });
+    const s0 = obj(e.s), m = {};
+    Object.entries(obj(s0.m)).forEach(([id, arr]) => { if (tIds.has(id) && Array.isArray(arr)) m[id] = arr.slice(0, 8).map((v) => v === 1 || v === 0 ? v : null); });
+    days[k] = { at: num(e.at, 0, T, 0), edited: num(e.edited, 0, T, 0), h, p, s: { status: ['card', 'nocard', 'noschool'].includes(s0.status) ? s0.status : null, m }, note: str(e.note, 400) };
+  });
+  x.days = days;
+  const weekly = {}; Object.entries(obj(x.weekly)).forEach(([k, v]) => { if (DK.test(k)) weekly[k] = { note: str(obj(v).note, 500) }; }); x.weekly = weekly;
+  const sends = {}; Object.entries(obj(x.sends)).forEach(([k, v]) => { if (DK.test(k)) { v = obj(v); sends[k] = { at: num(v.at, 0, T, 0), how: str(v.how, 10) }; } }); x.sends = sends;
+  x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  if (x.setup && x.setup.sendHow === 'sms' && !x.setup.sendTo) x.setup.sendTo = PRACTICE_SMS;
+  x.v = 1;
+  return x;
+}
+function load() {
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 1) return clean(raw); } catch (e) { /* fresh start */ }
+  return blank();
+}
+let S = load();
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
+}
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+
+const ui = { view: 'home', part: 0, draft: null, editing: false, locked: !!S.pin, hiddenAt: 0, card: null, day: null, tweek: 0, refocus: null };
+
+/* ---------- Dates ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+const dk = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const fromDk = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const midnight = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+function weekStart(t = Date.now()) {
+  const d = new Date(midnight(t));
+  d.setDate(d.getDate() - (d.getDay() - S.setup.sessionDay + 7) % 7); return d.getTime();
+}
+const weekDays = (start) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtShort = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+const fmtTime = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const wd2 = (t) => new Date(t).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+const range = (start) => fmtShort(start) + ' to ' + fmtShort(addDays(start, 6));
+const setupDay = () => midnight(S.setup.created);
+const counted = (t) => t >= setupDay() && t <= Date.now();
+const isLate = (k, e) => !!e && e.at > addDays(fromDk(k), 1) + 6 * 3600000;
+const schoolDay = (t) => S.school.on && S.school.targets.length && S.school.days.includes(new Date(t).getDay());
+
+function dueWeek(now = Date.now()) {
+  if (!S.setup) return null;
+  const cur = weekStart(now);
+  for (const s of [cur, addDays(cur, -7)]) {
+    const from = addDays(s, 6) + 17 * 3600000, till = addDays(s, 9);
+    if (now >= from && now < till && !S.sends[dk(s)] && addDays(s, 7) > S.setup.created) return s;
+  }
+  return null;
+}
+
+/* ---------- Scoring ----------
+   A home goal is met when marked yes, or when the count is at or under its most-allowed number.
+   The school day is the share of yeses among the boxes the teacher filled in.
+   With no card home, the day scores 0% if the clinician chose that rule, or isn't counted. */
+const homeMet = (h, v) => v == null ? null : h.kind === 'goal' ? v === true : v <= h.max;
+function schoolPct(e) {
+  if (!e || !e.s.status) return null;
+  if (e.s.status === 'noschool') return null;
+  if (e.s.status === 'nocard') return S.school.nocard === 'zero' ? 0 : null;
+  let y = 0, n = 0;
+  S.school.targets.forEach((t) => (e.s.m[t.id] || []).forEach((v, i) => { if (i < S.school.periods.length) { if (v === 1) y++; else if (v === 0) n++; } }));
+  return y + n ? Math.round(y / (y + n) * 100) : null;
+}
+const tierFor = (pct) => pct == null ? null : S.school.tiers.find((t) => pct >= t.min) || null;
+
+/* ---------- Toast and dialog ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+let dlgResolve = null;
+function ask({ title, body, ok, cancel = 'Cancel', danger = false, input = null }) {
+  dlg.innerHTML = `<form method="dialog" class="stack">
+    <h2 id="dlgTitle">${esc(title)}</h2>
+    ${body ? `<p class="muted">${body}</p>` : ''}
+    ${input ? `<div class="field"><label for="dlgIn">${esc(input.label)}</label><input id="dlgIn" type="${input.type || 'text'}" inputmode="${input.mode || 'text'}" autocomplete="off" maxlength="${input.max || 80}"></div>` : ''}
+    <div class="row" style="justify-content:flex-end">
+      ${cancel ? `<button type="button" class="btn sec small" data-dlg="0">${esc(cancel)}</button>` : ''}
+      <button type="submit" class="btn small ${danger ? 'danger' : ''}" data-dlg="1">${esc(ok)}</button>
+    </div></form>`;
+  return new Promise((res) => {
+    dlgResolve = res; dlg.showModal();
+    const f = dlg.querySelector(input ? '#dlgIn' : '[data-dlg="0"]') || dlg.querySelector('[data-dlg="1"]'); if (f) f.focus();
+  });
+}
+dlg.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-dlg]'); if (!b) return;
+  e.preventDefault();
+  const yes = b.dataset.dlg === '1', inp = dlg.querySelector('#dlgIn');
+  dlg.close(); if (dlgResolve) { dlgResolve(yes ? (inp ? inp.value : true) : null); dlgResolve = null; }
+});
+dlg.addEventListener('cancel', () => { if (dlgResolve) { dlgResolve(null); dlgResolve = null; } });
+
+/* ---------- Shared pieces ---------- */
+function bar(title, { back = 'home', meta = '' } = {}) {
+  return `<header class="top">
+    ${back ? `<button class="iconbtn" data-act="go" data-to="${back}" aria-label="Back">${ic('back')}</button>` : '<span style="width:8px"></span>'}
+    <div class="title">${esc(title)}</div>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</header>`;
+}
+const progress = (n, at) => `<div class="progress" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<span class="${i <= at ? 'on' : ''}"></span>`).join('')}</div>`;
+const pick = (act, val, label, on, cls = '', extra = '') => `<button type="button" class="pick ${cls}" aria-pressed="${on ? 'true' : 'false'}" data-act="${act}" data-v="${esc(val)}"${extra}>${label}</button>`;
+function yn(act, key, label, val, hint = '') {
+  const id = 'yn-' + key;
+  return `<div class="ynrow"><span id="${id}"><span class="lbl" style="display:block">${esc(label)}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</span><div class="seg" role="group" aria-labelledby="${id}">
+    ${pick(act, key + ':1', 'Yes', val === true)}${pick(act, key + ':0', 'No', val === false)}</div></div>`;
+}
+function counter(act, key, label, val, hint = '', stepBy = 1) {
+  const id = 'n-' + key;
+  return `<div class="ynrow"><span id="${id}"><span class="lbl" style="display:block">${esc(label)}</span>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}${val == null ? '<span class="hint" style="display:block">Tap − for none</span>' : ''}</span><div class="stepper" role="group" aria-labelledby="${id}">
+    <button type="button" class="btn sec small" data-act="${act}" data-v="${key}:-${stepBy}" aria-label="${stepBy} fewer">−</button><output aria-live="polite">${val == null ? '–' : val}</output>
+    <button type="button" class="btn sec small" data-act="${act}" data-v="${key}:${stepBy}" aria-label="${stepBy} more">+</button></div></div>`;
+}
+const homeLabel = (h) => h.kind === 'count' ? `${h.label} (goal: ${h.max} or fewer)` : h.label;
+const skillsOn = () => PSK.filter((p) => S.skills.includes(p[0]));
+
+/* The rows of the week, in the order of the day's entry */
+function rows() {
+  const out = [];
+  if (S.home.length) out.push({ g: 'Home goals' });
+  S.home.forEach((h) => out.push({ label: homeLabel(h), cell: (e) => { const v = e.h[h.id]; if (v == null) return null; const met = homeMet(h, v);
+    return `<span class="c ${met ? 'met' : 'miss'}"><span aria-hidden="true">${h.kind === 'count' ? v : met ? '✓' : '✗'}</span><span class="vh">${h.kind === 'count' ? v + ', ' : ''}${met ? 'goal met' : 'goal missed'}</span></span>`; } }));
+  if (S.school.on && S.school.targets.length) {
+    out.push({ g: 'School report card' });
+    out.push({ label: 'Yes on the card', cell: (e, t) => { if (!schoolDay(t) && !(e.s && e.s.status)) return '<span class="c off"><span aria-hidden="true">off</span><span class="vh">no school</span></span>';
+      if (e.s.status === 'noschool') return '<span class="c off"><span aria-hidden="true">off</span><span class="vh">no school</span></span>';
+      if (e.s.status === 'nocard' && S.school.nocard === 'skip') return '<span class="c off"><span aria-hidden="true">–</span><span class="vh">no card, not counted</span></span>';
+      const p = schoolPct(e); if (p == null) return null;
+      return `<span class="c ${p >= (S.school.tiers[0] || { min: 80 }).min ? 'p80' : tierFor(p) ? 'p50' : 'p0'}">${e.s.status === 'nocard' ? '<span aria-hidden="true">0</span><span class="vh">no card, counted as 0%</span>' : p + '<span style="font-size:11px">%</span>'}</span>`; } });
+  }
+  if (skillsOn().length) out.push({ g: 'Your practice' });
+  skillsOn().forEach(([k, l, type]) => out.push({ label: type === 'min' ? 'Special play, minutes' : l, cell: (e) => { const v = e.p[k]; if (v == null) return null;
+    if (type === 'yn') return `<span class="c ${v ? 'met' : 'val'}"><span aria-hidden="true">${v ? '✓' : '–'}</span><span class="vh">${v ? 'yes' : 'no'}</span></span>`;
+    return `<span class="c ${type === 'min' && v > 0 ? 'met' : 'val'}">${v}</span>`; } }));
+  return out;
+}
+function weekTable(start, { tap = false } = {}) {
+  const days = weekDays(start), today = dk(Date.now());
+  const head = days.map((t) => { const k = dk(t), e = S.days[k];
+    const inner = `<span class="wd">${esc(wd2(t))}</span><span class="dn">${new Date(t).getDate()}</span>`;
+    return `<th scope="col" class="${k === today ? 'today' : ''}" abbr="${esc(fmtDay(t))}">${tap && t <= Date.now() ? `<button type="button" class="linkbtn" style="text-decoration:none;color:inherit;min-height:44px;padding:0;width:100%" data-act="openDay" data-v="${k}" aria-label="Fill in ${esc(fmtDay(t))}">${inner}</button>` : inner}${isLate(k, e) ? '<span class="vh">, filled in later</span>' : ''}</th>`; }).join('');
+  const body = rows().map((r) => r.g ? `<tr class="grp"><th colspan="8" scope="colgroup">${esc(r.g)}</th></tr>`
+    : `<tr><th scope="row">${esc(r.label)}</th>${days.map((t) => { const e = S.days[dk(t)];
+      if (t < setupDay() && !e) return '<td><span class="c pre"></span></td>';
+      const c = e ? r.cell(e, t) : null;
+      return `<td>${c || `<span class="c e"><span aria-hidden="true">·</span><span class="vh">${e ? 'not answered' : 'not filled in'}</span></span>`}</td>`; }).join('')}</tr>`).join('');
+  return `<div class="cardwrap" tabindex="0" role="region" aria-label="Behavior card, ${esc(range(start))}"><table class="wk">
+    <colgroup><col class="lab">${'<col>'.repeat(7)}</colgroup><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+const legend = () => `<div class="legend" aria-hidden="true"><span><i style="background:var(--met)"></i>goal met</span><span><i style="background:var(--miss-soft);border:1px solid #E7B9AC"></i>missed</span>${S.school.on ? `<span><i style="background:var(--met-soft)"></i>school % earned a reward</span><span>off: no school</span>` : ''}</div>`;
+
+/* ---------- Views ---------- */
+const V = {};
+
+V.setup = () => {
+  const p = ui.part, N = 5, ed = ui.editing;
+  const head = (t) => `${bar(ed ? 'Settings' : 'Setup', { back: ed ? 'settings' : 'setupBack', meta: ed ? '' : `Part ${p} of ${N}` })}<main class="main">${ed ? '' : progress(N, p - 1)}<h1 tabindex="-1">${t}</h1>`;
+  const foot = (label, act = 'setupNext') => `</main><footer class="foot">${!ed && p > 1 ? '<button class="btn sec" data-act="setupBack">Back</button>' : ''}<button class="btn grow" data-act="${ed ? 'editDone' : act}">${ed ? 'Done' : label}</button></footer>`;
+  const st = ui.draft || (ui.draft = S.setup ? Object.assign({}, S.setup) : { name: '', clinician: '', sessionDay: 2, sendHow: 'sms', sendTo: PRACTICE_SMS, remind: '19:30' });
+  const sc = S.school;
+  if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--blue)">${ic('star', 44)}<span class="small muted" style="line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
+    <h1 tabindex="-1">A minute each evening on how the day went</h1>
+    <p class="muted">Mark the goals you and your clinician picked, the parenting skills you practiced, and, if your child has one, what the teacher wrote on the school report card. You’ll see the week at a glance, and your clinician gets it before each session.</p>
+    <p class="muted">Set it up together in a session with your clinician. It takes about 10 minutes.</p>
+    <div class="sheet stack"><h2 style="display:flex;gap:8px;align-items:center;color:var(--blue)">${ic('shield', 20)} It stays on this phone until you send it</h2>
+    <p class="small muted">There’s no account and no server. The card leaves the phone only when you send it yourself. If the phone is lost or its browser data is cleared, the card is gone, so download a backup now and then.</p></div>
+    <a class="btn sec" href="guide.html">How Behavior Card works</a>
+  </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
+  if (p === 1) return head('Your child and your sessions') + `
+    <div class="field"><label for="nm">Child’s first name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
+    <div class="field"><label for="cl">Your clinician’s name</label><input id="cl" type="text" autocomplete="off" maxlength="60" value="${esc(st.clinician)}" data-bind="d.clinician" placeholder="e.g. Dr. Rivera"></div>
+    <div class="field"><label for="sd">Your usual session day</label>
+      <select id="sd" data-bind="d.sessionDay" data-num="1">${WEEKDAYS.map((w, i) => `<option value="${i}" ${+st.sessionDay === i ? 'selected' : ''}>${w}</option>`).join('')}</select>
+      <p class="hint">Each week starts on your session day. You’ll be asked to send it the evening before the next one.</p></div>` + foot('Next');
+  if (p === 2) return head('Goals at home') + `
+    <p class="muted">Up to 4. Describe what you’d see, and how much counts as success, so anyone would mark it the same way.</p>
+    ${S.home.map((h) => `<div class="sheet listed"><span>${esc(homeLabel(h))}</span><button type="button" class="iconbtn" data-act="removeHome" data-v="${h.id}" aria-label="Remove ${esc(h.label)}" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}
+    ${S.home.length < 4 ? `<form class="sheet stack" data-form="addHome"><h2 style="font-size:17px">Add a goal</h2>
+      <div class="field"><span class="lbl" id="kindL">How it’s marked</span><div class="seg" style="--n:2" role="group" aria-labelledby="kindL">
+        ${pick('setKind', 'goal', 'Met or not<small>e.g. Ready for school by 7:45</small>', ui.kind !== 'count')}${pick('setKind', 'count', 'Count it<small>e.g. Tantrums</small>', ui.kind === 'count')}</div></div>
+      <div class="field"><label for="hl">${ui.kind === 'count' ? 'What to count' : 'The goal, with how much counts'}</label><input id="hl" type="text" maxlength="60" autocomplete="off" placeholder="${ui.kind === 'count' ? 'e.g. Tantrums' : 'e.g. Did what I asked the first time, most times'}"></div>
+      ${ui.kind === 'count' ? '<div class="field"><label for="hm">Goal: this many or fewer a day</label><input id="hm" type="number" inputmode="numeric" min="0" max="50" value="1"></div>' : ''}
+      <button class="btn" type="submit">${ic('plus', 18)} Add goal</button></form>` : ''}` + foot('Next');
+  if (p === 3) return head('Your practice') + `
+    <p class="muted">Turn on each skill once it’s been taught. You’ll mark it each evening.</p>
+    <div class="stack">${PSK.map(([k, l, , h]) => `<label class="check"><input type="checkbox" data-act="toggleSkill" data-v="${k}" ${S.skills.includes(k) ? 'checked' : ''}><span><b>${esc(l)}</b><br><span class="hint">${esc(h)}</span></span></label>`).join('')}</div>` + foot('Next');
+  if (p === 4) return head('School report card') + `
+    <label class="check"><input type="checkbox" data-act="toggleSchool" ${sc.on ? 'checked' : ''}><span><b>Use a daily report card with the teacher</b><br><span class="hint">The teacher marks yes or no for each goal, each part of the day, on a printed card. You enter it each evening, and the day’s score sets the reward at home.</span></span></label>
+    ${sc.on ? `<div class="field"><label for="tn">Teacher’s name (printed on the card)</label><input id="tn" type="text" maxlength="60" value="${esc(sc.teacher)}" data-bind="s.school.teacher"></div>
+    <section class="stack" aria-labelledby="stH"><h2 id="stH">Goals at school</h2><p class="hint">Up to 5, each with how much counts: “Follows class rules with 3 or fewer reminders”.</p>
+      ${sc.targets.map((t) => `<div class="sheet listed"><span>${esc(t.label)}</span><button type="button" class="iconbtn" data-act="removeTarget" data-v="${t.id}" aria-label="Remove ${esc(t.label)}" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}
+      ${sc.targets.length < 5 ? `<form class="field" data-form="addTarget"><label for="newT" class="vh">Add a school goal</label><div style="display:flex;gap:8px"><input id="newT" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Finishes work with 2 or fewer reminders" style="flex:1;min-width:0"><button class="btn" type="submit" style="min-height:48px">${ic('plus', 18)} Add</button></div></form>` : ''}</section>
+    <section class="stack" aria-labelledby="prH"><h2 id="prH">Parts of the day the teacher rates</h2>
+      <div class="field"><label for="per">One per line, up to 8</label><textarea id="per" maxlength="200" data-bind="x.periods">${esc(sc.periods.join('\n'))}</textarea><p class="hint">e.g. Morning and Afternoon, or Reading, Math, Recess. One line, “Whole day”, is simplest.</p></div></section>
+    <section class="stack" aria-labelledby="sdH"><h2 id="sdH">School days</h2><div class="row">${[1, 2, 3, 4, 5, 6, 0].map((d) => pick('toggleSchoolDay', d, WEEKDAYS[d].slice(0, 3), sc.days.includes(d), 'chip')).join('')}</div></section>
+    <section class="stack" aria-labelledby="rwH"><h2 id="rwH">Rewards at home</h2><p class="hint">The share of yeses that earns each reward. Start where your child can succeed most days.</p>
+      ${[0, 1].map((i) => { const t = sc.tiers[i] || { min: i ? 60 : 80, label: '' }; return `<div class="row" style="align-items:flex-end"><div class="field" style="width:96px"><label for="tm${i}">At least %</label><input id="tm${i}" type="number" inputmode="numeric" min="1" max="100" value="${t.min}" data-tier="${i}:min"></div><div class="field" style="flex:1;min-width:150px"><label for="tl${i}">${i ? 'Smaller reward' : 'Reward'}</label><input id="tl${i}" type="text" maxlength="40" value="${esc(t.label)}" data-tier="${i}:label" placeholder="${i ? 'e.g. 15 min of tablet' : 'e.g. 30 min of tablet'}"></div></div>`; }).join('')}
+      <p class="hint">If you use Points &amp; Prize Jar, give the points there too.</p></section>
+    <section class="stack" aria-labelledby="ncH"><h2 id="ncH">If the card doesn’t come home</h2><div class="stack">
+      ${pick('setNocard', 'zero', 'It counts as 0%, no reward<small>So a hard day’s card doesn’t get “lost”</small>', sc.nocard === 'zero')}${pick('setNocard', 'skip', 'It isn’t counted<small>Use when the card is often forgotten for other reasons</small>', sc.nocard === 'skip')}</div></section>` : ''}` + foot('Next');
+  return head('Sending the card') + `
+    <p class="muted">The evening before each session, the app gets the week ready. You send it yourself with one tap, the same way the other Clinical Toolbox apps do. The app never sends anything on its own.</p>
+    <div class="field"><span class="lbl" id="shL">Send it by</span><div class="seg" style="--n:3" role="group" aria-labelledby="shL">
+      ${pick('setHow', 'sms', 'Text', st.sendHow === 'sms')}${pick('setHow', 'email', 'Email', st.sendHow === 'email')}${pick('setHow', 'print', 'Print', st.sendHow === 'print')}</div></div>
+    ${st.sendHow === 'print' ? '<p class="hint">You’ll print the week or save it as a PDF and bring or upload it.</p>'
+      : `<div class="field"><label for="sto">${st.sendHow === 'email' ? 'Clinician’s email' : 'Practice’s texting number'}</label>
+      <input id="sto" type="${st.sendHow === 'email' ? 'email' : 'tel'}" maxlength="80" autocomplete="off" value="${esc(st.sendTo)}" data-bind="d.sendTo">
+      <p class="hint">${st.sendHow === 'email' ? 'Regular email isn’t as private as the practice’s texting line. Use it only if you and your clinician have agreed to.' : 'This is the practice’s secure texting line. The text goes from your own Messages app.'}</p></div>`}
+    <div class="field"><label for="rt">Evening reminder time</label><input id="rt" type="time" value="${esc(st.remind)}" data-bind="d.remind">
+      <p class="hint">Web apps can’t reliably remind you on their own, so this adds two repeating reminders to your phone’s calendar: one each evening, and one the evening before your session. They say only “Behavior card”.</p>
+      <button type="button" class="btn sec" data-act="ics">${ic('calendar', 18)} Add reminders to my calendar</button></div>
+    <div class="sheet stack"><h2>Keep it on the Home Screen</h2>
+      <p class="small"><b>iPhone:</b> in Safari, tap Share, then Add to Home Screen. <b>Android:</b> in Chrome, tap the menu, then Install app.</p>
+      <p class="small muted" id="persistNote">${persistText()}</p></div>` + foot('Start the card', 'setupDone');
+};
+let persistState = 'unknown';
+function persistText() {
+  if (persistState === 'yes') return 'This browser has agreed to keep the card unless you clear it yourself.';
+  if (persistState === 'no') return 'This browser hasn’t promised to keep the card yet. Adding it to the Home Screen and using it daily helps. Download a backup now and then.';
+  return 'Checking whether this browser will keep the card…';
+}
+async function askPersist() {
+  try { persistState = navigator.storage && navigator.storage.persist && ((await navigator.storage.persisted()) || (await navigator.storage.persist())) ? 'yes' : 'no'; }
+  catch (e) { persistState = 'no'; }
+  const n = document.getElementById('persistNote'); if (n) n.textContent = persistText();
+}
+
+V.home = () => {
+  const now = Date.now(), start = weekStart(now), tk = dk(now), te = S.days[tk];
+  const due = dueWeek(now);
+  const yk = dk(addDays(midnight(now), -1));
+  const filled = weekDays(start).filter((t) => S.days[dk(t)]).length;
+  const elapsed = weekDays(start).filter((t) => counted(t) || S.days[dk(t)]).length;
+  const pct = schoolPct(te), tier = tierFor(pct);
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">${esc(S.setup.name)}’s card</h1>
+      ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
+      <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
+    <main class="main">
+      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:17px">Time to send the week</h2>
+        <p>The card for ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
+        <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
+      <section class="sheet todaybox" aria-label="Today">
+        <div style="flex:1"><h2>${te ? 'Today is filled in' : 'Fill in today'}</h2><p class="small muted">${te ? 'Saved at ' + esc(fmtTime(te.edited || te.at)) + '.' : esc(fmtDay(now)) + '. About a minute.'}</p>
+        ${!S.days[yk] && fromDk(yk) >= setupDay() && weekDays(start).some((t) => dk(t) === yk) ? `<button class="linkbtn" data-act="openDay" data-v="${yk}">Yesterday isn’t filled in</button>` : ''}</div>
+        <button class="btn ${te ? 'sec small' : ''}" data-act="openDay" data-v="${tk}">${te ? ic('pencil', 18) + ' Edit' : 'Fill in'}</button></section>
+      ${pct != null ? rewardBox(pct, tier, te.s.status === 'nocard') : ''}
+      <section class="stack" aria-labelledby="cH">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="cH">This week</h2><span class="small muted">${filled} of ${elapsed} day${elapsed === 1 ? '' : 's'} filled in</span></div>
+        <p class="small muted">${esc(range(start))}. Tap a day to fill it in.</p>
+        ${S.home.length || S.school.on || S.skills.length ? weekTable(start, { tap: true }) + legend() : '<p class="muted">Add goals in Settings to start the card.</p>'}
+      </section>
+      <div class="row">
+        <button class="btn sec grow" data-act="openWeek" data-v="${dk(start)}">${ic('send', 20)} Send this week</button>
+        ${S.school.on && S.school.targets.length ? `<button class="btn sec grow" data-act="go" data-to="teacher">${ic('school', 20)} Teacher’s card</button>` : ''}
+      </div>
+      <button class="btn sec" data-act="go" data-to="past">${ic('history', 20)} Past weeks</button>
+      <p class="small" style="text-align:center"><a href="guide.html">How Behavior Card works</a></p>
+    </main>`;
+};
+function rewardBox(pct, tier, nocard) {
+  return `<section class="reward" aria-label="Today’s school report card"><span class="pct">${pct}%</span><p>${nocard ? 'No card came home, so it counts as 0%. ' : 'Yes on today’s card. '}${tier ? `Earned: <b>${esc(tier.label)}</b>.` : 'No reward today. Tomorrow is a fresh start.'}</p></section>`;
+}
+
+V.day = () => {
+  const k = ui.day, d = ui.draft, t = fromDk(k), isToday = k === dk(Date.now());
+  const late = !S.days[k] && Date.now() > addDays(t, 1) + 6 * 3600000;
+  const tabs = weekDays(weekStart(Date.now())).concat(weekDays(addDays(weekStart(Date.now()), -7))).filter((x) => x <= Date.now() && (x >= setupDay() || S.days[dk(x)])).sort((a, b) => b - a).slice(0, 8);
+  const sc = S.school, showSchool = sc.on && sc.targets.length;
+  const pct = schoolPct(d), tier = tierFor(pct);
+  const cols = sc.periods.length;
+  return `${bar(fmtDay(t), { meta: S.days[k] ? 'Editing' : '' })}<main class="main">
+    <nav class="daytabs" aria-label="Pick a day">${tabs.map((x) => pick('switchDay', dk(x), `${new Date(x).toLocaleDateString(undefined, { weekday: 'short' })}<small>${new Date(x).getDate()}</small>`, dk(x) === k, '', S.days[dk(x)] ? '' : ' style="border-style:dashed"')).join('')}</nav>
+    <h1 tabindex="-1" class="vh">${esc(S.setup.name)}’s card for ${esc(fmtDay(t))}</h1>
+    ${late ? '<div class="warn small"><b>Filling in an earlier day.</b> That’s fine. The week will show it was filled in later.</div>' : ''}
+    <div class="entry">
+      ${S.home.length ? `<h2>At home ${isToday ? 'today' : 'that day'}</h2>
+        ${S.home.map((h) => h.kind === 'count' ? counter('countH', h.id, h.label, d.h[h.id], `Goal: ${h.max} or fewer`) : yn('setH', h.id, h.label, d.h[h.id], 'Was the goal met?')).join('')}` : ''}
+      ${showSchool ? `<h2 id="scH">School report card</h2>
+        <div class="seg" style="--n:3" role="group" aria-labelledby="scH">${pick('setStatus', 'card', 'Card came home', d.s.status === 'card')}${pick('setStatus', 'nocard', 'No card', d.s.status === 'nocard')}${pick('setStatus', 'noschool', 'No school', d.s.status === 'noschool')}</div>
+        ${d.s.status === 'card' ? `<p class="hint">Copy what the teacher marked: Y or N for each goal, each part of the day. Leave a box blank if the teacher did.</p>
+          <div class="drc" style="grid-template-columns:minmax(0,1.3fr) repeat(${cols},minmax(0,1fr))"><span></span>${sc.periods.map((pp) => `<span class="h">${esc(pp)}</span>`).join('')}
+          ${sc.targets.map((tg) => `<span class="t" id="tg-${tg.id}">${esc(tg.label)}</span>${sc.periods.map((pp, i) => { const v = (d.s.m[tg.id] || [])[i];
+            return `<span class="yn" role="group" aria-label="${esc(tg.label)}, ${esc(pp)}"><button type="button" data-act="mark" data-v="${tg.id}:${i}:1" data-y="1" aria-pressed="${v === 1}" aria-label="Yes">Y</button><button type="button" data-act="mark" data-v="${tg.id}:${i}:0" data-y="0" aria-pressed="${v === 0}" aria-label="No">N</button></span>`; }).join('')}`).join('')}</div>` : ''}
+        ${pct != null ? rewardBox(pct, tier, d.s.status === 'nocard') : ''}
+        ${d.s.status === 'nocard' && sc.nocard === 'skip' ? '<p class="hint">This day isn’t counted, as you and your clinician agreed.</p>' : ''}` : ''}
+      ${skillsOn().length ? `<h2>Your practice ${isToday ? 'today' : 'that day'}</h2>
+        ${skillsOn().map(([kk, l, type, h]) => type === 'yn' ? yn('setP', kk, l, d.p[kk], h) : type === 'min'
+          ? counter('countP', kk, l, d.p[kk], 'Minutes. Most days 5 to 15 is the goal.', 5) : counter('countP', kk, l, d.p[kk], h)).join('')}` : ''}
+      <div class="field"><label for="dn">Note for your clinician (optional)</label><textarea id="dn" maxlength="400" data-bind="d.note" placeholder="e.g. Grandma visited; bedtime was hard">${esc(d.note)}</textarea></div>
+    </div>
+  </main><footer class="foot"><button class="btn grow" data-act="daySave">Save ${esc(new Date(t).toLocaleDateString(undefined, { weekday: 'long' }))}</button></footer>`;
+};
+
+/* The teacher's printed card, Monday to Friday (the school days), one week at a time */
+V.teacher = () => {
+  const sc = S.school, base = midnight(Date.now());
+  const d0 = new Date(base); const toMon = (d0.getDay() + 6) % 7;
+  let mon = addDays(base, -toMon); if (d0.getDay() === 6 || d0.getDay() === 0) mon = addDays(mon, 7);
+  mon = addDays(mon, 7 * ui.tweek);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).filter((t) => sc.days.includes(new Date(t).getDay()));
+  return `${bar('Teacher’s card')}<main class="main">
+    <div class="noprint stack"><h1 tabindex="-1" style="font-size:26px">Print the teacher’s card</h1>
+      <p class="muted small">Print one each week and send it to school. The teacher circles Y or N and initials each day; your child brings it home. Your rewards aren’t printed, so the card stays about school.</p>
+      <div class="seg" style="--n:2">${pick('tweek', '0', 'This school week', ui.tweek === 0)}${pick('tweek', '1', 'Next school week', ui.tweek === 1)}</div></div>
+    <section class="tcard" aria-label="Teacher’s card to print">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px"><h2>${esc(S.setup.name)}’s daily report card</h2><span>${esc(fmtShort(days[0] || mon))} to ${esc(fmtShort(days[days.length - 1] || mon))}${sc.teacher ? ' · ' + esc(sc.teacher) : ''}</span></div>
+      <p style="font-size:13px;margin-bottom:8px">Please circle Y if the goal was met in that part of the day, N if not. Thank you!</p>
+      <table><thead><tr><th class="tg" rowspan="2">Goal</th>${days.map((t) => `<th colspan="${sc.periods.length}">${esc(new Date(t).toLocaleDateString(undefined, { weekday: 'short', month: 'numeric', day: 'numeric' }))}</th>`).join('')}</tr>
+        <tr>${days.map(() => sc.periods.map((pp) => `<th style="font-size:10px;font-weight:400">${esc(pp)}</th>`).join('')).join('')}</tr></thead>
+        <tbody>${sc.targets.map((tg) => `<tr><th class="tg">${esc(tg.label)}</th>${days.map(() => sc.periods.map(() => '<td class="box">Y&nbsp;N</td>').join('')).join('')}</tr>`).join('')}
+        <tr><th class="tg">Teacher’s initials</th>${days.map(() => `<td class="sig" colspan="${sc.periods.length}"></td>`).join('')}</tr>
+        <tr><th class="tg">Comments</th>${days.map(() => `<td class="sig" colspan="${sc.periods.length}" style="height:54px"></td>`).join('')}</tr></tbody></table>
+    </section>
+  </main><footer class="foot"><button class="btn grow" data-act="printTeacher">${ic('printer', 18)} Print or save as PDF</button></footer>`;
+};
+
+/* ---------- The week to send ---------- */
+function weekFacts(start) {
+  const days = weekDays(start).filter((t) => counted(t) || dk(t) in S.days);
+  const keys = days.map(dk);
+  const filled = keys.filter((k) => S.days[k]).length, late = keys.filter((k) => isLate(k, S.days[k])).length;
+  const homeMetCount = S.home.map((h) => { const vals = keys.map((k) => S.days[k] && S.days[k].h[h.id]).filter((v) => v != null); return { h, met: vals.filter((v) => homeMet(h, v)).length, n: vals.length }; });
+  const pcts = keys.map((k) => schoolPct(S.days[k])).filter((p) => p != null);
+  const tiers = new Map(); let none = 0; pcts.forEach((p) => { const t = tierFor(p); if (t) tiers.set(t.label, (tiers.get(t.label) || 0) + 1); else none++; });
+  const nocard = keys.filter((k) => S.days[k] && S.days[k].s.status === 'nocard').length;
+  return { keys, filled, late, total: keys.length, homeMetCount, pcts, avgPct: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null, tiers, none, nocard };
+}
+function weekText(start, short) {
+  const f = weekFacts(start), w = S.weekly[dk(start)] || {}, days = weekDays(start);
+  const L = [`Behavior card${S.setup.clinician ? ' for ' + S.setup.clinician : ''}`, `Child: ${S.setup.name}`, range(start) + ', ' + new Date(start).getFullYear(),
+    `Filled in ${f.filled} of ${f.total} days${f.late ? ` (${f.late} later from memory)` : ''}`];
+  if (w.note) L.push('Before session: ' + w.note);
+  const val = (k, fn) => { const e = S.days[k]; if (!e) return '-'; const v = fn(e); return v == null ? '-' : v; };
+  L.push('', 'Days ' + days.map((t) => wd2(t) + new Date(t).getDate()).join(' ') + ' (- = blank)');
+  if (S.home.length) {
+    L.push('Home goals (Y met, N missed; counts as numbers):');
+    S.home.forEach((h) => { const m = f.homeMetCount.find((x) => x.h === h);
+      L.push(`${homeLabel(h)}: ${days.map((t) => val(dk(t), (e) => { const v = e.h[h.id]; return v == null ? null : h.kind === 'count' ? v : v ? 'Y' : 'N'; })).join(' ')} (met ${m.met} of ${m.n})`); });
+  }
+  if (S.school.on && S.school.targets.length) {
+    L.push(`School report card, % yes: ${days.map((t) => val(dk(t), (e) => e.s.status === 'noschool' ? 'off' : e.s.status === 'nocard' ? 'nocard' : schoolPct(e))).join(' ')}`);
+    if (f.pcts.length) L.push(`  Average ${f.avgPct}%; rewards: ${[...f.tiers].map(([l, n]) => `${l} ${n}`).concat(f.none ? [`none ${f.none}`] : []).join(', ')}${f.nocard ? `; no card ${f.nocard} (${S.school.nocard === 'zero' ? 'counted 0%' : 'not counted'})` : ''}`);
+    if (!short) S.school.targets.forEach((tg) => { const ys = f.keys.reduce((a, k) => { const e = S.days[k]; if (!e || e.s.status !== 'card') return a; (e.s.m[tg.id] || []).forEach((v) => { if (v === 1) a[0]++; else if (v === 0) a[1]++; }); return a; }, [0, 0]);
+      L.push(`  ${tg.label}: yes ${ys[0]} of ${ys[0] + ys[1]}`); });
+  }
+  if (skillsOn().length) {
+    L.push('Parent practice:');
+    skillsOn().forEach(([k, l, type]) => L.push(`${type === 'min' ? 'Special play (min)' : l}: ${days.map((t) => val(dk(t), (e) => { const v = e.p[k]; return v == null ? null : type === 'yn' ? (v ? 'Y' : 'N') : v; })).join(' ')}`));
+  }
+  const notes = f.keys.filter((k) => S.days[k] && S.days[k].note).map((k) => new Date(fromDk(k)).toLocaleDateString(undefined, { weekday: 'short' }) + ': ' + S.days[k].note);
+  if (notes.length) L.push('', 'Notes: ' + notes.join(' / '));
+  L.push('', short ? "Sent from the parent's phone (Clinical Toolbox, Behavior Card)." : 'Sent from Behavior Card, Clinical Toolbox, Perspective Behavioral Health.');
+  return L.join('\n');
+}
+
+V.week = () => {
+  const start = ui.card, k = dk(start), f = weekFacts(start);
+  const w = S.weekly[k] || (S.weekly[k] = { note: '' });
+  const sent = S.sends[k], how = S.setup.sendHow, cur = start === weekStart(Date.now());
+  return `${bar('Send the week', { meta: range(start) })}<main class="main">
+    <h1 tabindex="-1">${esc(S.setup.name)}’s week, ${esc(range(start))}</h1>
+    ${sent ? `<div class="note">Sent ${esc(fmtDay(sent.at))} at ${esc(fmtTime(sent.at))}. You can send it again if something changed.</div>` : ''}
+    ${cur && !sent && Date.now() < addDays(start, 6) ? `<p class="warn small"><b>This week isn’t finished.</b> It runs until ${esc(fmtDay(addDays(start, 6)))}. You’ll be reminded to send it then.</p>` : ''}
+    <section class="sheet stack" aria-labelledby="sumH"><h2 id="sumH">The week</h2>
+      <ul class="list-plain small"><li>Filled in ${f.filled} of ${f.total} days${f.late ? `, ${f.late} of them later` : ''}</li>
+        ${f.homeMetCount.map((m) => `<li>${esc(homeLabel(m.h))}: met on ${m.met} of ${m.n} day${m.n === 1 ? '' : 's'}</li>`).join('')}
+        ${f.pcts.length ? `<li>School report card: average ${f.avgPct}% yes. ${[...f.tiers].map(([l, n]) => `${esc(l)} ${n} day${n === 1 ? '' : 's'}`).concat(f.none ? [`no reward ${f.none} day${f.none === 1 ? '' : 's'}`] : []).join(', ')}${f.nocard ? `. No card ${f.nocard} day${f.nocard === 1 ? '' : 's'}` : ''}</li>` : ''}</ul>
+      ${w.note ? `<p class="small printonly"><b>Before session:</b> ${esc(w.note)}</p>` : ''}</section>
+    ${weekTable(start)}${legend()}
+    ${f.keys.some((kk) => S.days[kk] && S.days[kk].note) ? `<section class="sheet stack" aria-labelledby="ntH"><h2 id="ntH">Notes</h2><ul class="list-plain small">
+      ${f.keys.filter((kk) => S.days[kk] && S.days[kk].note).map((kk) => `<li><b>${esc(fmtDay(fromDk(kk)))}:</b> ${esc(S.days[kk].note)}</li>`).join('')}</ul></section>` : ''}
+    <section class="stack noprint" aria-labelledby="wnH"><h2 id="wnH">Before you send</h2>
+      <div class="field"><label for="wn">Anything you want to talk about first?</label><textarea id="wn" maxlength="500" data-bind="w.note" placeholder="Optional">${esc(w.note)}</textarea></div></section>
+    <p class="small muted printonly">Made ${esc(fmtDate(Date.now()))} in Behavior Card, Clinical Toolbox, Perspective Behavioral Health.</p>
+  </main><footer class="foot" style="flex-wrap:wrap">
+    ${how === 'print' ? `<button class="btn grow" data-act="print">${ic('printer', 18)} Print or save as PDF</button>`
+      : `<button class="btn grow" data-act="sendMsg">${ic(how === 'email' ? 'mail' : 'send', 18)} ${how === 'email' ? 'Email' : 'Text'} the week${S.setup.clinician ? ' to ' + esc(S.setup.clinician) : ''}</button>`}
+    <button class="btn sec" data-act="moreSend" aria-label="Other ways to send">More</button>
+  </footer>`;
+};
+
+V.past = () => {
+  const cur = weekStart(Date.now());
+  const starts = new Set(Object.keys(S.days).map((k) => dk(weekStart(fromDk(k)))));
+  const list = [...starts].map(fromDk).filter((s) => s < cur).sort((a, b) => b - a);
+  return `${bar('Past weeks')}<main class="main"><h1 tabindex="-1">Past weeks</h1>
+    ${list.length ? `<div class="stack">${list.map((s) => { const k = dk(s), f = weekFacts(s), sent = S.sends[k];
+      return `<button type="button" class="pick" data-act="openWeek" data-v="${k}">${esc(range(s))}<small>${f.filled} of ${f.total} days${f.avgPct != null ? ', school ' + f.avgPct + '%' : ''}${sent ? ', sent ' + esc(fmtShort(sent.at)) : ', not sent'}</small></button>`; }).join('')}</div>`
+      : '<p class="muted">Your earlier weeks will be listed here after the first week.</p>'}
+  </main>`;
+};
+
+V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Settings</h1>
+  <section class="stack" aria-labelledby="ecH"><h2 id="ecH">The card</h2>
+    <p class="small muted">Change these with your clinician. Past days keep what you entered.</p>
+    <button class="btn sec" data-act="edit" data-v="1">Name, clinician and session day</button>
+    <button class="btn sec" data-act="edit" data-v="2">Goals at home</button>
+    <button class="btn sec" data-act="edit" data-v="3">Your practice</button>
+    <button class="btn sec" data-act="edit" data-v="4">School report card</button>
+    <button class="btn sec" data-act="edit" data-v="5">Sending and reminders</button></section>
+  <section class="sheet stack" aria-labelledby="lkH"><h2 id="lkH">App lock</h2>
+    <p class="small muted">${S.pin ? 'The app asks for your PIN when it opens, and after 5 minutes away.' : 'Set a 4-digit PIN so the card asks for it when it opens. Useful if your child uses this phone.'}</p>
+    <p class="hint">This hides the card on this phone. It isn’t encryption: someone with technical skill could still read the phone’s browser data.</p>
+    ${S.pin ? '<div class="row"><button class="btn sec small" data-act="pinSet">Change PIN</button><button class="btn sec small" data-act="pinOff">Turn off</button></div>' : '<button class="btn" data-act="pinSet">Set a PIN</button>'}</section>
+  <section class="sheet stack" aria-labelledby="dtH"><h2 id="dtH">Your data</h2>
+    <p class="small muted">Everything is stored only in this phone’s browser. A backup file lets you move the card to a new phone or restore it if the data is cleared. The backup isn’t locked, so keep it somewhere private.</p>
+    <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
+    <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
+    <p class="small muted" id="persistNote">${persistText()}</p></section>
+  <a class="btn sec" href="guide.html">How Behavior Card works</a>
+  <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete the card and all its data</button>
+  <p class="hint">Behavior Card is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account and sends nothing by itself.</p>
+</main>`;
+
+V.unlock = () => `<main class="main" style="align-items:center;text-align:center;padding-top:calc(env(safe-area-inset-top) + 48px)">
+  <div style="color:var(--blue)">${ic('lock', 40)}</div><h1 tabindex="-1">Enter your PIN</h1>
+  <form class="stack" data-form="unlock" style="width:100%;align-items:center"><label for="pinIn" class="vh">PIN</label>
+    <div class="pinrow" style="width:100%;display:flex;justify-content:center"><input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+    <p class="small muted" id="pinMsg" role="alert">${S.pin && S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : ''}</p>
+    <button class="btn" type="submit" style="min-width:200px">Unlock</button></form>
+  <button class="linkbtn" data-act="pinForgot">Forgot PIN</button></main>`;
+
+/* ---------- Render ---------- */
+let lastView = null;
+function render() {
+  let v = V[ui.view] ? ui.view : 'home';
+  if (ui.locked) v = 'unlock';
+  else if (!S.setup && v !== 'setup') v = 'setup';
+  app.innerHTML = V[v]();
+  if (v !== lastView) {
+    window.scrollTo(0, 0);
+    const pinIn = document.getElementById('pinIn'), h = app.querySelector('h1');
+    if (pinIn) pinIn.focus();
+    else if (h && lastView !== null) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    lastView = v;
+  } else if (ui.refocus) {
+    const el = app.querySelector(`[data-act="${CSS.escape(ui.refocus[0])}"][data-v="${CSS.escape(ui.refocus[1])}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+  ui.refocus = null;
+  if ((v === 'setup' && ui.part === 5) || v === 'settings') askPersist();
+}
+function go(view, opts = {}) {
+  ui.view = view; ui.part = opts.part || 0; ui.draft = opts.draft || null;
+  if (view !== 'setup') ui.editing = false;
+  render();
+}
+
+/* ---------- Bindings: inputs update data without re-rendering ---------- */
+function setPath(path, val) {
+  const [root, ...rest] = path.split('.');
+  if (root === 'x') { S.school.periods = String(val).split('\n').map((p) => p.trim().slice(0, 24)).filter(Boolean).slice(0, 8); return saveSoon(); }
+  let o = root === 'd' ? ui.draft : root === 'w' ? S.weekly[dk(ui.card)] : S;
+  for (let i = 0; i < rest.length - 1; i++) o = o[rest[i]];
+  o[rest[rest.length - 1]] = val;
+  if (root !== 'd') saveSoon();
+}
+app.addEventListener('input', (e) => {
+  const el = e.target, b = el.dataset.bind;
+  if (el.dataset.tier) { const [i, f] = el.dataset.tier.split(':'); const t = S.school.tiers[+i] || (S.school.tiers[+i] = { min: +i ? 60 : 80, label: '' }); t[f] = f === 'min' ? num(el.value, 1, 100, t.min) : el.value.slice(0, 40); return saveSoon(); }
+  if (!b || el.tagName === 'SELECT') return;
+  setPath(b, el.type === 'checkbox' ? el.checked : el.value);
+});
+app.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.tagName === 'SELECT' && el.dataset.bind) setPath(el.dataset.bind, el.dataset.num ? +el.value : el.value);
+  if (el.dataset.act === 'restore') restore(el);
+  else if (el.type === 'checkbox' && el.dataset.act) act(el.dataset.act, el.dataset.v, el);
+});
+app.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target.dataset.form;
+  if (f === 'addHome') {
+    const inp = document.getElementById('hl'), t = inp.value.trim();
+    if (!t) { inp.focus(); return toast('Describe the goal first.'); }
+    const kind = ui.kind === 'count' ? 'count' : 'goal';
+    S.home.push({ id: uid(), label: t, kind, max: kind === 'count' ? num(document.getElementById('hm').value, 0, 50, 1) : 0 }); save(); render();
+    const n = document.getElementById('hl'); if (n) n.focus();
+  }
+  if (f === 'addTarget') {
+    const inp = document.getElementById('newT'), t = inp.value.trim();
+    if (!t) { inp.focus(); return; }
+    if (S.school.targets.length >= 5) return;
+    S.school.targets.push({ id: uid(), label: t }); save(); render();
+    const n = document.getElementById('newT'); if (n) n.focus();
+  }
+  if (f === 'unlock') await tryUnlock(document.getElementById('pinIn').value);
+});
+app.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT' || b.disabled) return;
+  ui.refocus = [b.dataset.act, b.dataset.v || ''];
+  act(b.dataset.act, b.dataset.v, b);
+});
+
+/* ---------- Actions ---------- */
+function blankDay(k) {
+  const e = S.days[k];
+  return e ? JSON.parse(JSON.stringify(e)) : { at: 0, edited: 0, h: {}, p: {}, s: { status: null, m: {} }, note: '' };
+}
+const kv = (v) => { const i = v.lastIndexOf(':'); return [v.slice(0, i), +v.slice(i + 1)]; };
+async function act(a, v, el) {
+  const d = ui.draft;
+  switch (a) {
+    case 'go': { const to = el.dataset.to; if (to === 'setupBack') return act('setupBack'); if (ui.view === 'day' && !(await leaveDay())) return; if (to === 'teacher') ui.tweek = 0; return go(to); }
+    case 'setupNext':
+      if (ui.part === 1 && !d.name.trim()) { toast('Add your child’s first name or nickname to continue.'); document.getElementById('nm').focus(); return; }
+      if (ui.part === 4 && !schoolOk()) return;
+      ui.part++; return render();
+    case 'setupBack': ui.part = Math.max(0, ui.part - 1); return render();
+    case 'setHow': if (d.sendHow !== v) { d.sendHow = v; d.sendTo = v === 'sms' ? PRACTICE_SMS : v === 'email' ? '' : d.sendTo; } return render();
+    case 'setKind': ui.kind = v; { const keep = document.getElementById('hl'); const txt = keep ? keep.value : ''; render(); const n = document.getElementById('hl'); if (n) n.value = txt; } return;
+    case 'removeHome': case 'removeTarget': {
+      const list = a === 'removeHome' ? S.home : S.school.targets, item = list.find((x) => x.id === v); if (!item) return;
+      const n = Object.values(S.days).filter((e) => a === 'removeHome' ? e.h[v] != null : e.s.m[v]).length;
+      if (n && !(await ask({ title: `Remove “${item.label}”?`, body: `It’s filled in on ${n} day${n > 1 ? 's' : ''}. Those entries will be removed from past weeks too.`, ok: 'Remove', danger: true }))) return;
+      if (a === 'removeHome') { S.home = S.home.filter((x) => x.id !== v); Object.values(S.days).forEach((e) => delete e.h[v]); }
+      else { S.school.targets = S.school.targets.filter((x) => x.id !== v); Object.values(S.days).forEach((e) => delete e.s.m[v]); }
+      save(); return render();
+    }
+    case 'toggleSkill': S.skills = S.skills.includes(v) ? S.skills.filter((x) => x !== v) : [...S.skills, v]; save(); return;
+    case 'toggleSchool': S.school.on = !!el.checked; save(); return render();
+    case 'toggleSchoolDay': { const n = +v; S.school.days = S.school.days.includes(n) ? S.school.days.filter((x) => x !== n) : [...S.school.days, n].sort(); save(); return render(); }
+    case 'setNocard': S.school.nocard = v; save(); return render();
+    case 'setupDone': case 'editDone': {
+      if (!d.name.trim()) { ui.part = 1; render(); return toast('Add your child’s first name or nickname.'); }
+      if (!schoolOk()) return;
+      d.sendTo = cleanAddr(d.sendTo);
+      if (d.sendHow !== 'print' && !addrOk(d.sendHow, d.sendTo)) { if (ui.part !== 5) { ui.part = 5; render(); } const i = document.getElementById('sto'); if (i) i.focus(); return toast(d.sendHow === 'email' ? 'Check the email address.' : 'Check the texting number: 10 digits.'); }
+      S.setup = { name: d.name.trim(), clinician: d.clinician.trim(), sessionDay: +d.sessionDay, sendHow: d.sendHow, sendTo: d.sendTo, remind: d.remind || '19:30', created: S.setup ? S.setup.created : Date.now() };
+      S = clean(S); save(); toast(a === 'editDone' ? 'Saved' : 'The card is ready'); return go(a === 'editDone' ? 'settings' : 'home');
+    }
+    case 'edit': ui.editing = true; ui.view = 'setup'; ui.part = +v; ui.draft = null; return render();
+    case 'ics': return ics(d || S.setup);
+    case 'openDay': case 'switchDay': {
+      if (a === 'switchDay' && !(await leaveDay())) return;
+      ui.day = v; ui.view = 'day'; ui.draft = blankDay(v); ui.draft.orig = JSON.stringify(pickDay(ui.draft)); return render();
+    }
+    case 'setH': { const [k, n] = kv(v); const val = n === 1; if (d.h[k] === val) delete d.h[k]; else d.h[k] = val; return render(); }
+    case 'countH': { const [k, n] = kv(v); d.h[k] = d.h[k] == null ? Math.max(0, n) : clamp(d.h[k] + n, 0, 99); return render(); }
+    case 'setP': { const [k, n] = kv(v); const val = n === 1; if (d.p[k] === val) delete d.p[k]; else d.p[k] = val; return render(); }
+    case 'countP': { const [k, n] = kv(v); d.p[k] = d.p[k] == null ? Math.max(0, n) : clamp(d.p[k] + n, 0, k === 'play' ? 240 : 50); return render(); }
+    case 'setStatus': d.s.status = d.s.status === v ? null : v; return render();
+    case 'mark': { const [id, i, y] = v.split(':'); const arr = d.s.m[id] || (d.s.m[id] = []); while (arr.length < S.school.periods.length) arr.push(null); arr[+i] = arr[+i] === +y ? null : +y; return render(); }
+    case 'daySave': return daySave();
+    case 'tweek': ui.tweek = +v; return render();
+    case 'printTeacher': window.print(); return;
+    case 'openWeek': ui.card = fromDk(v); ui.view = 'week'; ui.draft = null; return render();
+    case 'sendMsg': return sendMsg();
+    case 'print': render(); window.print(); return afterManualSend('print');
+    case 'moreSend': return moreSend();
+    case 'backup': return backup();
+    case 'wipe': return wipe();
+    case 'lockNow': ui.locked = true; return render();
+    case 'pinSet': return pinSet();
+    case 'pinOff': if (await ask({ title: 'Turn off the app lock?', body: 'The card will open without a PIN.', ok: 'Turn off' })) { S.pin = null; save(); render(); toast('App lock off'); } return;
+    case 'pinForgot': return pinForgot();
+  }
+}
+function schoolOk() {
+  const sc = S.school; if (!sc.on) return true;
+  if (!sc.targets.length) { if (ui.part !== 4) { ui.part = 4; render(); } toast('Add at least one school goal, or turn the report card off.'); return false; }
+  sc.tiers = sc.tiers.filter((t) => t && t.label.trim()).map((t) => ({ min: clamp(+t.min || 50, 1, 100), label: t.label.trim() })).sort((a, b) => b.min - a.min);
+  if (!sc.tiers.length) { if (ui.part !== 4) { ui.part = 4; render(); } toast('Name at least one reward.'); return false; }
+  save(); return true;
+}
+const pickDay = (d) => ({ h: d.h, p: d.p, s: d.s, note: (d.note || '').trim() });
+async function leaveDay() {
+  if (ui.view !== 'day' || !ui.draft) return true;
+  if (JSON.stringify(pickDay(ui.draft)) === ui.draft.orig) return true;
+  return !!(await ask({ title: 'Leave without saving?', body: 'What you entered for this day won’t be kept.', ok: 'Leave without saving', danger: true }));
+}
+function daySave() {
+  const d = ui.draft, k = ui.day, prev = S.days[k], now = Date.now();
+  if (d.s.status === 'card' && schoolPct(d) == null) { toast('Mark at least one Y or N from the card, or choose No card.'); return; }
+  S.days[k] = Object.assign({ at: prev ? prev.at : now }, pickDay(d), { edited: now });
+  save();
+  const p = schoolPct(S.days[k]), t = tierFor(p);
+  toast(p != null ? `${fmtDay(fromDk(k))} saved. ${t ? 'Earned: ' + t.label : 'No reward today'}` : fmtDay(fromDk(k)) + ' saved'); go('home');
+}
+
+/* ---------- Sending ---------- */
+function markSent(how) { S.sends[dk(ui.card)] = { at: Date.now(), how }; save(); }
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function msgLink() {
+  const to = S.setup.sendTo, subject = 'Behavior card: ' + S.setup.name + ', ' + range(ui.card);
+  if (S.setup.sendHow === 'email') return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(weekText(ui.card, false))}`;
+  return `sms:${to.replace(/[\s().\-]/g, '')}${isIOS() ? '&' : '?'}body=${encodeURIComponent(weekText(ui.card, true))}`;
+}
+async function sendMsg() {
+  if (!addrOk(S.setup.sendHow, S.setup.sendTo)) { toast(S.setup.sendHow === 'email' ? 'Check the clinician’s email in Settings.' : 'Check the practice’s texting number in Settings.'); ui.editing = true; ui.view = 'setup'; ui.part = 5; ui.draft = null; return render(); }
+  const a = document.createElement('a'); a.href = msgLink(); a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+  await new Promise((r) => setTimeout(r, 900));
+  return afterManualSend(S.setup.sendHow);
+}
+async function afterManualSend(how) {
+  if (S.sends[dk(ui.card)]) return;
+  const app_ = how === 'email' ? 'Mail' : how === 'sms' ? 'Messages' : '';
+  const body = how === 'print' ? 'Tap <b>Yes</b> once it’s printed or uploaded, so the reminder stops for this week.'
+    : app_ ? `Tap <b>Yes</b> once you’ve sent the ${how === 'email' ? 'email' : 'text'}. If ${app_} didn’t open, or you didn’t send it, tap <b>Not yet</b> and try again.` : 'Tap <b>Yes</b> once you’ve sent it, so the reminder stops for this week.';
+  if (await ask({ title: 'Did it send?', body, ok: 'Yes, it sent', cancel: 'Not yet' })) { markSent(how); render(); toast('Week marked as sent'); }
+}
+async function moreSend() {
+  dlg.innerHTML = `<form method="dialog" class="stack"><h2 id="dlgTitle">Other ways to send</h2>
+    <button type="button" class="btn sec" data-more="copy">Copy the week as text</button>
+    <button type="button" class="btn sec" data-more="print">${ic('printer', 18)} Print or save as PDF</button>
+    ${navigator.share ? `<button type="button" class="btn sec" data-more="share">${ic('send', 18)} Share menu</button>` : ''}
+    <button type="button" class="btn sec" data-more="mark">Mark as sent</button>
+    <button type="button" class="linkbtn" data-more="close">Close</button></form>`;
+  dlg.showModal();
+  const choice = await new Promise((res) => { dlg.onclick = (e) => { const b = e.target.closest('[data-more]'); if (b) { e.preventDefault(); res(b.dataset.more); } }; dlg.oncancel = () => res('close'); });
+  dlg.onclick = null; dlg.oncancel = null; dlg.close();
+  if (choice === 'copy') {
+    try { await navigator.clipboard.writeText(weekText(ui.card, false)); toast('Copied. Paste it into your portal message.'); setTimeout(() => afterManualSend('copy'), 600); }
+    catch (e) { toast('This browser didn’t allow copying. Try Print or save as PDF.'); }
+  }
+  if (choice === 'print') { render(); window.print(); afterManualSend('print'); }
+  if (choice === 'share') { try { await navigator.share({ title: 'Behavior card, ' + range(ui.card), text: weekText(ui.card, false) }); markSent('share'); render(); toast('Week sent'); } catch (e) { /* closed */ } }
+  if (choice === 'mark') { markSent('other'); render(); toast('Week marked as sent'); }
+}
+
+/* Calendar reminders: a .ics file with two repeating events. Titles carry no detail about the child. */
+function ics(st) {
+  const [hh, mm] = (st.remind || '19:30').split(':').map(Number);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const at = (t, h, m) => { const d = new Date(t); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(h) + pad(m) + '00'; };
+  const today = midnight(Date.now()), sDay = (+st.sessionDay + 6) % 7;
+  const firstSend = addDays(today, (sDay - new Date(today).getDay() + 7) % 7);
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const ev = (id, start, rule, summary) => ['BEGIN:VEVENT', 'UID:' + id + '-' + uid() + '@pbh-behavior-card', 'DTSTAMP:' + stamp, 'DTSTART:' + start, 'DURATION:PT5M', 'RRULE:' + rule, 'SUMMARY:' + summary,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + summary, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Perspective Behavioral Health//Behavior Card//EN', 'CALSCALE:GREGORIAN',
+    ...ev('daily', at(today, hh, mm), 'FREQ=DAILY', 'Behavior card'),
+    ...ev('weekly', at(firstSend, 18, 0), 'FREQ=WEEKLY;BYDAY=' + BY[sDay], 'Behavior card: send it'),
+    'END:VCALENDAR'];
+  download(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'behavior-card-reminders.ics');
+  toast('Open the file to add the reminders to your calendar');
+}
+
+/* ---------- Data ---------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function backup() {
+  const copy = JSON.parse(JSON.stringify(S)); copy.pin = null;
+  download(new Blob([JSON.stringify({ app: 'pbh-behavior', exported: new Date().toISOString(), data: copy }, null, 1)], { type: 'application/json' }), 'behavior-card-backup-' + dk(Date.now()) + '.json');
+  toast('Backup downloaded');
+}
+function restore(input) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    input.value = '';
+    let data; try { const j = JSON.parse(reader.result); data = j && j.app === 'pbh-behavior' ? j.data : null; } catch (e) { data = null; }
+    if (!(data && data.v === 1 && data.setup && typeof data.days === 'object')) { toast('That file isn’t a Behavior Card backup.'); return; }
+    if (!(await ask({ title: 'Replace what’s on this phone?', body: 'This phone’s card will be replaced by the backup for ' + esc(str(data.setup.name, 30)) + '.', ok: 'Replace with backup', danger: true }))) return;
+    const pin = S.pin; S = clean(data); S.pin = pin; save(); toast('Backup restored'); go('home');
+  };
+  reader.readAsText(file);
+}
+async function wipe() {
+  if (!(await ask({ title: 'Delete the card?', body: 'Every day and every sent record will be deleted from this phone. This can’t be undone. Download a backup first if you might need it.', ok: 'Delete everything', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+
+/* ---------- App lock ---------- */
+async function hashPin(pin, salt) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function pinSet() {
+  if (!window.crypto || !crypto.subtle) { toast('This browser can’t set a PIN. Open the app from its web address or Home Screen icon.'); return; }
+  const p1 = await ask({ title: S.pin ? 'New PIN' : 'Set a PIN', body: '4 digits that others couldn’t guess.', ok: 'Next', input: { label: 'PIN', type: 'password', mode: 'numeric', max: 4 } });
+  if (p1 == null) return;
+  if (!/^\d{4}$/.test(p1)) { toast('Use exactly 4 digits.'); return; }
+  const p2 = await ask({ title: 'Type it again', ok: 'Save PIN', input: { label: 'PIN again', type: 'password', mode: 'numeric', max: 4 } });
+  if (p2 == null) return;
+  if (p1 !== p2) { toast('The PINs didn’t match. Try again.'); return; }
+  const salt = uid(); S.pin = { salt, hash: await hashPin(p1, salt), fails: 0, lockUntil: 0 }; save(); render(); toast('PIN saved');
+}
+async function tryUnlock(pin) {
+  const msg = document.getElementById('pinMsg');
+  if (!S.pin) { ui.locked = false; return render(); }
+  if (S.pin.lockUntil > Date.now()) { msg.textContent = 'Too many tries. Wait a minute and try again.'; return; }
+  if ((await hashPin(pin, S.pin.salt)) !== S.pin.hash) {
+    S.pin.fails++; if (S.pin.fails >= 5) { S.pin.fails = 0; S.pin.lockUntil = Date.now() + 60000; }
+    save(); msg.textContent = S.pin.lockUntil > Date.now() ? 'Too many tries. Wait a minute and try again.' : 'That PIN didn’t match.';
+    const i = document.getElementById('pinIn'); i.value = ''; i.focus(); return;
+  }
+  S.pin.fails = 0; save(); ui.locked = false; lastView = null; render();
+}
+async function pinForgot() {
+  if (!(await ask({ title: 'Forgot your PIN?', body: 'The PIN protects the whole card, so the only way back in is to delete it and set it up again. Restoring a backup brings your days back.', ok: 'Delete the card', danger: true }))) return;
+  localStorage.removeItem(KEY); S = blank(); ui.locked = false; lastView = null; go('setup');
+}
+document.addEventListener('visibilitychange', () => {
+  if (!S.pin) return;
+  if (document.hidden) ui.hiddenAt = Date.now();
+  else if (ui.hiddenAt && Date.now() - ui.hiddenAt > LOCK_AFTER_MS) { ui.locked = true; render(); }
+});
+
+/* ---------- Start ---------- */
+if (!S.setup) ui.view = 'setup';
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
