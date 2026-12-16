@@ -17,9 +17,9 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; }
-  button, input, select, textarea { font: inherit; color: inherit; }
+  button, input { font: inherit; color: inherit; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  /* ---------- app layout ---------- */
   .app { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; min-height: 100vh; }
   .panel { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 22px 40px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
   .brand { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
@@ -30,8 +30,8 @@
   .step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; margin-right: 8px; vertical-align: 2px; }
   label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 5px; }
   .hint { font-size: 13px; color: var(--muted); margin: 4px 0 0; font-weight: 400; }
-  input[type=text], select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
-  input[type=text]:focus, select:focus, button:focus-visible, input[type=range]:focus-visible, input[type=checkbox]:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+  input[type=text] { width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  input[type=text]:focus, button:focus-visible, input[type=range]:focus-visible, input[type=checkbox]:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
   .row { display: flex; gap: 8px; align-items: center; }
   .row > input[type=text] { flex: 1; }
   .icon-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; width: 42px; height: 42px; cursor: pointer; font-size: 18px; flex: none; }
@@ -39,21 +39,20 @@
   .text-btn { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 8px 0; cursor: pointer; }
   .text-btn:disabled { color: var(--muted); cursor: default; }
   .behaviors .row + .row { margin-top: 8px; }
+  .behaviors > .hint:first-of-type { margin-top: -4px; }
 
   .prizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .prize { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px 6px; cursor: pointer; text-align: center; font-size: 11.5px; line-height: 1.2; min-height: 74px; }
   .prize .e { font-family: var(--emoji); font-size: 26px; display: block; margin-bottom: 3px; }
   .prize[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .upload { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-  .upload label.file { display: inline-block; margin: 0; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
-  .upload label.file:hover { border-color: var(--accent); }
+  .upload .file { display: inline-block; margin: 0; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 14px; background: #fff; }
+  .upload .file:hover { border-color: var(--accent); }
   .upload input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .upload button.file { display: inline-block; border: 1.5px dashed var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 14px; background: #fff; }
-  .upload button.file:hover { border-color: var(--accent); }
   .pastebox { margin-top: 10px; min-height: 46px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 12px; font-size: 14px; color: var(--muted); overflow: hidden; white-space: nowrap; }
   .pastebox:empty::before { content: 'Tap here, then Paste'; color: var(--muted); }
   .pastebox:focus { outline: 3px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
-  #picMsg { color: var(--ink); font-weight: 700; min-height: 0; }
+  #picMsg { color: var(--ink); font-weight: 700; }
   #picMsg:empty { display: none; }
   body.dropping .stage { outline: 4px dashed var(--accent); outline-offset: -14px; }
   .upload input[type=file]:focus-visible + label.file { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -79,8 +78,8 @@
   .stage { padding: 28px; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
   .sheet-wrap { transform-origin: top center; }
 
-  /* ---------- the handout (8.5 x 11 in) ---------- */
-  .sheet { --t: #1F5F8B; --t-soft: #E3EEF6; width: 8.5in; height: 11in; background: #fff; box-shadow: 0 1px 2px rgba(27,36,48,.12), 0 8px 28px rgba(27,36,48,.10); padding: 0.5in 0.55in 0.45in; display: flex; flex-direction: column; color: #1B2430; }
+  /* The handout: one US Letter page. */
+  .sheet { --t: #1F5F8B; width: 8.5in; height: 11in; background: #fff; box-shadow: 0 1px 2px rgba(27,36,48,.12), 0 8px 28px rgba(27,36,48,.10); padding: 0.5in 0.55in 0.45in; display: flex; flex-direction: column; color: #1B2430; }
   .sheet h2 { font-size: 40px; line-height: 1.05; margin: 0; font-weight: 800; color: var(--t); letter-spacing: -0.01em; text-align: center; }
   .sheet .earn { text-align: center; margin: 10px auto 0; max-width: 6.6in; font-size: 19px; }
   .sheet .earn ul { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
@@ -124,7 +123,7 @@
 <body>
 <div class="app">
   <form class="panel" id="form" onsubmit="return false" aria-label="Chart settings">
-    <p class="brand">Perspective Behavioral Health · Clinical Toolbox</p>
+    <p class="brand">Perspective Behavioral Health</p>
     <h1>Dot-to-Dot Reward Chart</h1>
     <p class="lede">Build a chart with your child’s prize in the middle. Each time they do the target behavior, they fill in the next dot. When every dot is filled, they earn the prize.</p>
 
@@ -137,7 +136,7 @@
 
     <fieldset class="behaviors">
       <legend><span class="step">2</span>What earns a dot</legend>
-      <p class="hint" style="margin-top:-4px">One to three behaviors. Say what your child <em>will</em> do, in words they understand.</p>
+      <p class="hint">One to three behaviors. Say what your child <em>will</em> do, in words they understand.</p>
       <div id="behaviorList"></div>
       <button type="button" class="text-btn" id="addBehavior">+ Add another behavior</button>
       <datalist id="behaviorIdeas">
@@ -167,7 +166,7 @@
         <button type="button" class="text-btn" id="clearPhoto" hidden>Remove picture</button>
       </div>
       <div class="pastebox" id="pasteBox" contenteditable="true" role="textbox" aria-label="Paste a picture here" spellcheck="false"></div>
-      <p class="hint">Copy a picture from a website, a photo or a screenshot, then press Ctrl+V (Cmd+V on a Mac) anywhere on this page. On a phone, press and hold the box above and choose Paste. You can also drag a picture onto the page. Pictures stay on this device.</p>
+      <p class="hint">Copy a picture, then press Ctrl+V (Cmd+V on a Mac), or drag one onto the page. On a phone, press and hold the box above and choose Paste. Pictures stay on this device.</p>
       <p class="hint" id="picMsg" role="status" aria-live="polite"></p>
     </fieldset>
 
@@ -244,10 +243,12 @@
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* ---------- geometry ----------
-     Every outline runs clockwise from the top, in a box of about -1..1.
-     Dots are spread along it; then the picture is fitted into whatever room the
-     dots and the lines between them leave, so the track never crosses it. */
+  // Every outline runs clockwise from the top, in a box of about -1..1. Dots are spread
+  // along it, then the picture is fitted into the room the dots and the lines between
+  // them leave, so the track never crosses it.
+  function shapeInfo() { return SHAPES.filter(function (x) { return x.id === S.shape; })[0]; }
+  function prizeEmoji() { return PRIZES[S.prize].e; }
+  function extent(pts) { return pts.reduce(function (m, p) { return Math.max(m, Math.abs(p[0]), Math.abs(p[1])); }, 0); }
   function polygonPoints(verts, n) {
     var m = verts.length, out = [], i, k;
     if (n < m) return resample(densify(verts, 40), n);
@@ -302,7 +303,7 @@
     var i, v;
     switch (shape) {
       case 'oval': return resample(polar(function () { return 1; }, 1, 0.74), n);
-      case 'square': v = [[0, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]; return n >= 5 ? polygonPoints(v, n) : resample(densify(v, 40), n);
+      case 'square': return polygonPoints([[0, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]], n);
       case 'diamond': return polygonPoints([[0, -1], [1, 0], [0, 1], [-1, 0]], n);
       case 'star':
         v = [];
@@ -318,7 +319,7 @@
         v = [];
         for (i = 0; i < 720; i++) {
           var t = 2 * Math.PI * i / 720;
-          v.push([16 * Math.pow(Math.sin(t), 3) / 16, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 14.5]);
+          v.push([Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 14.5]);
         }
         return resample(v, n);
       case 'surprise':
@@ -326,6 +327,7 @@
         for (i = 2; i <= 5; i++) waves.push([i, 0.03 + R() * 0.08, R() * 2 * Math.PI]);
         var sx = 0.85 + R() * 0.3;
         return resample(polar(function (a) { return waves.reduce(function (r, w) { return r + w[1] * Math.cos(w[0] * a + w[2]); }, 1); }, sx, 2 - sx), n);
+      case 'circle':
       default: return resample(polar(function () { return 1; }), n);
     }
   }
@@ -378,29 +380,26 @@
     var unit = shapeDots(S.shape, n, S.seed);
     var dotR = n <= 8 ? 40 : n <= 14 ? 34 : n <= 20 ? 28 : 23;
     var fs = Math.max(30, dotR * 1.05);
-    var ext = unit.reduce(function (m, p) { return Math.max(m, Math.abs(p[0]), Math.abs(p[1])); }, 0) || 1;
+    var ext = extent(unit);
     var pts = unit.map(function (p) { return [p[0] / ext * 420, p[1] / ext * 420]; });
     var spot = bestSpot(pts, dotR);
     var gap = 26; // clear space between the picture's edge and the nearest dot or line
-    var pr = Math.max(40, Math.min(300, spot.r - gap));
+    var pr = Math.max(0, Math.min(300, spot.r - gap));
     return { pts: pts, dotR: dotR, fs: fs, cx: spot.x, cy: spot.y, pr: pr };
   }
 
-  /* ---------- the dot art (SVG) ---------- */
   function art() {
     var th = theme(), n = S.dots, L = layout(n), pts = L.pts, dotR = L.dotR, fs = L.fs, cx = L.cx, cy = L.cy, pr = L.pr;
     var o = [], box = [Infinity, Infinity, -Infinity, -Infinity];
     function grow(x, y, w, h) { box[0] = Math.min(box[0], x - w / 2); box[1] = Math.min(box[1], y - h / 2); box[2] = Math.max(box[2], x + w / 2); box[3] = Math.max(box[3], y + h / 2); }
-    var shapeName = (SHAPES.filter(function (x) { return x.id === S.shape; })[0] || SHAPES[0]).name.toLowerCase();
-    // the prize in the middle
+    var shapeName = shapeInfo().name.toLowerCase();
     o.push('<defs><clipPath id="pc"><circle cx="' + cx + '" cy="' + cy + '" r="' + (pr - 10) + '"/></clipPath></defs>');
     o.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + pr + '" fill="' + th.soft + '" stroke="' + th.t + '" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>');
     if (S.photo) {
       o.push('<image href="' + S.photo + '" x="' + (cx - pr + 10) + '" y="' + (cy - pr + 10) + '" width="' + (2 * pr - 20) + '" height="' + (2 * pr - 20) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc)"/>');
     } else {
-      o.push('<text x="' + cx + '" y="' + (cy + pr * 0.06) + '" font-size="' + (pr * 0.95) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:' + "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" + '">' + esc(PRIZES[S.prize] ? PRIZES[S.prize].e : '⭐') + '</text>');
+      o.push('<text x="' + cx + '" y="' + (cy + pr * 0.06) + '" font-size="' + (pr * 0.95) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:' + "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" + '">' + esc(prizeEmoji()) + '</text>');
     }
-    // dots, with numbers and the start flag on the outside of the track
     pts.forEach(function (p, i) {
       var x = p[0], y = p[1], prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
       var tx = next[0] - prev[0], ty = next[1] - prev[1], tl = Math.hypot(tx, ty) || 1;
@@ -426,16 +425,15 @@
 
   function theme() { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === S.theme) return THEMES[i]; return THEMES[0]; }
 
-  /* ---------- the handout ---------- */
   function sheet() {
-    var th = theme(), name = S.name.trim(), bs = S.behaviors.map(function (b) { return b.trim(); }).filter(Boolean);
+    var name = S.name.trim(), bs = S.behaviors.map(function (b) { return b.trim(); }).filter(Boolean);
     var prize = S.prizeLabel.trim() || 'a prize';
     var title = name ? esc(name) + '’s Dot-to-Dot' : 'My Dot-to-Dot';
     var earn;
     if (!bs.length) earn = '<p class="earn">I fill in a dot each time I do my goal.</p>';
     else if (bs.length === 1) earn = '<div class="earn">I fill in a dot each time I:<ul><li>' + esc(bs[0]) + '</li></ul></div>';
     else earn = '<div class="earn">I fill in a dot each time I:<ul>' + bs.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>';
-    var pic = S.photo ? '<img src="' + S.photo + '" alt="">' : '<span class="e" aria-hidden="true">' + esc(PRIZES[S.prize] ? PRIZES[S.prize].e : '⭐') + '</span>';
+    var pic = S.photo ? '<img src="' + S.photo + '" alt="">' : '<span class="e" aria-hidden="true">' + esc(prizeEmoji()) + '</span>';
     var tips = !S.tips ? '' :
       '<div class="tips"><h3>For parents</h3><ol>' +
       '<li><b>Give the dot right away,</b> with praise that says what your child did: “You put your shoes away the first time I asked. Fill in a dot!”</li>' +
@@ -455,7 +453,6 @@
   function render() {
     var el = $('sheet'), th = theme();
     el.style.setProperty('--t', th.t);
-    el.style.setProperty('--t-soft', th.soft);
     el.innerHTML = sheet();
     fit();
   }
@@ -467,11 +464,10 @@
     wrap.style.height = (11 * 96 * s) + 'px';
   }
 
-  /* ---------- form ---------- */
   function drawBehaviors() {
     var list = $('behaviorList');
     list.innerHTML = S.behaviors.map(function (b, i) {
-      return '<div class="row"><label class="sr" for="b' + i + '" style="position:absolute;left:-9999px">Behavior ' + (i + 1) + '</label>' +
+      return '<div class="row"><label class="sr-only" for="b' + i + '">Behavior ' + (i + 1) + '</label>' +
         '<input type="text" id="b' + i + '" data-b="' + i + '" list="behaviorIdeas" maxlength="48" value="' + esc(b) + '" placeholder="' + (i ? 'Another behavior' : 'Follow directions the first time') + '">' +
         (S.behaviors.length > 1 ? '<button type="button" class="icon-btn" data-remove="' + i + '" aria-label="Remove behavior ' + (i + 1) + '">×</button>' : '') + '</div>';
     }).join('');
@@ -485,7 +481,7 @@
   }
   function drawShapes() {
     $('shapes').innerHTML = SHAPES.map(function (s) {
-      var u = shapeDots(s.id, 18, S.seed), ext = u.reduce(function (m, p) { return Math.max(m, Math.abs(p[0]), Math.abs(p[1])); }, 0) || 1;
+      var u = shapeDots(s.id, 18, S.seed), ext = extent(u);
       var pts = u.map(function (p) { return '<circle cx="' + (20 + p[0] / ext * 16) + '" cy="' + (20 + p[1] / ext * 16) + '" r="1.9" fill="currentColor"/>'; }).join('');
       return '<button type="button" class="choice" data-shape="' + s.id + '" aria-pressed="' + (S.shape === s.id) + '"' + (s.id === 'surprise' ? ' title="A new shape each time you tap it"' : '') + '><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">' + pts + '</svg>' + s.name + '</button>';
     }).join('');
@@ -502,8 +498,8 @@
     $('dotsHint').textContent = n <= 6 ? 'A short chart: good for young children or a brand-new behavior.'
       : n <= 15 ? 'Pick a number your child can finish in a day or two at first.'
       : 'A long chart. Use it once your child has finished shorter ones.';
-    var sh = SHAPES.filter(function (x) { return x.id === S.shape; })[0];
-    if (sh && n < sh.min) $('dotsHint').textContent += ' The ' + sh.name.toLowerCase() + ' shape shows clearly with ' + sh.min + ' or more dots.';
+    var sh = shapeInfo();
+    if (n < sh.min) $('dotsHint').textContent += ' The ' + sh.name.toLowerCase() + ' shape shows clearly with ' + sh.min + ' or more dots.';
     if (S.shape === 'surprise') $('dotsHint').textContent += ' Tap Surprise again for a different shape.';
   }
 
@@ -518,7 +514,6 @@
     var first = $('b0'); if (first) first.focus();
   });
   $('addBehavior').addEventListener('click', function () {
-    if (S.behaviors.length >= 3) return;
     S.behaviors.push(''); drawBehaviors(); render();
     $('b' + (S.behaviors.length - 1)).focus();
   });
@@ -530,7 +525,7 @@
   });
   $('prizeLabel').addEventListener('input', function (e) { S.prizeLabel = e.target.value; render(); });
   function picMsg(t) { $('picMsg').textContent = t; }
-  // One way in for every picture: a chosen file, a paste, or a drop.
+  // Used for a chosen file, a paste and a drop alike.
   function loadPicture(blob, how) {
     if (!blob || !/^image\//.test(blob.type || 'image/')) { picMsg('That isn’t a picture. Try a JPG or PNG.'); return; }
     var rd = new FileReader();
@@ -565,7 +560,7 @@
   $('clearPhoto').addEventListener('click', function () {
     S.photo = null; $('photo').value = ''; this.hidden = true; picMsg(''); drawPrizes(); render();
   });
-  // Paste anywhere on the page (Ctrl+V or Cmd+V), or into the paste box on a phone.
+  // A paste anywhere on the page counts; the box gives phones somewhere to press and hold.
   document.addEventListener('paste', function (e) {
     var f = imageFrom(e.clipboardData && e.clipboardData.items);
     if (f) { e.preventDefault(); loadPicture(f, 'pasted'); return; }
@@ -588,7 +583,6 @@
       $('pasteBox').focus();
     });
   });
-  // Drop a picture file anywhere on the page.
   document.addEventListener('dragover', function (e) {
     if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); document.body.classList.add('dropping'); }
   });
