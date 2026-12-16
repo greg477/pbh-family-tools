@@ -44,7 +44,7 @@ with no margins added by the page. Choose **Save as PDF** there to keep a copy.
 
 ## Design choices (open to change)
 
-- Dots per chart: 3 to 30. The hint suggests a number the child can finish in a day or two at first.
+- Dots per chart: 3 to 60. Past 30 the dots and numbers print smaller. The hint suggests a number the child can finish in a day or two at first.
 - One to three target behaviors, phrased as what the child *will* do.
 - Built-in prizes lead with activities and time with a parent; a photo of the real prize can be used instead.
 - Parent tips (optional) on the page: immediate dot with labeled praise; dots are never removed;

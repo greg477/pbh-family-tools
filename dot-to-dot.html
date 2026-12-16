@@ -173,7 +173,7 @@
     <fieldset>
       <legend><span class="step">4</span>Dots</legend>
       <label for="dots">How many dots to earn the prize</label>
-      <div class="count"><input type="range" id="dots" min="3" max="30" value="10"><output id="dotsOut" for="dots">10</output></div>
+      <div class="count"><input type="range" id="dots" min="3" max="60" value="10"><output id="dotsOut" for="dots">10</output></div>
       <p class="hint" id="dotsHint"></p>
       <label>Shape the dots make</label>
       <div class="choices" id="shapes" role="group" aria-label="Shape"></div>
@@ -289,6 +289,19 @@
     }
     return out;
   }
+  // k dots spaced evenly along an open path, not counting its two ends.
+  function along(path, k) {
+    var cum = [0], i, out = [], j = 0;
+    for (i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    var total = cum[cum.length - 1];
+    for (i = 1; i <= k; i++) {
+      var d = total * i / (k + 1);
+      while (cum[j + 1] < d) j++;
+      var f = (d - cum[j]) / (cum[j + 1] - cum[j]);
+      out.push([path[j][0] + (path[j + 1][0] - path[j][0]) * f, path[j][1] + (path[j + 1][1] - path[j][1]) * f]);
+    }
+    return out;
+  }
   // A curve given as radius by angle; angle 0 is the top, increasing clockwise.
   function polar(rf, sx, sy) {
     var out = [];
@@ -316,12 +329,17 @@
       case 'flower': return resample(polar(function (a) { return 0.8 + 0.2 * Math.cos(5 * a); }), n);
       case 'cloud': return resample(polar(function (a) { return 0.74 + 0.26 * Math.abs(Math.cos(3 * a)); }), n);
       case 'heart':
-        v = [];
-        for (i = 0; i < 720; i++) {
-          var t = 2 * Math.PI * i / 720;
-          v.push([Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 14.5]);
-        }
-        return resample(v, n);
+        // A square on its point with a half circle on each upper side: the tip and the dip are right angles,
+        // so the dots on either side of them never crowd together. Dots always sit on the tip and the dip.
+        var rh = Math.SQRT1_2, arc = function (cx, from, to) {
+          var a = [];
+          for (i = 0; i <= 90; i++) { var t = (from + (to - from) * i / 90) * Math.PI / 180; a.push([cx + rh * Math.cos(t), -0.5 + rh * Math.sin(t)]); }
+          return a;
+        };
+        var rightHalf = arc(0.5, -135, 45).concat([[0, 1]]), leftHalf = [[0, 1]].concat(arc(-0.5, 135, 315));
+        if (n < 4) return resample(rightHalf.concat(leftHalf.slice(1, -1)), n);
+        var right = Math.ceil((n - 2) / 2), left = n - 2 - right;
+        return [[0, -1]].concat(along(rightHalf, right), [[0, 1]], along(leftHalf, left));
       case 'surprise':
         var R = rng(seed), waves = [];
         for (i = 2; i <= 5; i++) waves.push([i, 0.03 + R() * 0.08, R() * 2 * Math.PI]);
@@ -378,10 +396,15 @@
   // Lay out the dots in drawing units: about 840 units across, whatever the shape.
   function layout(n) {
     var unit = shapeDots(S.shape, n, S.seed);
-    var dotR = n <= 8 ? 40 : n <= 14 ? 34 : n <= 20 ? 28 : 23;
-    var fs = Math.max(30, dotR * 1.05);
     var ext = extent(unit);
     var pts = unit.map(function (p) { return [p[0] / ext * 420, p[1] / ext * 420]; });
+    // Size dots by how close the two nearest ones sit, so sharp turns (the heart's tip)
+    // and long charts never make dots touch.
+    var minD = Infinity, i, j;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) minD = Math.min(minD, Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]));
+    var cap = n <= 8 ? 40 : n <= 14 ? 34 : n <= 20 ? 28 : n <= 30 ? 23 : n <= 45 ? 18 : 15;
+    var dotR = Math.min(cap, minD * 0.36);
+    var fs = Math.max(n <= 30 ? 30 : 24, dotR * 1.05);
     var spot = bestSpot(pts, dotR);
     var gap = 26; // clear space between the picture's edge and the nearest dot or line
     var pr = Math.max(0, Math.min(300, spot.r - gap));
@@ -400,24 +423,64 @@
     } else {
       o.push('<text x="' + cx + '" y="' + (cy + pr * 0.06) + '" font-size="' + (pr * 0.95) + '" text-anchor="middle" dominant-baseline="middle" style="font-family:' + "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif" + '">' + esc(prizeEmoji()) + '</text>');
     }
-    pts.forEach(function (p, i) {
-      var x = p[0], y = p[1], prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
+    // Numbers and "Start" go on the outside of the track. Each label tries the spot straight
+    // out from its dot first, then nearby angles and distances, and takes the first one that
+    // keeps clear of every dot, line, other label and the picture.
+    var stroke = dotR > 22 ? 5 : 4, placed = [];
+    function hitsCircle(r, x, y, rad) {
+      var nx = Math.max(r[0], Math.min(x, r[2])), ny = Math.max(r[1], Math.min(y, r[3]));
+      return Math.hypot(nx - x, ny - y) < rad;
+    }
+    function hitsSeg(r, a, b) {
+      var steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6);
+      for (var k = 0; k <= steps; k++) {
+        var x = a[0] + (b[0] - a[0]) * k / steps, y = a[1] + (b[1] - a[1]) * k / steps;
+        if (x > r[0] - 4 && x < r[2] + 4 && y > r[1] - 4 && y < r[3] + 4) return true;
+      }
+      return false;
+    }
+    function conflicts(r) {
+      var c = 0, k;
+      if (hitsCircle(r, cx, cy, pr + 8)) c += 3;
+      for (k = 0; k < n; k++) {
+        if (hitsCircle(r, pts[k][0], pts[k][1], dotR + stroke)) c++;
+        if (hitsSeg(r, pts[k], pts[(k + 1) % n])) c++;
+      }
+      placed.forEach(function (q) { if (r[0] < q[2] + 3 && q[0] < r[2] + 3 && r[1] < q[3] + 3 && q[1] < r[3] + 3) c++; });
+      return c;
+    }
+    function place(i, w, h, base) {
+      var x = pts[i][0], y = pts[i][1], prev = pts[(i - 1 + n) % n], next = pts[(i + 1) % n];
       var tx = next[0] - prev[0], ty = next[1] - prev[1], tl = Math.hypot(tx, ty) || 1;
       var nx = ty / tl, ny = -tx / tl; // outward, because the track runs clockwise
-      var off = dotR + fs * 0.75;
-      grow(x, y, 2 * dotR + 10, 2 * dotR + 10);
-      if (S.numbers) {
-        var lx = x + nx * off, ly = y + ny * off, label = String(i + 1);
-        o.push('<text x="' + lx + '" y="' + ly + '" font-size="' + fs + '" font-weight="800" fill="#1B2430" text-anchor="middle" dominant-baseline="central">' + label + '</text>');
-        grow(lx, ly, fs * 0.62 * label.length + 6, fs + 6);
+      var best = null, angles = [0, 20, -20, 40, -40, 60, -60, 85, -85, 120, -120], extras = [0, 10, 22, 36, 54];
+      for (var e = 0; e < extras.length; e++) for (var a = 0; a < angles.length; a++) {
+        var t = angles[a] * Math.PI / 180, dx = nx * Math.cos(t) - ny * Math.sin(t), dy = nx * Math.sin(t) + ny * Math.cos(t);
+        var d = base + 5 + (Math.abs(dx) * w + Math.abs(dy) * h) / 2 + extras[e];
+        var lx = x + dx * d, ly = y + dy * d, r = [lx - w / 2, ly - h / 2, lx + w / 2, ly + h / 2], c = conflicts(r);
+        if (!best || c < best.c) best = { x: lx, y: ly, r: r, c: c };
+        if (!c) { e = extras.length; break; }
       }
-      o.push('<circle cx="' + x + '" cy="' + y + '" r="' + dotR + '" fill="#fff" stroke="' + th.t + '" stroke-width="' + (dotR > 22 ? 5 : 4) + '"/>');
+      placed.push(best.r);
+      grow(best.x, best.y, w + 6, h + 6);
+      return best;
+    }
+    pts.forEach(function (p) {
+      grow(p[0], p[1], 2 * dotR + 10, 2 * dotR + 10);
+      o.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + dotR + '" fill="#fff" stroke="' + th.t + '" stroke-width="' + stroke + '"/>');
+    });
+    if (S.numbers) pts.forEach(function (p, i) {
+      var label = String(i + 1), L = place(i, fs * 0.62 * label.length, fs * 0.8, dotR);
+      o.push('<text x="' + L.x + '" y="' + L.y + '" font-size="' + fs + '" font-weight="800" fill="#1B2430" text-anchor="middle" dominant-baseline="central">' + label + '</text>');
       if (i === 0) {
-        var so = S.numbers ? off + fs * 1.15 : dotR + fs * 0.9, sx = x + nx * so, sy = y + ny * so;
-        o.push('<text x="' + sx + '" y="' + sy + '" font-size="' + (fs * 0.8) + '" font-weight="800" fill="' + th.t + '" text-anchor="middle" dominant-baseline="central">Start</text>');
-        grow(sx, sy, fs * 0.8 * 2.7, fs);
+        var st = place(0, fs * 0.8 * 2.7, fs * 0.8 * 0.8, dotR + fs * 0.9);
+        o.push('<text x="' + st.x + '" y="' + st.y + '" font-size="' + (fs * 0.8) + '" font-weight="800" fill="' + th.t + '" text-anchor="middle" dominant-baseline="central">Start</text>');
       }
     });
+    else {
+      var st0 = place(0, fs * 0.8 * 2.7, fs * 0.8 * 0.8, dotR);
+      o.push('<text x="' + st0.x + '" y="' + st0.y + '" font-size="' + (fs * 0.8) + '" font-weight="800" fill="' + th.t + '" text-anchor="middle" dominant-baseline="central">Start</text>');
+    }
     var m = 8, vb = [box[0] - m, box[1] - m, box[2] - box[0] + 2 * m, box[3] - box[1] + 2 * m].map(function (v) { return Math.round(v * 10) / 10; });
     return '<svg viewBox="' + vb.join(' ') + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' +
       esc(n + ' dots in a ' + shapeName + ' around the prize: ' + (S.prizeLabel || 'prize')) + '">' + o.join('') + '</svg>';
@@ -497,7 +560,8 @@
     $('dotsOut').textContent = n;
     $('dotsHint').textContent = n <= 6 ? 'A short chart: good for young children or a brand-new behavior.'
       : n <= 15 ? 'Pick a number your child can finish in a day or two at first.'
-      : 'A long chart. Use it once your child has finished shorter ones.';
+      : n <= 30 ? 'A long chart. Use it once your child has finished shorter ones.'
+      : 'A very long chart, with smaller dots. Best for older children working toward a bigger prize.';
     var sh = shapeInfo();
     if (n < sh.min) $('dotsHint').textContent += ' The ' + sh.name.toLowerCase() + ' shape shows clearly with ' + sh.min + ' or more dots.';
     if (S.shape === 'surprise') $('dotsHint').textContent += ' Tap Surprise again for a different shape.';
