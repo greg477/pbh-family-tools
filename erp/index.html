@@ -118,6 +118,33 @@ table.sum th,table.sum td{text-align:left;vertical-align:top;padding:8px 6px;bor
 table.sum th{font-weight:700}
 table.sum thead th{color:var(--muted);font-size:13px}
 .tablewrap{overflow-x:auto}
+/* Step builder */
+.who{align-self:flex-start;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.who.clin{background:var(--purple-soft);color:var(--purple)}.who.you{background:var(--teal-soft);color:var(--teal)}
+.dim{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0;background:#fff}
+.dim legend{font-weight:700;font-size:15px;padding:0 4px}
+.dim .row{gap:6px}
+.dim .pick.chip{min-height:40px;padding:6px 12px;font-size:14px}
+.dim .pick:disabled{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.gi{display:block}
+.gi .ga{display:block;font-weight:700;line-height:1.3}
+.gi .gr{display:block;color:var(--blue);font-weight:600;line-height:1.3;margin-top:2px}
+.gi .gt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.gi .gt span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+.gi .gt span.f{background:var(--amber-soft);color:var(--amber)}
+label.check.gpick{align-items:flex-start}
+label.check.gpick:has(input:checked){border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.choice{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;min-height:112px;cursor:pointer;font-size:17px;color:var(--ink)}
+.choice:active{background:var(--blue-soft);border-color:var(--blue)}
+.choice .gr{font-size:16px}
+.or{text-align:center;color:var(--muted);font-weight:700;font-size:14px}
+.bar8{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar8 i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.rung .txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+details.clin{background:#fff;border:2px solid var(--purple-soft);border-radius:14px;padding:10px 14px}
+details.clin summary{font-weight:700;color:var(--purple);cursor:pointer;min-height:36px;display:flex;align-items:center}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #EEF2F7;font-size:15px}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -214,11 +241,84 @@ const PARENT_KINDS = [
   ['changed', 'We changed plans for the fear', 'acc']
 ];
 
+/* ---------- Step builder: templates ----------
+   Rule-based, no AI. The clinician enters a trigger, the feared outcome and
+   the ritual's steps; the builder crosses them with four dimensions. Each
+   ritual type lists the response-prevention moves that make sense for it
+   (rp), so "spoil it" never lands on counting or mental review.
+   {T} is the trigger. verb is what the ritual is called in short text.
+   Examples are written for the children and teens this app serves.
+   A template can offer trigger ideas, each with its own wording for the
+   four contact levels; a trigger the clinician types uses the template's
+   general wording. safety is shown to the clinician while choosing. */
+const GT = {
+  washing: { name: 'Washing or cleaning', sub: 'Germs, dirt, getting sick', triggers: ['the school bathroom door handle'], fear: 'I’ll get sick', verb: 'wash',
+    steps: ['Wash hands for 2 minutes', 'Scrub between each finger', 'Turn the tap off with a paper towel'],
+    contact: ['Stand next to {T}', 'Touch {T} with a fingertip', 'Hold {T} with your whole hand', 'Touch {T}, then your face'],
+    shorten: 'Wash once for 20 seconds, then stop', dur: 'for 2 min', reps: '3 times', spoil: 'touch it again after washing', wrong: 'wash in the wrong order',
+    rp: ['delay', 'shorten', 'wrong', 'spoil'] },
+  checking: { name: 'Checking', sub: 'Locks, switches, mistakes', triggers: ['the front door lock'], fear: 'someone will break in', verb: 'check',
+    steps: ['Look at the lock', 'Pull the handle', 'Go back and look again'],
+    contact: ['Glance at {T} as you leave', 'Look once at {T}, then leave', 'Lock {T} once, then walk away', 'Leave without looking at {T}'],
+    shorten: 'Check once, then walk away', dur: 'stay away 1 hour', reps: '3 times this week', spoil: 'say “maybe it’s open” after checking', wrong: 'check with your eyes half closed',
+    rp: ['delay', 'shorten', 'wrong', 'spoil'] },
+  symmetry: { name: 'Evening up or ordering', sub: 'Even, lined up, “just right”', triggers: ['your desk'], fear: 'something bad will happen if it’s uneven', verb: 'fix it',
+    steps: ['Line everything up', 'Make both sides match', 'Check it again from the door'],
+    contact: ['Look at {T} with one thing out of place', 'Move one thing on {T} out of place', 'Mix up the things on {T}', 'Mix up {T} and leave it a day'],
+    shorten: 'Fix it once, then leave it', dur: 'stay in the room 10 min', reps: '3 times', spoil: 'move one thing again after fixing', wrong: 'fix it but leave one thing off',
+    rp: ['delay', 'shorten', 'wrong', 'spoil'] },
+  counting: { name: 'Counting', sub: 'Numbers, even or odd, starting over', triggers: ['the stairs at school'], fear: 'if I lose count something bad will happen', verb: 'count',
+    steps: ['Count each stair', 'Start over if interrupted', 'End on an even number'],
+    contact: ['Walk past {T}', 'Climb half of {T}', 'Climb all of {T}', 'Climb {T} twice'],
+    shorten: 'Count once, no starting over', dur: 'slowly', reps: '3 times a day', wrong: 'end on an odd number',
+    rp: ['delay', 'shorten', 'wrong'] },
+  mental: { name: 'Thinking a ritual', sub: 'Replaying, checking in your head', triggers: ['something you said today'], fear: 'I said something that hurt someone', verb: 'go over it',
+    steps: ['Replay what I said', 'Look for what I got wrong', 'Decide it was OK'],
+    contact: ['Think briefly about {T}', 'Write one line about {T}', 'Write a paragraph about {T}', 'Read aloud what you wrote about {T}'],
+    shorten: 'Go over it once, then stop', dur: 'stay with it 5 min', reps: '3 times', wrong: 'stop the replay halfway',
+    rp: ['delay', 'shorten', 'wrong'] },
+  animals: { name: 'Animals and outdoors', sub: 'Diseases from animals, nature, outside dirt', triggers: ['your family dog'], fear: 'I’ll catch rabies or hantavirus', verb: 'wash, search online or check the dog',
+    steps: ['Wash hands and arms for a long time', 'Look up symptoms online', 'Check the dog for signs of being sick'],
+    contact: ['Stand near {T}', 'Touch {T} with one hand', 'Touch {T} with both hands', 'Touch {T}, then your face'],
+    shorten: 'Wash once for 20 seconds, no searching or checking', dur: 'for 2 min', reps: '3 times', spoil: 'touch it again after washing', wrong: 'wash in the wrong order',
+    rp: ['delay', 'shorten', 'wrong', 'spoil'],
+    ideas: [
+      ['your family dog', ['Sit near your family dog', 'Pet your family dog once', 'Pet your family dog with both hands', 'Pet your family dog, then touch your face']],
+      ['the dog’s leash, bowl and toys', ['Look at the dog’s leash, bowl and toys', 'Touch the dog’s leash', 'Hold the dog’s toys and bowl', 'Hold the dog’s toys, then touch your face']],
+      ['the grass in your yard', ['Stand on the grass in your yard', 'Touch the grass in your yard', 'Sit on the grass in your yard', 'Sit on the grass, then touch your face']],
+      ['a park or trail', ['Walk on a park trail', 'Touch a park bench', 'Sit on a park bench', 'Touch a bench or trail sign, then your face']],
+      ['a neighbour’s dog', ['Watch a neighbour’s dog from the sidewalk', 'Let a neighbour’s dog sniff your hand', 'Pet a neighbour’s dog', 'Pet a neighbour’s dog, then touch your face']],
+      ['the garage or shed', ['Stand in the garage doorway', 'Walk into the garage', 'Touch a box or tool in the garage', 'Touch a box in the garage, then your face']],
+      ['pictures of wild animals', ['Look at a picture of a raccoon', 'Look at pictures of mice and bats', 'Watch a video of bats', 'Watch a video about rabies'], ['spoil']]
+    ],
+    safety: 'Keep practices to things most people do without worry: the family dog (with its rabies shots up to date), pets, yards, parks. Never wild or stray animals, bats, or rodent droppings or nests. Fears about those go in scripts only.' },
+  reassure: { name: 'Asking “are you sure?”', sub: 'Asking, looking it up, confessing', triggers: ['a stomach ache'], fear: 'something is really wrong with me', verb: 'ask',
+    steps: ['Ask a parent if I’m OK', 'Look it up online', 'Ask again later'],
+    contact: ['Notice {T}', 'Write down your worry about {T}', 'Mention {T} without asking if you’re OK', 'Read about {T} without asking anyone'],
+    shorten: 'Ask once, then don’t ask again', dur: 'stay with the worry 5 min', reps: '3 times this week', spoil: 'add “but maybe it’s serious”',
+    rp: ['delay', 'shorten', 'spoil'] }
+};
+// Ritual picked earlier in the ladder setup -> the template to start from
+const GT_FROM_RITUAL = { wash: 'washing', check: 'checking', repeat: 'symmetry', order: 'symmetry', count: 'counting', mental: 'mental', reassure: 'reassure', confess: 'reassure' };
+const GD = {
+  exp: ['Exposure', [['c0', 'Lowest contact'], ['c1', 'Light contact'], ['c2', 'Full contact'], ['c3', 'Most contact'], ['dur', 'Longer'], ['reps', 'Repeated']]],
+  rp: ['Response prevention', [['d5', 'Delay 5 min'], ['d30', 'Delay 30 min'], ['dEve', 'Delay to evening'], ['shorten', 'Shorten'], ['skip', 'Skip one step'], ['wrong', 'Do it “wrong”'], ['spoil', 'Spoil it'], ['none', 'No ritual']]],
+  ctx: ['Context', [['home', 'At home'], ['out', 'Out in public'], ['obs', 'Someone watching'], ['alone', 'Alone'], ['nosafe', 'No safety behaviours']]],
+  fmt: ['Format', [['vivo', 'Do it'], ['imag', 'Script'], ['both', 'Script, then do it']]]
+};
+const RP_KIND = { d5: 'delay', d30: 'delay', dEve: 'delay', shorten: 'shorten', skip: 'shorten', wrong: 'wrong', spoil: 'spoil', none: 'none' };
+// A rough difficulty guess per choice, used only to spread the default pick
+// across easy and hard items. The client's answers set the real order.
+const GW = { c0: 0, c1: 1.1, c2: 2.2, c3: 3.3, d5: .2, d30: .6, dEve: 1.1, shorten: .5, skip: .4, wrong: .8, spoil: 1.6, none: 2, home: 0, out: .5, obs: .6, alone: .3, nosafe: .9, '': 0, vivo: 0, imag: -.4, both: .6 };
+const CHECK_EVERY = 7;      // after 6 sorting questions, 1 check: about 10 checks for 20 items
+const FAST_MS = 800;        // answers quicker than this probably weren't read. Placeholder, not a norm.
+const CHECK_OK = 0.75;      // flag when fewer checks than this match. Placeholder, not a norm.
+
 /* ---------- State ---------- */
 function blank() {
   return { v: 1, setup: null, groups: [], fears: [], ownWords: '', rituals: [], route: [], ritualTime: null, acc: {},
     steps: [], currentId: null, logs: [], parent: [], checks: [], reviews: [], sent: [],
-    line: 'This is hard, and I know you can handle it.', pin: null };
+    line: 'This is hard, and I know you can handle it.', pin: null, gen: null, ranks: [] };
 }
 /* Coerce stored or restored data to the expected types, so a damaged or
    hand-edited backup can't put markup where the app prints numbers or ids. */
@@ -229,6 +329,38 @@ const str = (v, max) => String(v == null ? '' : v).slice(0, max);
 // goes into an sms: or mailto: link.
 const cleanAddr = (v) => str(v, 80).replace(/[^0-9a-z@._+\-() ]/gi, '').trim();
 const addrOk = (by, v) => by === 'email' ? /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) : /^\+?[0-9]{10,15}$/.test(v.replace(/[\s().\-]/g, ''));
+/* The step builder's saved state. A ranking in progress is kept so it can be
+   finished later; if anything in it doesn't add up, the ranking is dropped
+   rather than resumed. */
+function cleanGen(g) {
+  if (!g || typeof g !== 'object' || !GT[g.tpl]) return null;
+  const T = 9e15, sa = (a, max, n) => (Array.isArray(a) ? a : []).slice(0, n).map((v) => str(v, max));
+  const on = {}; Object.keys(GD).forEach((k) => { const ok = GD[k][1].map((o) => o[0]); on[k] = (g.on && Array.isArray(g.on[k]) ? g.on[k] : []).filter((v) => ok.includes(v)); });
+  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7), fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
+    picked: sa(g.picked, 40, 500).filter((k) => /^[a-z0-9-]{3,40}$/i.test(k)),
+    items: (Array.isArray(g.items) ? g.items : []).filter((o) => o && ID.test(o.id)).slice(0, 40)
+      .map((o) => ({ id: o.id, a: str(o.a, 110), r: str(o.r, 70), ctx: str(o.ctx, 30), fmt: str(o.fmt, 30) })),
+    rank: null, anchors: {} };
+  const ids = new Set(out.items.map((o) => o.id)), isId = (v) => ids.has(v);
+  const R = g.rank;
+  if (R && typeof R === 'object') {
+    const asked = Array.isArray(R.asked) ? R.asked.filter((x) => Array.isArray(x) && isId(x[0]) && isId(x[1]) && (x[2] === x[0] || x[2] === x[1])).map((x) => [x[0], x[1], x[2], x[3] ? 1 : 0]) : [];
+    const queue = Array.isArray(R.queue) ? R.queue.filter(isId) : [], sorted = Array.isArray(R.sorted) ? R.sorted.filter(isId) : [];
+    const cur = isId(R.cur) ? R.cur : null, pair = Array.isArray(R.pair) && isId(R.pair[0]) && isId(R.pair[1]) ? [R.pair[0], R.pair[1]] : null;
+    const chk = R.chk && isId(R.chk.a) && isId(R.chk.b) && isId(R.chk.expect) ? { kind: R.chk.kind === 'i' ? 'i' : 'r', a: R.chk.a, b: R.chk.b, expect: R.chk.expect } : null;
+    const all = new Set([...queue, ...sorted, ...(cur ? [cur] : [])]);
+    if (all.size === ids.size && all.size === queue.length + sorted.length + (cur ? 1 : 0) && (R.done || pair)) {
+      out.rank = { queue, sorted, cur, pair, chk, asked, lo: num(R.lo, 0, 99, 0), hi: num(R.hi, 0, 99, 0), since: num(R.since, 0, 99, 0),
+        checks: (Array.isArray(R.checks) ? R.checks : []).filter((c) => c && typeof c === 'object').map((c) => ({ kind: c.kind === 'i' ? 'i' : 'r', ok: c.ok ? 1 : 0 })),
+        top: num(R.top, 0, 999, 0), fast: num(R.fast, 0, 999, 0), done: !!R.done, at: num(R.at, 0, T, 0) };
+      if (out.rank.done && (out.rank.queue.length || out.rank.cur)) out.rank = null;
+    }
+  }
+  if (out.rank && g.anchors && typeof g.anchors === 'object') Object.keys(g.anchors).filter(isId).forEach((k) => {
+    out.anchors[k] = { suds: num(g.anchors[k].suds, 0, 100, 50), exp: num(g.anchors[k].exp, 0, 100, 50), t: g.anchors[k].t ? 1 : 0 };
+  });
+  return out;
+}
 function clean(x) {
   x = Object.assign(blank(), x);
   const arr = (a) => Array.isArray(a) ? a.filter((o) => o && typeof o === 'object') : [];
@@ -240,7 +372,8 @@ function clean(x) {
   x.ownWords = str(x.ownWords, 120); x.line = str(x.line, 200);
   x.ritualTime = x.ritualTime == null ? null : num(x.ritualTime, 0, RITUAL_TIME.length - 1, null);
   const acc = {}; ACC_ITEMS.forEach(([k]) => { if (x.acc && x.acc[k] != null) acc[k] = num(x.acc[k], 0, ACC_FREQ.length - 1, 0); }); x.acc = acc;
-  x.steps = arr(x.steps).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, text: str(o.text, 120), rating: num(o.rating, 0, 100, 50), private: !!o.private, done: !!o.done, created: num(o.created, 0, T, 0) }));
+  x.steps = arr(x.steps).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, text: str(o.text, 200), rating: num(o.rating, 0, 100, 50), private: !!o.private, done: !!o.done, created: num(o.created, 0, T, 0),
+    expect: o.expect == null ? null : num(o.expect, 0, 100, null) }));
   x.currentId = x.steps.some((o) => o.id === x.currentId) ? x.currentId : null;
   x.logs = arr(x.logs).filter((o) => ID.test(o.id)).map((o) => ({ id: o.id, at: num(o.at, 0, T, 0), stepId: str(o.stepId, 40), prediction: str(o.prediction, 300),
     belief: num(o.belief, 0, 100, 50), start: num(o.start, 0, 100, 0), peak: num(o.peak, 0, 100, 0), end: num(o.end, 0, 100, 0), urge: num(o.urge, 0, 10, 0),
@@ -252,6 +385,9 @@ function clean(x) {
   x.reviews = arr(x.reviews).map((o) => ({ at: num(o.at, 0, T, 0), choice: ['up', 'repeat', 'split'].includes(o.choice) ? o.choice : 'repeat', fromId: str(o.fromId, 40), toId: str(o.toId, 40),
     goal: num(o.goal, 1, 7, 5), note: str(o.note, 500), scaleName: str(o.scaleName, 40), scaleScore: str(o.scaleScore, 8) }));
   x.pin = x.pin && typeof x.pin.salt === 'string' && /^[0-9a-f]{64}$/.test(x.pin.hash) ? { salt: str(x.pin.salt, 40), hash: x.pin.hash, fails: num(x.pin.fails, 0, 99, 0), lockUntil: num(x.pin.lockUntil, 0, T, 0) } : null;
+  x.gen = cleanGen(x.gen);
+  x.ranks = arr(x.ranks).slice(-10).map((o) => ({ at: num(o.at, 0, T, 0), n: num(o.n, 0, 99, 0), asked: num(o.asked, 0, 999, 0), ok: num(o.ok, 0, 99, 0),
+    checks: num(o.checks, 0, 99, 0), top: num(o.top, 0, 100, 50), fast: num(o.fast, 0, 999, 0), flags: Array.isArray(o.flags) ? o.flags.map((f) => str(f, 200)).slice(0, 5) : [] }));
   x.v = 1;
   return x;
 }
@@ -313,6 +449,169 @@ function nextUp(fromId) {
 }
 const visibleLogs = () => S.logs.filter(canSee);
 const hiddenLogCount = () => S.logs.filter((l) => !canSee(l)).length;
+
+/* ---------- Step builder: engine 1, the generator ---------- */
+function genNew() {
+  const tpl = GT_FROM_RITUAL[S.rituals.find((r) => GT_FROM_RITUAL[r])] || 'washing';
+  const g = { tpl, triggers: [], fear: '', steps: [], picked: [], items: [], rank: null, anchors: {},
+    on: { exp: ['c1', 'c2', 'c3', 'dur'], rp: ['d30', 'dEve', 'shorten', 'spoil', 'none'], ctx: ['home', 'out', 'nosafe'], fmt: ['vivo', 'imag'] } };
+  genSetTpl(g, tpl);
+  return g;
+}
+function genSetTpl(g, k) {
+  const t = GT[k]; g.tpl = k; g.triggers = t.triggers.slice(); g.fear = t.fear; g.steps = t.steps.slice();
+  g.on.rp = g.on.rp.filter((rp) => genFits(g, rp));
+  g.picked = genAutoPick(genItems(g));
+}
+const genFits = (g, rp) => rp === 'none' || GT[g.tpl].rp.includes(RP_KIND[rp]);
+function genRp(g, rp) {
+  const t = GT[g.tpl], v = t.verb, first = (g.steps.find((x) => x.trim()) || '').trim();
+  return { d5: 'Wait 5 min before you ' + v, d30: 'Wait 30 min before you ' + v, dEve: 'Wait until evening to ' + v,
+    shorten: t.shorten || (first ? 'Only “' + first + '”, nothing more' : 'Do only the first part of the ritual'), wrong: 'Then ' + (t.wrong || v + ' differently'),
+    spoil: 'Then ' + (t.spoil || ''), none: 'Don’t ' + v + ' at all' }[rp];
+}
+/* Every combination of the ticked choices. Each item is two short lines
+   (what you do / what you don't do) plus context and format, so it reads
+   quickly in a "which is harder?" pair and fits a ladder step. The key is
+   built from the choices, so a pick survives edits to the wording. */
+function genItems(g) {
+  const t = GT[g.tpl], out = [], trigs = g.triggers.map((x) => x.trim()).filter(Boolean);
+  const contacts = g.on.exp.filter((e) => /^c\d$/.test(e)), dur = g.on.exp.includes('dur'), reps = g.on.exp.includes('reps');
+  const rps = g.on.rp.filter((rp) => genFits(g, rp)), ctxs = g.on.ctx.length ? g.on.ctx : [''];
+  const ctxName = Object.fromEntries(GD.ctx[1]);
+  trigs.forEach((trig, ti) => {
+  const idea = (t.ideas || []).find((x) => x[0] === trig), words = idea ? idea[1] : t.contact.map((w) => w.replace('{T}', trig));
+  const skip = (idea && idea[2]) || [];   // moves that make no sense for this trigger, e.g. spoiling a picture
+  // "Skip one step" becomes one move per ritual step: skip1, skip2...
+  const steps = g.steps.map((x) => x.trim()).filter(Boolean);
+  const moves = rps.filter((x) => !skip.includes(x)).flatMap((rp) => rp === 'skip' ? steps.map((_, si) => 'skip' + (si + 1)) : [rp]);
+  for (const c of contacts) for (const rp of moves) for (const ctx of ctxs) for (const fmt of g.on.fmt) {
+    const ci = +c[1];
+    let a = words[ci];
+    const extra = [dur && ci >= 1 ? t.dur : '', reps && ci >= 1 ? t.reps : ''].filter(Boolean).join(', ');
+    if (extra) a += ', ' + extra;
+    out.push({ key: ['t' + ti, c, rp, ctx || 'any', fmt].join('-'), ti, a, r: /^skip\d/.test(rp) ? 'Skip “' + steps[+rp.slice(4) - 1] + '”' : genRp(g, rp), ctx: ctx ? ctxName[ctx] : '',
+      fmt: { vivo: '', imag: 'Script', both: 'Script, then do it' }[fmt], w: GW[c] + GW[rp.replace(/\d+$/, '')] + GW[ctx] + GW[fmt] });
+  }
+  });
+  return out;
+}
+// Spread the default pick across the rough difficulty range, so the client
+// isn't ranking near-twins. The clinician edits the pick.
+function genAutoPick(items, k = 20) {
+  const groups = [...new Set(items.map((x) => x.ti))], out = [];
+  groups.forEach((ti, gi) => {
+    const s = items.filter((x) => x.ti === ti).sort((x, y) => x.w - y.w);
+    const m = Math.min(s.length, Math.floor(k / groups.length) + (gi < k % groups.length ? 1 : 0));
+    for (let i = 0; i < m; i++) { const it = s[Math.round(i * (s.length - 1) / Math.max(1, m - 1))]; if (!out.includes(it.key)) out.push(it.key); }
+  });
+  return out;
+}
+const genText = (it) => (it.fmt ? it.fmt + ': ' : '') + it.a + '. ' + it.r + (it.ctx ? ' (' + it.ctx.toLowerCase() + ')' : '') + '.';
+
+/* ---------- Step builder: engine 2, ranking ----------
+   One pair at a time: "Which would be harder?" A binary insertion sort asks
+   about n·log2(n) questions (about 61 for 20 items) instead of every pair
+   (190). The sort never asks a pair whose answer follows from earlier ones,
+   so its answers can't contradict each other. Consistency is measured by
+   check questions instead: after every 6 sorting questions, either an
+   earlier pair again with the sides swapped, or a pair the sort never asked
+   whose answer follows from it (A over B and B over C, so A over C). Both
+   use items far apart in the order, because a flip between neighbours is
+   expected and says nothing. Sides are randomised. */
+const gItem = (id) => S.gen.items.find((o) => o.id === id);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function rankStart() {
+  const order = shuffle(S.gen.items.map((o) => o.id));
+  S.gen.rank = { queue: order.slice(1), sorted: [order[0]], cur: null, pair: null, chk: null, asked: [], lo: 0, hi: 0, since: 0, checks: [], top: 0, fast: 0, done: false, at: Date.now() };
+  S.gen.anchors = {};
+  rankNext();
+}
+function rankNext() {
+  const R = S.gen.rank, pos = (id) => R.sorted.indexOf(id);
+  R.chk = null;
+  if (R.since >= CHECK_EVERY - 1 && R.asked.length) {
+    R.since = 0;
+    const far = R.asked.filter((x) => !x[3] && pos(x[0]) >= 0 && pos(x[1]) >= 0 && Math.abs(pos(x[0]) - pos(x[1])) >= 2);
+    const gap = Math.max(2, Math.floor(R.sorted.length / 3));
+    if (far.length && (R.checks.length % 2 === 0 || R.sorted.length <= gap)) {
+      const [a, b, w] = far[Math.floor(Math.random() * far.length)];
+      R.chk = { kind: 'r', a: b, b: a, expect: w };
+    } else if (R.sorted.length > gap) {
+      const i = Math.floor(Math.random() * (R.sorted.length - gap)), lo = R.sorted[i], hi = R.sorted[i + gap];
+      R.chk = { kind: 'i', a: lo, b: hi, expect: hi };
+    }
+  }
+  if (R.chk) { R.pair = shuffle([R.chk.a, R.chk.b]); ui.gt0 = performance.now(); return; }
+  if (!R.cur) {
+    if (!R.queue.length) { R.done = true; R.pair = null; return; }
+    R.cur = R.queue.shift(); R.lo = 0; R.hi = R.sorted.length;
+  }
+  R.pair = shuffle([R.cur, R.sorted[(R.lo + R.hi) >> 1]]);
+  ui.gt0 = performance.now();
+}
+function rankAnswer(side) {
+  const R = S.gen.rank, [a, b] = R.pair, win = side ? b : a, ms = performance.now() - (ui.gt0 || 0);
+  if (ms < 350) return;                    // a double tap, not an answer
+  if (ms < FAST_MS) R.fast++;
+  if (!side) R.top++;
+  if (R.chk) {
+    R.checks.push({ kind: R.chk.kind, ok: win === R.chk.expect ? 1 : 0 });
+    R.asked.push([a, b, win, 1]);
+  } else {
+    R.asked.push([a, b, win, 0]); R.since++;
+    const m = (R.lo + R.hi) >> 1;
+    if (win === R.cur) R.lo = m + 1; else R.hi = m;
+    if (R.lo >= R.hi) { R.sorted.splice(R.lo, 0, R.cur); R.cur = null; }
+  }
+  rankNext();
+}
+const rankEstimate = (n) => { let c = 0; for (let k = 2; k <= n; k++) c += Math.log2(k); return Math.round(c * CHECK_EVERY / (CHECK_EVERY - 1)); };
+/* Bradley–Terry (1952) strengths from every answer, checks included, by the
+   MM algorithm (Hunter, 2004). Each item also gets half a win and half a
+   loss against an average item, so an item that always wins keeps a finite
+   score. Returns items easiest first with log-strength s. */
+function rankFit() {
+  const R = S.gen.rank, ids = S.gen.items.map((o) => o.id), n = ids.length, ix = new Map(ids.map((id, i) => [id, i]));
+  const games = R.asked.map((x) => [ix.get(x[0]), ix.get(x[1]), ix.get(x[2])]);
+  let p = new Array(n).fill(1);
+  for (let it = 0; it < 300; it++) {
+    const np = p.map((_, i) => {
+      let w = .5, d = 1 / (p[i] + 1);
+      for (const [x, y, win] of games) { if (x !== i && y !== i) continue; if (win === i) w++; d += 1 / (p[i] + p[x === i ? y : x]); }
+      return w / d;
+    });
+    const gm = Math.exp(np.reduce((s, v) => s + Math.log(v), 0) / n);
+    p = np.map((v) => v / gm);
+  }
+  return ids.map((id, i) => ({ id, s: Math.log(p[i]) })).sort((x, y) => x.s - y.s);
+}
+// Hardest, middle and easiest: the three the client rates.
+const rankAnchors = (f) => [f[f.length - 1], f[Math.floor((f.length - 1) / 2)], f[0]].filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
+/* The three distress ratings pin the 0–100 scale; every other item is read
+   off straight lines between them, rounded to 5. If the ratings run against
+   the ranked order, each is raised to at least the one below, so the ladder
+   keeps the client's order. */
+function rankScale(f) {
+  const pts = rankAnchors(f).map((x) => [x.s, (S.gen.anchors[x.id] || { suds: 50 }).suds]).sort((p, q) => p[0] - q[0]);
+  const ordered = pts.every((p, i) => !i || p[1] >= pts[i - 1][1]);
+  for (let i = 1; i < pts.length; i++) pts[i][1] = Math.max(pts[i][1], pts[i - 1][1]);
+  const at = (s) => {
+    if (pts.length < 2) return pts.length ? pts[0][1] : 50;
+    let i = 0; while (i < pts.length - 2 && s > pts[i + 1][0]) i++;
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    return x1 === x0 ? y0 : y0 + (s - x0) * (y1 - y0) / (x1 - x0);
+  };
+  return { score: (s) => clamp(Math.round(at(s) / 5) * 5, 0, 100), ordered };
+}
+function rankFlags(R, ordered) {
+  const ok = R.checks.filter((c) => c.ok).length, top = R.asked.length ? R.top / R.asked.length : .5, out = [];
+  if (R.checks.length >= 4 && ok / R.checks.length < CHECK_OK) out.push('Some answers changed when a question came back. Talk the order through before using it.');
+  if (R.asked.length >= 20 && Math.abs(top - .5) > .2) out.push(`Picked the ${top > .5 ? 'top' : 'bottom'} practice ${Math.round(Math.max(top, 1 - top) * 100)}% of the time. Sides were random, so this may be answering by position.`);
+  if (R.fast > R.asked.length * .25) out.push(`${R.fast} answers came in under ${FAST_MS / 1000} seconds, too quick to read both.`);
+  if (ordered === false) out.push('The three distress ratings didn’t follow the ranked order. The ladder keeps the order and raises the lower ratings to match.');
+  return out;
+}
 
 /* ---------- Toast and dialog ---------- */
 let toastTimer;
@@ -471,6 +770,9 @@ V.build = () => {
   if (p === 2) {
     return head('Where does it show up?') + `
       <p class="muted">Write each step as something you could practise: a place, an object, a thought. Include some easy ones. About 10 is a good ladder.</p>
+      <section class="card stack" style="border:2px solid var(--purple-soft)"><h2 class="h3">${genBusy() ? 'Finish the step builder' : 'Or make steps with the step builder'}</h2>
+        <p class="small muted">${genBusy() ? 'There’s a ranking in progress. Pick up where you left off.' : 'Your clinician enters the trigger, the fear and the ritual. The app makes practice steps from them, and you put them in order by answering “which is harder?”'}</p>
+        <button class="btn blue" data-act="genOpen">${ic('ladder', 18)} ${genBusy() ? 'Continue' : 'Open the step builder'}</button></section>
       <div class="stack">${S.steps.length ? S.steps.map((s) => `<div class="card" style="display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px">
         <span style="flex:1" class="small">${esc(stepName(s))}</span>
         ${hasPin() && (canSee(s)) ? `<button type="button" class="iconbtn" data-act="togglePrivStep" data-v="${s.id}" aria-pressed="${!!s.private}" aria-label="Keep ${esc(stepName(s))} private" style="color:${s.private ? 'var(--purple)' : 'var(--muted)'}">${ic(s.private ? 'lock' : 'unlock', 20)}</button>` : ''}
@@ -494,6 +796,104 @@ V.build = () => {
     ${rungs(ladder, { tap: true })}` + foot('Start with this step', 'buildDone', !S.currentId);
 };
 const hiddenSteps = () => S.steps.filter((s) => !canSee(s)).length;
+const genBusy = () => !!(S.gen && S.gen.rank);
+
+/* ---------- Step builder screens ----------
+   Parts 0–3 are done with the clinician, in session. Parts 4–7 are the
+   client's: they can finish the ranking later, at home. */
+const gItemHtml = (it) => `<span class="gi"><span class="ga">${esc(it.a)}</span><span class="gr">${esc(it.r)}</span>${it.ctx || it.fmt ? `<span class="gt">${it.ctx ? `<span>${esc(it.ctx)}</span>` : ''}${it.fmt ? `<span class="f">${esc(it.fmt)}</span>` : ''}</span>` : ''}</span>`;
+V.gen = () => {
+  if (!S.gen) S.gen = genNew();
+  const g = S.gen, t = GT[g.tpl], name = esc(S.setup.name);
+  // Keep the screen in step with what's saved: no ranking screens without items or answers.
+  if (ui.part >= 4 && !g.items.length) ui.part = 3;
+  if (ui.part >= 5 && !g.rank) ui.part = 4;
+  if (ui.part >= 6 && !g.rank.done) ui.part = 5;
+  const p = ui.part;
+  const clin = p <= 3;
+  const head = (h, { back = 'genBack', meta = '' } = {}) => `${bar('Step builder', { back, meta })}<main class="main">
+    <span class="who ${clin ? 'clin' : 'you'}">${clin ? 'With your clinician' : 'Your turn, ' + name}</span><h1 tabindex="-1">${h}</h1>`;
+  const foot = (label, act, dis = false, extra = '') => `</main><footer class="foot">${extra}<button class="btn grow" data-act="${act}"${dis ? ' disabled' : ''}>${label}</button></footer>`;
+  if (p === 0) return head(`What does OCD make ${name} do?`, { back: 'genExit', meta: 'Part 1 of 4' }) + `${progress(4, 0)}
+    <p class="muted">Pick the closest. It fills in an example to change, and turns off moves that don’t fit.</p>
+    <div class="stack">${Object.entries(GT).map(([k, v]) => pick('genTpl', k, `${esc(v.name)}<small>${esc(v.sub)}</small>`, g.tpl === k)).join('')}</div>` + foot('Next', 'genNext');
+  if (p === 1) return head('Trigger, fear and ritual', { meta: 'Part 2 of 4' }) + `${progress(4, 1)}
+    ${t.safety ? `<p class="warn small">${esc(t.safety)}</p>` : ''}
+    <div class="field"><span class="lbl">What sets it off?</span>
+      ${t.ideas ? `<p class="hint">Tap to add or remove. Each one gets its own steps.</p><div class="row">${t.ideas.map(([x]) => pick('genIdea', x, esc(x), g.triggers.includes(x), '', 'chip')).join('')}</div>` : ''}
+      <div class="stack" style="gap:6px">${g.triggers.map((x, i) => `<div style="display:flex;gap:6px;align-items:center"><input type="text" maxlength="40" autocomplete="off" aria-label="Trigger ${i + 1}" value="${esc(x)}" data-bind="g.triggers.${i}" style="flex:1;min-width:0">
+        ${g.triggers.length > 1 ? `<button type="button" class="iconbtn" data-act="genDelTrig" data-v="${i}" aria-label="Remove trigger ${i + 1}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')}</div>
+      ${g.triggers.length < 7 ? `<button type="button" class="linkbtn" data-act="genAddTrig" style="align-self:flex-start">${ic('plus', 16)} Add your own trigger</button>` : ''}
+      <p class="hint">Keep each one short: it appears in every step made from it.</p></div>
+    <div class="field"><label for="gfe">What does ${name} fear will happen?</label><input id="gfe" type="text" maxlength="80" autocomplete="off" value="${esc(g.fear)}" data-bind="g.fear"><p class="hint">In ${name}’s own words. It’s used in the “how likely” question.</p></div>
+    <div class="field"><span class="lbl">The ritual, step by step</span>
+      <div class="stack" style="gap:6px">${g.steps.map((x, i) => `<div style="display:flex;gap:6px;align-items:center"><input type="text" maxlength="60" autocomplete="off" aria-label="Ritual step ${i + 1}" value="${esc(x)}" data-bind="g.steps.${i}" style="flex:1;min-width:0">
+        ${g.steps.length > 1 ? `<button type="button" class="iconbtn" data-act="genDelStep" data-v="${i}" aria-label="Remove ritual step ${i + 1}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')}</div>
+      ${g.steps.length < 8 ? `<button type="button" class="linkbtn" data-act="genAddStep" style="align-self:flex-start">${ic('plus', 16)} Add a step</button>` : ''}
+      <p class="hint">With “Skip one step” ticked on the next screen, each ritual step gets its own practices that leave just that step out.</p></div>` + foot('Next', 'genNext');
+  if (p === 2) {
+    const n = genItems(g).length;
+    return head('Mix and match', { meta: 'Part 3 of 4' }) + `${progress(4, 2)}
+    <p class="muted">Each step takes one choice from each group. Crossed-out moves don’t fit ${esc(t.name.toLowerCase())}.</p>
+    ${Object.entries(GD).map(([k, [label, opts]]) => `<fieldset class="dim"><legend>${label}</legend><div class="row">${opts.map(([v, l]) => {
+      const no = k === 'rp' && !genFits(g, v);
+      return `<button type="button" class="pick chip" data-act="genDim" data-v="${k}:${v}" aria-pressed="${!no && g.on[k].includes(v)}"${no ? ' disabled title="Doesn’t fit this ritual"' : ''}>${l}</button>`;
+    }).join('')}</div></fieldset>`).join('')}
+    <p class="hint">Exposure needs at least one contact level, and Format at least one format. “Longer” and “Repeated” add to the contact levels.</p>
+    <div class="note" aria-live="polite">${n} steps from these choices.</div>` + foot('See the steps', 'genNext', n < 3);
+  }
+  if (p === 3) {
+    const all = genItems(g), on = new Set(g.picked.filter((k) => all.some((x) => x.key === k)));
+    const trigs = g.triggers.filter((x) => x.trim()), fl = ui.gfilter >= 0 && ui.gfilter < trigs.length ? ui.gfilter : -1;
+    return head('Pick the steps to rank', { meta: 'Part 4 of 4' }) + `${progress(4, 3)}
+    <p class="muted">15 to 20 is a good number. ${name} will compare them two at a time.</p>
+    <div class="row" style="justify-content:space-between"><b id="gCount" aria-live="polite">${on.size} of ${all.length} picked</b><button type="button" class="btn sec small" data-act="genAuto">Pick 20 spread out</button></div>
+    <p class="warn small" id="gWarn"${on.size > 25 ? '' : ' hidden'}>More than 25 makes the ranking long.</p>
+    ${trigs.length > 1 ? `<div class="row" role="group" aria-label="Show steps for">${pick('genFilter', -1, 'All', fl === -1, '', 'chip')}${trigs.map((x, i) => pick('genFilter', i, esc(x), fl === i, '', 'chip')).join('')}</div>` : ''}
+    <div class="stack" style="gap:8px">${all.filter((it) => fl === -1 || it.ti === fl).map((it) => `<label class="check gpick"><input type="checkbox" data-act="genPick" data-v="${it.key}" ${on.has(it.key) ? 'checked' : ''}>${gItemHtml(it)}</label>`).join('')}</div>`
+      + foot(`Use these steps`, 'genUse', on.size < 3);
+  }
+  const R = g.rank;
+  if (p === 4) return head('Which is harder?', { back: 'genBack' }) + `
+    <p>You’ll see two practices at a time. Tap the one that would be harder for you.</p>
+    <ul class="list-plain"><li>About ${rankEstimate(g.items.length)} questions.</li><li>Go with your first answer. There are no wrong ones.</li><li>Some questions come back on purpose.</li><li>You can stop and finish later. Your answers stay on this phone.</li></ul>
+    <p class="note">Parents and clinicians: let ${name} choose. Stay nearby, but don’t suggest answers.</p>` + foot('Start', 'genStart');
+  if (p === 5) {
+    if (R.done) return head('All done', { back: 'genExit' }) + `<p class="muted">You answered ${R.asked.length} questions.</p><p>Last step: rate three of the practices. It takes about a minute.</p>` + foot('Rate three', 'genNext');
+    const tot = Math.max(rankEstimate(g.items.length), R.asked.length + 1), d = R.asked.length;
+    return `${bar('Step builder', { back: 'genExit', meta: `${d + 1} of about ${tot}` })}<main class="main">
+      <span class="who you">Your turn, ${name}</span>
+      <div class="bar8" aria-hidden="true"><i style="width:${Math.min(100, d / tot * 100)}%"></i></div>
+      <h1 tabindex="-1">Which would be harder?</h1>
+      <button type="button" class="choice" data-act="genAns" data-v="0">${gItemHtml(gItem(R.pair[0]))}</button>
+      <div class="or">or</div>
+      <button type="button" class="choice" data-act="genAns" data-v="1">${gItemHtml(gItem(R.pair[1]))}</button>
+      <p class="hint">Leave any time. Your answers so far are saved.</p></main>`;
+  }
+  const f = rankFit(), A = rankAnchors(f);
+  if (p === 6) {
+    A.forEach((x) => { if (!g.anchors[x.id]) g.anchors[x.id] = { suds: 50, exp: 50 }; });
+    return head('Rate three practices', { back: 'genBack' }) + `
+    <p class="muted">Two questions each. ${S.setup.parentLogs ? 'Parents: let ' + name + ' give the numbers.' : ''}</p>
+    ${A.map((x, i) => { const v = g.anchors[x.id]; return `<section class="card stack">${gItemHtml(gItem(x.id))}
+      ${rate('ga' + i, 'How upsetting would it be?', v.suds, { lo: 'calm', hi: 'most scared ever', bind: 'anc:' + x.id + ':suds' })}
+      ${rate('gb' + i, `How likely is it that ${g.fear.trim() || 'what you fear will happen'}? (in %)`, v.exp, { lo: 'won’t happen', hi: 'certain', bind: 'anc:' + x.id + ':exp' })}</section>`; }).join('')}` + foot('See my ladder', 'genNext');
+  }
+  const sc = rankScale(f), flags = rankFlags(R, sc.ordered), anc = new Set(A.map((x) => x.id));
+  const ok = R.checks.filter((c) => c.ok).length;
+  const list = f.slice().reverse().map((x) => ({ it: gItem(x.id), v: sc.score(x.s), anc: anc.has(x.id) }));
+  return head('Your new steps', { back: 'genBack' }) + `
+    <p class="muted">Hardest at the top. Numbers within about 10 of each other are close calls.${S.steps.length ? ` These are added to the ${S.steps.length} step${S.steps.length > 1 ? 's' : ''} already on your ladder.` : ''}</p>
+    <div class="ladder">${list.map((x) => `<div class="rung"><span class="num ${band(x.v)}">${x.v}</span><span class="txt"><b>${esc(x.it.a)}</b><small>${esc(x.it.r)}${x.it.ctx ? ' · ' + esc(x.it.ctx) : ''}${x.it.fmt ? ' · ' + esc(x.it.fmt) : ''}${x.anc ? ' · you rated this one' : ''}</small></span></div>`).join('')}</div>
+    <details class="clin"><summary>For your clinician</summary><div style="margin-top:4px">
+      <div class="kv"><span>Questions answered</span><b>${R.asked.length}</b></div>
+      <div class="kv"><span>Came-back questions answered the same</span><b>${ok} of ${R.checks.length}</b></div>
+      <div class="kv"><span>Picked the top practice</span><b>${R.asked.length ? Math.round(R.top / R.asked.length * 100) : 0}%</b></div>
+      <div class="kv"><span>Answers under ${FAST_MS / 1000} s</span><b>${R.fast}</b></div>
+      ${flags.length ? `<ul class="list-plain small warn" style="padding-left:28px;margin-top:8px">${flags.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="note" style="margin-top:8px">Answers look consistent.</p>'}
+      <p class="hint" style="margin-top:8px">Scores between the three rated steps are estimates from the ranking. The cut-offs for these flags are working rules, not published norms.</p></div></details>`
+    + foot('Add to my ladder', 'genSave', false, '<button class="btn sec" data-act="genRedo">Start over</button>');
+};
 
 V.home = () => {
   const cur = step(S.currentId);
@@ -508,6 +908,9 @@ V.home = () => {
       ${hasPin() ? `<button class="iconbtn" data-act="${ui.unlocked ? 'lockNow' : 'unlock'}" aria-label="${ui.unlocked ? 'Lock private section' : 'Open private section'}" style="color:var(--purple)">${ic(ui.unlocked ? 'unlock' : 'lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
+      ${genBusy() ? `<section class="card stack" style="border:2px solid var(--purple-soft)"><h2 class="h3">${S.gen.rank.done ? 'Your new steps are ranked' : 'Finish ranking your new steps'}</h2>
+        <p class="small muted">${S.gen.rank.done ? 'Rate three of them and add them to your ladder.' : S.gen.rank.asked.length + ' of about ' + rankEstimate(S.gen.items.length) + ' questions answered.'}</p>
+        <button class="btn blue" data-act="genOpen">Continue</button></section>` : ''}
       ${cur ? `<section class="card stack" aria-labelledby="curH" style="border:2px solid var(--blue)">
         <span class="small muted" id="curH">Your step now · ${onCur} practice${onCur === 1 ? '' : 's'}</span>
         <div style="display:flex;gap:12px;align-items:center"><span class="num ${band(cur.rating)}">${cur.rating}</span><h2 style="flex:1" class="h2">${esc(stepName(cur))}</h2></div>
@@ -772,6 +1175,7 @@ V.summary = () => {
       ${cur ? `<h3>Current step: ${esc(stepName(cur))}</h3>${trendChart(r.onCur)}` : ''}</section>
     <section class="card stack"><h2>Practice log</h2>${logs.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="Practice log table"><table class="sum" style="min-width:560px"><thead><tr><th scope="col" style="width:14%">When</th><th scope="col" style="width:20%">Step</th><th scope="col" style="width:24%">Prediction · belief</th><th scope="col" style="width:12%">Happened?</th><th scope="col" style="width:12%">Fear start · high · end</th><th scope="col" style="width:18%">What they learned</th></tr></thead><tbody>
       ${logs.map((l) => `<tr><td>${fmtDay(l.at)}</td><td>${esc(stepName(step(l.stepId)))}</td><td>${esc(l.prediction || '—')} · ${l.belief}%</td><td>${esc(l.happened || '—')}</td><td>${l.start} · ${l.peak} · ${l.end}${l.ritual ? ' (ritual)' : ''}</td><td>${esc(l.learned || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">No practices logged.</p>'}</section>
+    ${S.ranks.length ? `<section class="card stack"><h2>Step builder rankings</h2><ul class="list-plain small">${S.ranks.slice(-3).reverse().map((k) => `<li>${fmtDay(k.at)}: ${k.n} steps, ${k.asked} answers. Came-back questions answered the same: ${k.ok} of ${k.checks}. Picked the top practice ${k.top}%. Answers under ${FAST_MS / 1000} s: ${k.fast}.${k.flags.length ? ' ' + k.flags.map(esc).join(' ') : ''}</li>`).join('')}</ul></section>` : ''}
     ${checks.length ? `<section class="card stack"><h2>Weekly checks</h2><ul class="list-plain small">${checks.map((c) => `<li>${fmtDay(c.at)}: step fear ${c.stepFear}, fear ran the week ${c.weekFear}/10</li>`).join('')}</ul></section>` : ''}
     ${S.reviews.length ? `<section class="card stack"><h2>Session decisions</h2><ul class="list-plain small">${S.reviews.slice(-6).reverse().map((v) => `<li>${fmtDay(v.at)}: ${esc({ up: 'moved up', repeat: 'repeat step', split: 'added an easier step' }[v.choice])}, goal ${v.goal} days${v.scaleName ? `; ${esc(v.scaleName)} ${esc(v.scaleScore)}` : ''}${v.note ? ` — ${esc(v.note)}` : ''}</li>`).join('')}</ul></section>` : ''}
   </main>`;
@@ -832,11 +1236,12 @@ function go(view, opts = {}) {
 /* ---------- Bindings: inputs update data without re-rendering ---------- */
 function setPath(path, val) {
   if (path.startsWith('step:')) { const s = step(path.slice(5)); if (s) { s.rating = val; saveSoon(); } return; }
+  if (path.startsWith('anc:')) { const [, id, k] = path.split(':'); const a = S.gen && S.gen.anchors[id]; if (a) { a[k] = val; if (k === 'suds') a.t = 1; saveSoon(); } return; }
   const [root, ...rest] = path.split('.');
-  let o = root === 'd' ? ui.draft : S;
+  let o = root === 'd' ? ui.draft : root === 'g' ? S.gen : S;
   for (let i = 0; i < rest.length - 1; i++) o = o[rest[i]];
   o[rest[rest.length - 1]] = val;
-  if (root === 's') saveSoon();
+  if (root === 's' || root === 'g') saveSoon();
 }
 app.addEventListener('input', (e) => {
   const el = e.target, b = el.dataset.bind;
@@ -911,9 +1316,68 @@ async function act(a, v, el) {
     case 'setStart': S.currentId = v; save(); return render();
     case 'buildDone': save(); toast('Ladder saved'); return go('home');
     case 'editLadder': return go('build', { part: 2 });
+    case 'genOpen': {
+      if (!S.gen) S.gen = genNew();
+      const R = S.gen.rank; save();
+      if (R && R.done) return go('gen', { part: 6 });
+      if (R) { ui.gt0 = performance.now(); return go('gen', { part: 5 }); }
+      return go('gen', { part: S.gen.items.length ? 3 : 0 });
+    }
+    case 'genExit': save(); return S.steps.length && S.currentId ? go('home') : go('build', { part: 2 });
+    case 'genTpl': genSetTpl(S.gen, v); save(); return render();
+    case 'genAddStep': S.gen.steps.push(''); save(); render(); { const ins = app.querySelectorAll('input[data-bind^="g.steps."]'); if (ins.length) ins[ins.length - 1].focus(); } return;
+    case 'genDelStep': S.gen.steps.splice(+v, 1); save(); return render();
+    case 'genIdea': { const tr = S.gen.triggers; S.gen.triggers = tr.includes(v) ? tr.filter((x) => x !== v) : [...tr.filter((x) => x.trim()), v].slice(0, 7); if (!S.gen.triggers.length) S.gen.triggers = ['']; save(); return render(); }
+    case 'genAddTrig': S.gen.triggers.push(''); save(); render(); { const ins = app.querySelectorAll('input[data-bind^="g.triggers."]'); if (ins.length) ins[ins.length - 1].focus(); } return;
+    case 'genDelTrig': S.gen.triggers.splice(+v, 1); save(); return render();
+    case 'genFilter': ui.gfilter = +v; return render();
+    case 'genDim': {
+      const [k, x] = v.split(':'), on = S.gen.on[k];
+      S.gen.on[k] = on.includes(x) ? on.filter((y) => y !== x) : [...on, x];
+      S.gen.picked = genAutoPick(genItems(S.gen)); save(); return render();
+    }
+    case 'genPick': {
+      S.gen.picked = el.checked ? [...new Set([...S.gen.picked, v])] : S.gen.picked.filter((k) => k !== v);
+      save();
+      const all = genItems(S.gen), n = S.gen.picked.filter((k) => all.some((x) => x.key === k)).length;
+      document.getElementById('gCount').textContent = `${n} of ${all.length} picked`;
+      document.getElementById('gWarn').hidden = n <= 25;
+      const b = app.querySelector('.foot [data-act="genUse"]'); if (b) b.disabled = n < 3;
+      return;
+    }
+    case 'genAuto': S.gen.picked = genAutoPick(genItems(S.gen)); save(); return render();
+    case 'genNext': {
+      const g = S.gen;
+      if (ui.part === 1) {
+        g.triggers = [...new Set(g.triggers.map((x) => x.trim()).filter(Boolean))]; g.fear = g.fear.trim(); g.steps = g.steps.map((x) => x.trim()).filter(Boolean);
+        const ok = g.triggers.length && g.fear && g.steps.length;
+        if (!g.triggers.length) g.triggers = [''];
+        if (!g.steps.length) g.steps = [''];
+        if (!ok) { toast('Fill in at least one trigger, the fear and at least one ritual step.'); render(); return; }
+        ui.gfilter = -1;
+        g.picked = genAutoPick(genItems(g));
+      }
+      if (ui.part === 2 && genItems(g).length < 3) return;
+      if (ui.part === 6 && rankAnchors(rankFit()).some((x) => !(g.anchors[x.id] || {}).t)) { toast('Move each “How upsetting” slider to your number, even if it stays at 50.'); return; }
+      ui.part = Math.min(7, ui.part + 1); save(); return render();
+    }
+    case 'genBack': ui.part = ui.part === 4 ? 3 : Math.max(0, ui.part - 1); save(); return render();
+    case 'genUse': {
+      const all = genItems(S.gen), keep = all.filter((x) => S.gen.picked.includes(x.key));
+      if (keep.length < 3) return;
+      if (S.gen.rank && S.gen.rank.asked.length && !(await ask({ title: 'Start the ranking again?', body: 'The answers given so far will be cleared.', ok: 'Start again', danger: true }))) return;
+      S.gen.items = keep.slice(0, 40).map((x) => ({ id: uid(), a: x.a, r: x.r, ctx: x.ctx, fmt: x.fmt }));
+      S.gen.rank = null; S.gen.anchors = {}; save(); return go('gen', { part: 4 });
+    }
+    case 'genStart': rankStart(); save(); return go('gen', { part: 5 });
+    case 'genAns': rankAnswer(+v); save(); return render();
+    case 'genRedo':
+      if (!(await ask({ title: 'Start the ranking over?', body: 'All answers and ratings for these steps will be cleared. The steps stay.', ok: 'Start over', danger: true }))) return;
+      S.gen.rank = null; S.gen.anchors = {}; save(); return go('gen', { part: 4 });
+    case 'genSave': return genSave();
     case 'startLog': {
       const cur = step(S.currentId);
-      return go('log', { draft: { phase: 'before', stepId: S.currentId, prediction: '', belief: 50, start: cur ? cur.rating : 50,
+      return go('log', { draft: { phase: 'before', stepId: S.currentId, prediction: '', belief: cur && cur.expect != null ? cur.expect : 50, start: cur ? cur.rating : 50,
         ratings: [], urge: 5, end: 30, happened: null, ritual: null, ritualType: null, asked: null, given: null, learned: '',
         private: !!(cur && cur.private), nowVal: cur ? cur.rating : 50 } });
     }
@@ -951,6 +1415,24 @@ async function act(a, v, el) {
   }
 }
 const toggle = (arr, v) => arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
+
+/* Ranked steps go onto the ladder as ordinary steps. The likelihood rating
+   on the three rated steps is kept, and becomes the starting "how sure are
+   you?" when a practice on that step is logged. */
+function genSave() {
+  const g = S.gen, R = g.rank, f = rankFit(), sc = rankScale(f), now = Date.now();
+  f.forEach((x, i) => {
+    const it = gItem(x.id), a = g.anchors[x.id];
+    S.steps.push({ id: uid(), text: genText(it).slice(0, 200), rating: sc.score(x.s), private: false, done: false, created: now + i, expect: a ? a.exp : null });
+  });
+  S.ranks.push({ at: now, n: g.items.length, asked: R.asked.length, ok: R.checks.filter((c) => c.ok).length, checks: R.checks.length,
+    top: R.asked.length ? Math.round(R.top / R.asked.length * 100) : 50, fast: R.fast, flags: rankFlags(R, sc.ordered) });
+  S.ranks = S.ranks.slice(-10);
+  g.items = []; g.rank = null; g.anchors = {};
+  if (!S.currentId || !step(S.currentId) || step(S.currentId).done) S.currentId = suggestStart();
+  save(); toast(f.length + ' steps added to your ladder');
+  go('build', { part: 4 });
+}
 
 async function cancelLog() {
   const d = ui.draft;
@@ -1063,6 +1545,7 @@ setInterval(() => {
 
 /* ---------- Start ---------- */
 if (!S.setup) ui.view = 'setup';
+else if (!S.steps.length && genBusy()) { ui.view = 'gen'; ui.part = S.gen.rank.done ? 6 : 5; }
 else if (!S.steps.length) ui.view = 'build';
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
