@@ -180,7 +180,7 @@
   .logrow .d.minus{color:var(--red-text); font-weight:700; font-family:"Chakra Petch";}
 
 
-  /* 7-day chart (parent Log tab) — colours validated on #182038: earned #2FB0A2, lost #F43F5E */
+  /* 7-day chart (parent Log tab) — colors validated on #182038: earned #2FB0A2, lost #F43F5E */
   .wk{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 14px 10px; margin-bottom:16px; position:relative;}
   .wk-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:10px;}
   .wk-h b{font-size:1rem; font-weight:600;}
@@ -475,7 +475,7 @@ const PBHICON=(()=>{
   function svg(k,cls){ const d=P[k]; return d?`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`:""; }
   /* html(emoji)            the icon (or the emoji) inline, sized by the surrounding font
      html(emoji,{tile:1})   the same inside a tinted rounded square: line icons read better
-                            for young children on a coloured ground than bare strokes
+                            for young children on a colored ground than bare strokes
      html(emoji,{tile:1,tint:3})  force the tint (3 = red, for take-aways and fines) */
   function html(e,o){ const k=key(e), tile=o&&o.tile;
     if(tile) return k?`<span class="ict t${o.tint!=null?o.tint:TINT[k]}" aria-hidden="true">${svg(k)}</span>`:`<span class="ict emo" aria-hidden="true">${esc(norm(e))}</span>`;
@@ -531,7 +531,7 @@ const PBHICON=(()=>{
    - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
-   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   Each app sets window.PBHUI_CFG before this runs (button classes, colors).
    ===================================================================== */
 const PBHUI=(()=>{
   const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
@@ -656,7 +656,7 @@ const PBHUI=(()=>{
       const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
     }).then(v=>v===true);
   }
-  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if canceled. */
   function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
     return dialog((sh,finish)=>{ head(sh,title,body);
       const f=document.createElement("div"); f.className="field pbhui-field";

@@ -23,7 +23,7 @@
 </style>
 <style>
   :root{
-    /* Perspective Behavioral Health palette: navy ink and actions, blue accents, cool blue-grey grounds. Gold stays for the coins. */
+    /* Perspective Behavioral Health palette: navy ink and actions, blue accents, cool blue-gray grounds. Gold stays for the coins. */
     --sky1:#E4ECF7; --sky2:#F5F8FC; --sky3:#EDF2F9;
     --ink:#1E2640; --ink-soft:#4A5570; --line:#D9E2EF;
     --card:#FFFFFF; --panel:#EEF3FA;
@@ -646,7 +646,7 @@ const PBHICON=(()=>{
   function svg(k,cls){ const d=P[k]; return d?`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`:""; }
   /* html(emoji)            the icon (or the emoji) inline, sized by the surrounding font
      html(emoji,{tile:1})   the same inside a tinted rounded square: line icons read better
-                            for young children on a coloured ground than bare strokes
+                            for young children on a colored ground than bare strokes
      html(emoji,{tile:1,tint:3})  force the tint (3 = red, for take-aways and fines) */
   function html(e,o){ const k=key(e), tile=o&&o.tile;
     if(tile) return k?`<span class="ict t${o.tint!=null?o.tint:TINT[k]}" aria-hidden="true">${svg(k)}</span>`:`<span class="ict emo" aria-hidden="true">${esc(norm(e))}</span>`;
@@ -702,7 +702,7 @@ const PBHICON=(()=>{
    - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
-   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   Each app sets window.PBHUI_CFG before this runs (button classes, colors).
    ===================================================================== */
 const PBHUI=(()=>{
   const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
@@ -827,7 +827,7 @@ const PBHUI=(()=>{
       const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
     }).then(v=>v===true);
   }
-  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if canceled. */
   function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
     return dialog((sh,finish)=>{ head(sh,title,body);
       const f=document.createElement("div"); f.className="field pbhui-field";
@@ -939,8 +939,8 @@ const store = (() => {
   } catch(e){ let mem=null; return { async get(){return mem;}, async set(v){mem=v;} }; }
 })();
 
-/* ---------- children: colours, avatars, starting lists ---------- */
-// Each child has a colour that tints their jar and chip, so a parent can see at a glance who they're tapping for.
+/* ---------- children: colors, avatars, starting lists ---------- */
+// Each child has a color that tints their jar and chip, so a parent can see at a glance who they're tapping for.
 const THEMES={
   blue: {light:"#D6E4F7", mid:"#5B8AD6", deep:"#2F5FA8", label:"Blue"},
   navy: {light:"#D9DEEC", mid:"#5A6890", deep:"#1E2640", label:"Navy"},
@@ -1523,7 +1523,7 @@ function buildSetup(){
   addB.onclick=()=>{ K.behaviors.push({id:uid(),emoji:"⭐",name:"New behavior",val:1}); save(); buildSetup(); };
   c.appendChild(addB);
 }
-/* avatar + colour for a child */
+/* avatar + color for a child */
 function lookPicker(K,onChange){
   const w=document.createElement("div"); w.className="field";
   w.innerHTML=`<label>Look</label><div class="avpick"></div><div class="swpick"></div>`;

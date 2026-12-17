@@ -6,7 +6,8 @@
 <title>ERP Practice — Clinical Toolbox</title>
 <meta name="description" content="Exposure practice for OCD. Everything stays on this phone.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F4F7FB">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F7FB">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ERP Practice">
@@ -14,136 +15,139 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="ios.css">
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');font-weight:700 800;font-display:swap}
-:root{--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--field:#C9D5E6;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--red:#A8324B;--red-soft:#FBE1E5;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8;--purple:#5443A0;--purple-soft:#E8E2F7}
+:root{--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--field:#7D8BA3;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--red:#A8324B;--red-soft:#FBE1E5;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8;--purple:#5443A0;--purple-soft:#E8E2F7;--done-bg:#F7FBFA;--teal-line:#9FD9D6;--teal-mid:#D3EEE6;--blue-mid:#DCE8F8}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--blue:#8DB4F0;--blue-soft:#16243A;--teal:#6FD1C9;--teal-soft:#102E2C;--red:#FF8FA3;--red-soft:#44161F;--amber:#F5C86B;--amber-soft:#3A2E10;--amber-line:#6B5420;--purple:#B9AEF5;--purple-soft:#2A2448;--done-bg:#0F2422;--teal-line:#2F6E69;--teal-mid:#154039;--blue-mid:#1C3255}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh}
 button,input,textarea,select{font:inherit;color:inherit}
+a:not(.btn){color:var(--blue)}
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
-.top .title{font-weight:700;font-size:16px;flex:1;min-width:0}
-.top .meta{font-size:14px;color:var(--muted);font-weight:600}
+.top .title{font-weight:700;font-size:var(--t-cal);flex:1;min-width:0}
+.top .meta{font-size:var(--t-sub);color:var(--muted);font-weight:600}
 .main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:14px}
-.foot{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid #E3EAF3;padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
+.foot{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 h1,h2,h3{margin:0}
-h1{font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
-h2{font-size:19px;line-height:1.25;font-weight:700}
-h3,.h3{font-size:16px;line-height:1.3;font-weight:700}
+h1{font-size:var(--t-t1);line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h2{font-size:var(--t-t3);line-height:1.25;font-weight:700}
+h3,.h3{font-size:var(--t-cal);line-height:1.3;font-weight:700}
 p{margin:0;line-height:1.5}
 .muted{color:var(--muted)}
-.small{font-size:14px}
+.small{font-size:var(--t-sub)}
 .stack{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.note{background:var(--teal-soft);color:var(--teal);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
-.warn{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.note{background:var(--teal-soft);color:var(--teal);border-radius:14px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
+.warn{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:14px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
 .warn b{color:var(--amber)}
-.btn{min-height:52px;border-radius:14px;border:none;background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
-.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn{min-height:52px;border-radius:14px;border:none;background:var(--ink);color:var(--on);font-weight:700;font-size:var(--t-cal);padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sec{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
 .btn.blue{background:var(--blue)}
 .btn.danger{background:var(--red)}
 .btn.grow{flex:1}
-.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn.small{min-height:44px;font-size:var(--t-sub);padding:0 14px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
-.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer}
-.pick{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3}
+.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:var(--t-sub);min-height:44px;padding:0 4px;cursor:pointer}
+.pick{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:var(--t-sub);font-weight:600;text-align:left;cursor:pointer;line-height:1.3}
 .pick[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
 .pick.chip{border-radius:999px;min-height:44px}
-.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:var(--t-sub);margin-top:2px}
 .seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
 .seg .pick{text-align:center;padding:10px 6px}
-label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:var(--t-sub);line-height:1.35;cursor:pointer}
 label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
-label.check em{font-style:normal;color:var(--muted);font-size:14px}
+label.check em{font-style:normal;color:var(--muted);font-size:var(--t-sub)}
 .sub{padding:2px 0 6px 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field>label,.lbl{font-size:15px;font-weight:700}
-.hint{font-size:14px;color:var(--muted);line-height:1.4}
-input[type=text],input[type=password],textarea{font-size:16px;background:#fff;border:1px solid var(--field);border-radius:12px;padding:12px;min-height:48px;width:100%}
+.field>label,.lbl{font-size:var(--t-sub);font-weight:700}
+.hint{font-size:var(--t-sub);color:var(--muted);line-height:1.4}
+input[type=text],input[type=password],textarea{font-size:max(16px,var(--t-cal));background:var(--surface);border:1px solid var(--field);border-radius:12px;padding:12px;min-height:48px;width:100%}
 textarea{min-height:92px;resize:vertical;line-height:1.4}
 input[type=range]{width:100%;accent-color:var(--blue);height:34px;margin:0}
-.rate{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 8px;display:flex;flex-direction:column;gap:2px}
+.rate{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 8px;display:flex;flex-direction:column;gap:2px}
 .rate .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.rate output{font-weight:800;font-size:22px;color:var(--blue);min-width:44px;text-align:right}
-.rate .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.rate output{font-weight:800;font-size:var(--t-t2);color:var(--blue);min-width:44px;text-align:right}
+.rate .ends{display:flex;justify-content:space-between;font-size:var(--t-fn);color:var(--muted)}
 .progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
 .progress span{height:6px;border-radius:3px;background:var(--line)}
 .progress span.on{background:var(--blue)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat .k{font-size:14px;color:var(--muted);font-weight:600;line-height:1.3}
-.stat .v{font-size:26px;font-weight:800;margin-top:2px}
-.stat .v small{font-size:15px;color:var(--muted);font-weight:600}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat .k{font-size:var(--t-sub);color:var(--muted);font-weight:600;line-height:1.3}
+.stat .v{font-size:var(--t-t1);font-weight:800;margin-top:2px}
+.stat .v small{font-size:var(--t-sub);color:var(--muted);font-weight:600}
 /* The ladder: two rails, one rung per step, hardest at the top */
 .ladder{position:relative;padding:4px 0 4px 26px;display:flex;flex-direction:column;gap:8px}
 .ladder::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--line)}
-.rung{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;width:100%;text-align:left;font-size:15px;line-height:1.3}
+.rung{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;width:100%;text-align:left;font-size:var(--t-sub);line-height:1.3}
 .rung::before{content:"";position:absolute;left:-18px;top:50%;width:18px;height:4px;margin-top:-2px;background:var(--line)}
 .rung.now{border:2px solid var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
 .rung.now::before{background:var(--blue)}
-.rung.done{background:#F7FBFA}
-.rung.done::before{background:#9FD9D6}
+.rung.done{background:var(--done-bg)}
+.rung.done::before{background:var(--teal-line)}
 .rung .txt{flex:1;min-width:0}
 button.rung{cursor:pointer}
-.num{flex:none;width:44px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:16px}
-.b-low{background:#D3EEE6;color:var(--teal)}.b-mid{background:#DCE8F8;color:var(--blue)}.b-high{background:var(--red-soft);color:var(--red)}
-.tag{flex:none;font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
-.tag.now{background:var(--blue);color:#fff}.tag.done{background:#D3EEE6;color:var(--teal)}.tag.priv{background:var(--purple-soft);color:var(--purple)}
+.num{flex:none;width:44px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:var(--t-cal)}
+.b-low{background:var(--teal-mid);color:var(--teal)}.b-mid{background:var(--blue-mid);color:var(--blue)}.b-high{background:var(--red-soft);color:var(--red)}
+.tag{flex:none;font-size:var(--t-fn);font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag.now{background:var(--blue);color:var(--on)}.tag.done{background:#D3EEE6;color:var(--teal)}.tag.priv{background:var(--purple-soft);color:var(--purple)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.week .d{font-size:13px;color:var(--muted);font-weight:600}
-.week .dot{width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;color:#fff}
+.week .d{font-size:var(--t-fn);color:var(--muted);font-weight:600}
+.week .dot{width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--on)}
 .week .dot.yes{background:var(--teal);border-color:var(--teal)}
 .week .today .d{color:var(--ink);font-weight:800}
-.entry{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-.entry .eh{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-weight:600}
-.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px}
-.p-no{background:#D3EEE6;color:var(--teal)}.p-partly{background:var(--purple-soft);color:var(--purple)}.p-yes{background:var(--red-soft);color:var(--red)}
-.timer{font-size:56px;font-weight:800;text-align:center;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.entry .eh{display:flex;justify-content:space-between;gap:10px;font-size:var(--t-sub);color:var(--muted);font-weight:600}
+.pill{font-size:var(--t-fn);font-weight:700;padding:3px 9px;border-radius:999px}
+.p-no{background:var(--teal-mid);color:var(--teal)}.p-partly{background:var(--purple-soft);color:var(--purple)}.p-yes{background:var(--red-soft);color:var(--red)}
+.timer{font-size:var(--t-xl);font-weight:800;text-align:center;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .due{border-color:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
 .list-plain{margin:0;padding-left:20px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 16px;border-radius:12px;font-weight:600;font-size:var(--t-sub);max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 dialog{border:none;border-radius:18px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
 dialog::backdrop{background:rgba(30,38,64,.45)}
 dialog .stack{gap:12px}
 .pinrow{display:flex;gap:10px;justify-content:center}
-.pinrow input{width:100%;max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
-table.sum{width:100%;border-collapse:collapse;font-size:14px}
-table.sum th,table.sum td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #E3EAF3}
+.pinrow input{width:100%;max-width:220px;text-align:center;font-size:max(16px,var(--t-t1));letter-spacing:.4em;font-weight:700}
+table.sum{width:100%;border-collapse:collapse;font-size:var(--t-sub)}
+table.sum th,table.sum td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
 table.sum th{font-weight:700}
-table.sum thead th{color:var(--muted);font-size:13px}
+table.sum thead th{color:var(--muted);font-size:var(--t-fn)}
 .tablewrap{overflow-x:auto}
 /* Step builder */
-.who{align-self:flex-start;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px}
+.who{align-self:flex-start;font-size:var(--t-fn);font-weight:800;padding:4px 10px;border-radius:999px}
 .who.clin{background:var(--purple-soft);color:var(--purple)}.who.you{background:var(--teal-soft);color:var(--teal)}
-.dim{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0;background:#fff}
-.dim legend{font-weight:700;font-size:15px;padding:0 4px}
+.dim{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0;background:var(--surface)}
+.dim legend{font-weight:700;font-size:var(--t-sub);padding:0 4px}
 .dim .row{gap:6px}
-.dim .pick.chip{min-height:40px;padding:6px 12px;font-size:14px}
+.dim .pick.chip{min-height:40px;padding:6px 12px;font-size:var(--t-sub)}
 .dim .pick:disabled{opacity:.45;text-decoration:line-through;cursor:not-allowed}
 .gi{display:block}
 .gi .ga{display:block;font-weight:700;line-height:1.3}
 .gi .gr{display:block;color:var(--blue);font-weight:600;line-height:1.3;margin-top:2px}
 .gi .gt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.gi .gt span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+.gi .gt span{font-size:var(--t-c1);font-weight:700;padding:2px 8px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
 .gi .gt span.f{background:var(--amber-soft);color:var(--amber)}
 label.check.gpick{align-items:flex-start}
 label.check.gpick:has(input:checked){border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
-.choice{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;min-height:112px;cursor:pointer;font-size:17px;color:var(--ink)}
+.choice{display:block;width:100%;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:112px;cursor:pointer;font-size:var(--t-body);color:var(--ink)}
 .choice:active{background:var(--blue-soft);border-color:var(--blue)}
-.choice .gr{font-size:16px}
-.or{text-align:center;color:var(--muted);font-weight:700;font-size:14px}
+.choice .gr{font-size:var(--t-cal)}
+.or{text-align:center;color:var(--muted);font-weight:700;font-size:var(--t-sub)}
 .bar8{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .bar8 i{display:block;height:100%;background:var(--blue);border-radius:4px}
-.rung .txt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-details.clin{background:#fff;border:2px solid var(--purple-soft);border-radius:14px;padding:10px 14px}
+.rung .txt small{display:block;color:var(--muted);font-size:var(--t-fn);margin-top:2px}
+details.clin{background:var(--surface);border:2px solid var(--purple-soft);border-radius:14px;padding:10px 14px}
 details.clin summary{font-weight:700;color:var(--purple);cursor:pointer;min-height:36px;display:flex;align-items:center}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #EEF2F7;font-size:15px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:var(--t-sub)}
 .kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -176,7 +180,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* Lucide icons (ISC licence), inlined so the app works offline */
+/* Lucide icons (ISC license), inlined so the app works offline */
 const ICON = {
   back: '<path d="m15 18-6-6 6-6"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -210,7 +214,7 @@ const GROUPS = [
     ['Throwing up, or seeing someone throw up'], ['Feeling dirty after a person or place'], ['Sticky or slimy things feel unbearable']] },
   { id: 'harm', label: 'Something bad happening, or it being my fault', fears: [
     ['I left the door unlocked or the stove on'], ['Someone I love will get hurt unless I do something'], ['I might hurt someone by accident'],
-    ['I did something wrong and will get in trouble'], ['Some numbers, colours or words are bad luck'], ['I’m not sure I really did it right']] },
+    ['I did something wrong and will get in trouble'], ['Some numbers, colors or words are bad luck'], ['I’m not sure I really did it right']] },
   { id: 'thoughts', label: 'Thoughts that feel wrong or scary', fears: [
     ['Pictures in my head of hurting someone'], ['I did something bad or sinful'], ['I might be a bad person deep down'],
     ['I might say something terrible'], ['Unwanted sexual thoughts', 1], ['Doubts about who I am or who I like', 1]] },
@@ -287,7 +291,7 @@ const GT = {
       ['the dog’s leash, bowl and toys', ['Look at the dog’s leash, bowl and toys', 'Touch the dog’s leash', 'Hold the dog’s toys and bowl', 'Hold the dog’s toys, then touch your face']],
       ['the grass in your yard', ['Stand on the grass in your yard', 'Touch the grass in your yard', 'Sit on the grass in your yard', 'Sit on the grass, then touch your face']],
       ['a park or trail', ['Walk on a park trail', 'Touch a park bench', 'Sit on a park bench', 'Touch a bench or trail sign, then your face']],
-      ['a neighbour’s dog', ['Watch a neighbour’s dog from the sidewalk', 'Let a neighbour’s dog sniff your hand', 'Pet a neighbour’s dog', 'Pet a neighbour’s dog, then touch your face']],
+      ['a neighbor’s dog', ['Watch a neighbor’s dog from the sidewalk', 'Let a neighbor’s dog sniff your hand', 'Pet a neighbor’s dog', 'Pet a neighbor’s dog, then touch your face']],
       ['the garage or shed', ['Stand in the garage doorway', 'Walk into the garage', 'Touch a box or tool in the garage', 'Touch a box in the garage, then your face']],
       ['pictures of wild animals', ['Look at a picture of a raccoon', 'Look at pictures of mice and bats', 'Watch a video of bats', 'Watch a video about rabies'], ['spoil']]
     ],
@@ -303,7 +307,7 @@ const GT_FROM_RITUAL = { wash: 'washing', check: 'checking', repeat: 'symmetry',
 const GD = {
   exp: ['Exposure', [['c0', 'Lowest contact'], ['c1', 'Light contact'], ['c2', 'Full contact'], ['c3', 'Most contact'], ['dur', 'Longer'], ['reps', 'Repeated']]],
   rp: ['Response prevention', [['d5', 'Delay 5 min'], ['d30', 'Delay 30 min'], ['dEve', 'Delay to evening'], ['shorten', 'Shorten'], ['skip', 'Skip one step'], ['wrong', 'Do it “wrong”'], ['spoil', 'Spoil it'], ['none', 'No ritual']]],
-  ctx: ['Context', [['home', 'At home'], ['out', 'Out in public'], ['obs', 'Someone watching'], ['alone', 'Alone'], ['nosafe', 'No safety behaviours']]],
+  ctx: ['Context', [['home', 'At home'], ['out', 'Out in public'], ['obs', 'Someone watching'], ['alone', 'Alone'], ['nosafe', 'No safety behaviors']]],
   fmt: ['Format', [['vivo', 'Do it'], ['imag', 'Script'], ['both', 'Script, then do it']]]
 };
 const RP_KIND = { d5: 'delay', d30: 'delay', dEve: 'delay', shorten: 'shorten', skip: 'shorten', wrong: 'wrong', spoil: 'spoil', none: 'none' };
@@ -336,7 +340,7 @@ function cleanGen(g) {
   if (!g || typeof g !== 'object' || !GT[g.tpl]) return null;
   const T = 9e15, sa = (a, max, n) => (Array.isArray(a) ? a : []).slice(0, n).map((v) => str(v, max));
   const on = {}; Object.keys(GD).forEach((k) => { const ok = GD[k][1].map((o) => o[0]); on[k] = (g.on && Array.isArray(g.on[k]) ? g.on[k] : []).filter((v) => ok.includes(v)); });
-  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7), fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
+  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7).map((t) => t === 'a neighbour’s dog' ? 'a neighbor’s dog' : t),   // idea renamed to US spelling (Dec 2026) fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
     picked: sa(g.picked, 40, 500).filter((k) => /^[a-z0-9-]{3,40}$/i.test(k)),
     items: (Array.isArray(g.items) ? g.items : []).filter((o) => o && ID.test(o.id)).slice(0, 40)
       .map((o) => ({ id: o.id, a: str(o.a, 110), r: str(o.r, 70), ctx: str(o.ctx, 30), fmt: str(o.fmt, 30) })),
@@ -470,7 +474,7 @@ function genRp(g, rp) {
     shorten: t.shorten || (first ? 'Only “' + first + '”, nothing more' : 'Do only the first part of the ritual'), wrong: 'Then ' + (t.wrong || v + ' differently'),
     spoil: 'Then ' + (t.spoil || ''), none: 'Don’t ' + v + ' at all' }[rp];
 }
-/* Every combination of the ticked choices. Each item is two short lines
+/* Every combination of the checked choices. Each item is two short lines
    (what you do / what you don't do) plus context and format, so it reads
    quickly in a "which is harder?" pair and fits a ladder step. The key is
    built from the choices, so a pick survives edits to the wording. */
@@ -517,8 +521,8 @@ const genText = (it) => (it.fmt ? it.fmt + ': ' : '') + it.a + '. ' + it.r + (it
    check questions instead: after every 6 sorting questions, either an
    earlier pair again with the sides swapped, or a pair the sort never asked
    whose answer follows from it (A over B and B over C, so A over C). Both
-   use items far apart in the order, because a flip between neighbours is
-   expected and says nothing. Sides are randomised. */
+   use items far apart in the order, because a flip between neighbors is
+   expected and says nothing. Sides are randomized. */
 const gItem = (id) => S.gen.items.find((o) => o.id === id);
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function rankStart() {
@@ -679,13 +683,13 @@ V.setup = () => {
   if (p === 0) return `<main class="main" style="padding-top:calc(env(safe-area-inset-top) + 28px)">
     <div style="display:flex;align-items:center;gap:12px;color:var(--blue)">${ic('ladder', 44)}<span class="small" style="color:var(--muted);font-weight:600;line-height:1.3">Clinical Toolbox<br>Perspective Behavioral Health</span></div>
     <h1 tabindex="-1">Face fears one step at a time</h1>
-    <p class="muted">Build a ladder of things OCD makes hard, practise one step at a time, and track what you learn. Set it up together in a session with your clinician.</p>
+    <p class="muted">Build a ladder of things OCD makes hard, practice one step at a time, and track what you learn. Set it up together in a session with your clinician.</p>
     <div class="card stack"><h2 class="h3" style="display:flex;gap:8px;align-items:center;color:var(--teal)">${ic('shield', 20)} Everything stays on this phone</h2>
     <p class="small muted">Nothing is sent unless you send it. Share progress by showing this phone in session, printing a summary, or sending the short weekly log to your clinician yourself. If the phone is lost or its browser data is cleared, the logs are gone, so download a backup now and then.</p></div>
     <a class="btn sec" href="guide.html">${ic('book', 18)} How ERP Practice works</a>
   </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
   if (p === 1) return `${bar('Setup', { back: 'setupBack', meta: 'Part 1 of 3' })}<main class="main">${progress(3, 0)}
-    <h1 tabindex="-1">Who is practising?</h1>
+    <h1 tabindex="-1">Who is practicing?</h1>
     <div class="field"><label for="nm">First name or nickname</label><input id="nm" type="text" autocomplete="off" maxlength="30" value="${esc(st.name)}" data-bind="d.name"></div>
     <div class="field"><span class="lbl" id="ageL">Age</span><div class="seg" style="--n:2" role="group" aria-labelledby="ageL">
       ${pick('setAge', 'child', 'Under 13', st.age === 'child')}${pick('setAge', 'teen', '13 or older', st.age === 'teen')}</div>
@@ -718,7 +722,7 @@ function goalStepper(goal, act) {
     <div class="card" style="display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px">
       <span style="flex:1" class="small muted">Days a week with at least one practice</span>
       <button type="button" class="btn sec small" style="width:48px;padding:0" data-act="${act}" data-v="-1" aria-label="Fewer days">−</button>
-      <span style="min-width:58px;text-align:center;font-weight:800;font-size:17px" aria-live="polite" aria-labelledby="gL">${goal} days</span>
+      <span style="min-width:58px;text-align:center;font-weight:800;font-size:var(--t-body)" aria-live="polite" aria-labelledby="gL">${goal} days</span>
       <button type="button" class="btn sec small" style="width:48px;padding:0" data-act="${act}" data-v="1" aria-label="More days">+</button></div></div>`;
 }
 let persistState = 'unknown';
@@ -742,7 +746,7 @@ V.build = () => {
   const foot = (label, act = 'buildNext', dis = false) => `</main><footer class="foot">${p > 0 ? '<button class="btn sec" data-act="buildBack">Back</button>' : ''}<button class="btn grow" data-act="${act}"${dis ? ' disabled' : ''}>${label}</button></footer>`;
   if (p === 0) {
     return head('What does OCD push you to worry about?') + `
-      <p class="muted">Pick every group that fits, then tick the worries that sound like yours. Having several is normal.</p>
+      <p class="muted">Pick every group that fits, then check the worries that sound like yours. Having several is normal.</p>
       <div class="stack">${GROUPS.map((g) => {
         const on = S.groups.includes(g.id);
         const fears = g.fears.filter((f) => !f[1] || teen());
@@ -769,7 +773,7 @@ V.build = () => {
   }
   if (p === 2) {
     return head('Where does it show up?') + `
-      <p class="muted">Write each step as something you could practise: a place, an object, a thought. Include some easy ones. About 10 is a good ladder.</p>
+      <p class="muted">Write each step as something you could practice: a place, an object, a thought. Include some easy ones. About 10 is a good ladder.</p>
       <section class="card stack" style="border:2px solid var(--purple-soft)"><h2 class="h3">${genBusy() ? 'Finish the step builder' : 'Or make steps with the step builder'}</h2>
         <p class="small muted">${genBusy() ? 'There’s a ranking in progress. Pick up where you left off.' : 'Your clinician enters the trigger, the fear and the ritual. The app makes practice steps from them, and you put them in order by answering “which is harder?”'}</p>
         <button class="btn blue" data-act="genOpen">${ic('ladder', 18)} ${genBusy() ? 'Continue' : 'Open the step builder'}</button></section>
@@ -830,7 +834,7 @@ V.gen = () => {
       <div class="stack" style="gap:6px">${g.steps.map((x, i) => `<div style="display:flex;gap:6px;align-items:center"><input type="text" maxlength="60" autocomplete="off" aria-label="Ritual step ${i + 1}" value="${esc(x)}" data-bind="g.steps.${i}" style="flex:1;min-width:0">
         ${g.steps.length > 1 ? `<button type="button" class="iconbtn" data-act="genDelStep" data-v="${i}" aria-label="Remove ritual step ${i + 1}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')}</div>
       ${g.steps.length < 8 ? `<button type="button" class="linkbtn" data-act="genAddStep" style="align-self:flex-start">${ic('plus', 16)} Add a step</button>` : ''}
-      <p class="hint">With “Skip one step” ticked on the next screen, each ritual step gets its own practices that leave just that step out.</p></div>` + foot('Next', 'genNext');
+      <p class="hint">With “Skip one step” checked on the next screen, each ritual step gets its own practices that leave just that step out.</p></div>` + foot('Next', 'genNext');
   if (p === 2) {
     const n = genItems(g).length;
     return head('Mix and match', { meta: 'Part 3 of 4' }) + `${progress(4, 2)}
@@ -904,7 +908,7 @@ V.home = () => {
   const checkDue = S.logs.length > 0 && Date.now() - lastCheck > 6 * DAY;
   const recent = visibleLogs().slice(-3).reverse();
   const hidden = hiddenLogCount();
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
       ${hasPin() ? `<button class="iconbtn" data-act="${ui.unlocked ? 'lockNow' : 'unlock'}" aria-label="${ui.unlocked ? 'Lock private section' : 'Open private section'}" style="color:var(--purple)">${ic(ui.unlocked ? 'unlock' : 'lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
@@ -915,11 +919,11 @@ V.home = () => {
         <span class="small muted" id="curH">Your step now · ${onCur} practice${onCur === 1 ? '' : 's'}</span>
         <div style="display:flex;gap:12px;align-items:center"><span class="num ${band(cur.rating)}">${cur.rating}</span><h2 style="flex:1" class="h2">${esc(stepName(cur))}</h2></div>
         <button class="btn grow" data-act="startLog">${ic('play', 18)} Start a practice</button></section>`
-        : `<div class="note">Pick a step to practise. <button class="linkbtn" data-act="editLadder">Open the ladder</button></div>`}
+        : `<div class="note">Pick a step to practice. <button class="linkbtn" data-act="editLadder">Open the ladder</button></div>`}
       <section class="card stack" aria-labelledby="wkH">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="h3" id="wkH">This week</h2><span class="small muted">${days.size} of ${S.setup.goal} days</span></div>
         <div class="week">${Array.from({ length: 7 }, (_, i) => { const t = ws + i * DAY, k = dayKey(t), yes = days.has(k);
-          return `<div class="${k === today ? 'today' : ''}"><div class="d">${new Date(t).toLocaleDateString(undefined, { weekday: 'narrow' })}</div><div class="dot ${yes ? 'yes' : ''}" role="img" aria-label="${new Date(t).toLocaleDateString(undefined, { weekday: 'long' })}: ${yes ? 'practised' : 'no practice'}">${yes ? ic('check', 16) : ''}</div></div>`; }).join('')}</div>
+          return `<div class="${k === today ? 'today' : ''}"><div class="d">${new Date(t).toLocaleDateString(undefined, { weekday: 'narrow' })}</div><div class="dot ${yes ? 'yes' : ''}" role="img" aria-label="${new Date(t).toLocaleDateString(undefined, { weekday: 'long' })}: ${yes ? 'practiced' : 'no practice'}">${yes ? ic('check', 16) : ''}</div></div>`; }).join('')}</div>
       </section>
       ${weeklyDue() ? `<section class="card stack" aria-labelledby="wlH" style="border:2px solid var(--teal)"><h2 class="h3" id="wlH" style="color:var(--teal)">Weekly log${S.setup.clin ? ' for ' + esc(S.setup.clin) : ''} is ready</h2>
         <p class="small muted">${checkDue ? 'Do the weekly check first so it’s included. ' : ''}Tap to open ${S.setup.sendBy === 'email' ? 'Mail' : 'Messages'} with the log written. Check it, then tap Send.</p>
@@ -938,7 +942,7 @@ V.home = () => {
       <p class="small" style="text-align:center"><a href="guide.html">How ERP Practice works</a> · <span class="muted">Clinical Toolbox</span></p>
     </main>`;
 };
-// Practice days count every log, private or not: a day practised is not private detail.
+// Practice days count every log, private or not: a day practiced is not private detail.
 const visibleOrAllLogs = () => S.logs;
 function entryCard(l) {
   const h = { no: ['p-no', 'Didn’t happen'], partly: ['p-partly', 'Partly happened'], yes: ['p-yes', 'Happened'] }[l.happened] || ['p-partly', '—'];
@@ -953,7 +957,7 @@ V.log = () => {
   const stepsOpen = S.steps.filter((s) => !s.done || s.id === d.stepId);
   if (ph === 'before') return `${bar('Practice', { back: 'cancelLog', meta: 'Before' })}<main class="main">${progress(3, 0)}
     <h1 tabindex="-1">Before you start</h1>
-    <div class="field"><label for="stp">Step</label><select id="stp" data-bind="d.stepId" style="font-size:16px;min-height:48px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:#fff">
+    <div class="field"><label for="stp">Step</label><select id="stp" data-bind="d.stepId" style="font-size:max(16px,var(--t-body));min-height:48px;border:1px solid var(--field);border-radius:12px;padding:0 12px;background:var(--surface)">
       ${stepsOpen.map((s) => `<option value="${s.id}" ${s.id === d.stepId ? 'selected' : ''}>${esc(stepName(s))} (${s.rating})</option>`).join('')}</select></div>
     <div class="field"><label for="pred">What do you think will happen?</label><textarea id="pred" maxlength="300" data-bind="d.prediction" placeholder="e.g. I’ll get sick and miss the field trip">${esc(d.prediction)}</textarea></div>
     ${rate('bel', 'How sure are you it will happen?', d.belief, { lo: '% not at all', hi: '% certain', bind: 'd.belief' })}
@@ -964,7 +968,7 @@ V.log = () => {
     const last = d.ratings.length ? d.ratings[d.ratings.length - 1] : null;
     return `${bar('Practice', { back: 'cancelLog', meta: 'During' })}<main class="main">${progress(3, 1)}
       <h1 tabindex="-1" class="vh">During the practice</h1>
-      <div class="timer" id="timer" role="timer" aria-label="Time practising">${mmss(Date.now() - d.startedAt)}</div>
+      <div class="timer" id="timer" role="timer" aria-label="Time practicing">${mmss(Date.now() - d.startedAt)}</div>
       <p class="muted" style="text-align:center">${esc(stepName(step(d.stepId)))}</p>
       ${rate('now', 'How scared are you now?', last ? last.v : d.start, { bind: 'd.nowVal' })}
       <button class="btn sec" data-act="logRate" id="rateBtn">Save this rating</button>
@@ -996,8 +1000,8 @@ V.parent = () => {
   const todays = S.parent.filter((p) => dayKey(p.at) === dayKey(Date.now())).slice().reverse();
   return `${bar('Parent log')}<main class="main">
     <h1 tabindex="-1">What happened just now?</h1>
-    <p class="muted">Tap one each time. This isn’t a grade: it shows where to practise stepping back.</p>
-    <div class="stack">${PARENT_KINDS.map(([k, l, t]) => `<button class="pick" data-act="parentLog" data-v="${k}" style="${t === 'good' ? 'border-color:#9FD9D6;background:var(--teal-soft)' : ''}">${esc(l)}<small>This week: ${cnt(k)}</small></button>`).join('')}</div>
+    <p class="muted">Tap one each time. This isn’t a grade: it shows where to practice stepping back.</p>
+    <div class="stack">${PARENT_KINDS.map(([k, l, t]) => `<button class="pick" data-act="parentLog" data-v="${k}" style="${t === 'good' ? 'border-color:var(--teal-line);background:var(--teal-soft)' : ''}">${esc(l)}<small>This week: ${cnt(k)}</small></button>`).join('')}</div>
     ${todays.length ? `<section class="stack" aria-labelledby="tdH"><h2 class="h3" id="tdH">Today</h2>${todays.map((p) => `<div class="card" style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px">
       <span style="flex:1" class="small">${fmtTime(p.at)} · ${esc((PARENT_KINDS.find((x) => x[0] === p.kind) || [, p.kind])[1])}</span>
       <button class="iconbtn" data-act="parentUndo" data-v="${p.id}" aria-label="Remove this entry" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}</section>` : ''}
@@ -1016,7 +1020,7 @@ V.check = () => {
 
 /* Numbers for the in-session review and the summary */
 // For the summary, a review saved in the last 12 hours is the session being
-// summarised, so the period runs from the review before it.
+// summarized, so the period runs from the review before it.
 function reviewData(forSummary) {
   let revs = S.reviews;
   if (forSummary && revs.length && Date.now() - revs[revs.length - 1].at < 12 * 3600000) revs = revs.slice(0, -1);
@@ -1101,13 +1105,13 @@ function trendChart(list) {
   if (list.length < 2) return '<p class="small muted">The chart appears after two practices on this step.</p>';
   const W = 320, H = 150, x0 = 28, x1 = 312, y = (v) => 120 - v * 1.1;
   const xs = (i) => list.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (list.length - 1);
-  const line = (k, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 4"' : ''} points="${list.map((l, i) => xs(i).toFixed(1) + ',' + y(l[k]).toFixed(1)).join(' ')}"/>`;
+  const line = (k, c, dash) => `<polyline fill="none" style="stroke:${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="5 4"' : ''} points="${list.map((l, i) => xs(i).toFixed(1) + ',' + y(l[k]).toFixed(1)).join(' ')}"/>`;
   const f = list[0], l = list[list.length - 1];
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fear across ${list.length} practices on this step. Start went from ${f.start} to ${l.start}, highest from ${f.peak} to ${l.peak}, end from ${f.end} to ${l.end}." style="width:100%;height:auto">
-    <line x1="${x0}" y1="10" x2="${x0}" y2="120" stroke="#D9E2EF"/><line x1="${x0}" y1="120" x2="${x1}" y2="120" stroke="#D9E2EF"/>
-    <text x="${x0 - 6}" y="14" font-size="10" fill="#4A5570" text-anchor="end">100</text><text x="${x0 - 6}" y="68" font-size="10" fill="#4A5570" text-anchor="end">50</text><text x="${x0 - 6}" y="123" font-size="10" fill="#4A5570" text-anchor="end">0</text>
-    ${line('peak', '#A8324B', true)}${line('start', '#2F5FA8')}${line('end', '#1F6461')}
-    ${list.map((_, i) => `<text x="${xs(i).toFixed(1)}" y="138" font-size="10" fill="#4A5570" text-anchor="middle">${i + 1}</text>`).join('')}</svg>
+    <line x1="${x0}" y1="10" x2="${x0}" y2="120" style="stroke:var(--line)"/><line x1="${x0}" y1="120" x2="${x1}" y2="120" style="stroke:var(--line)"/>
+    <text x="${x0 - 6}" y="14" font-size="10" style="fill:var(--muted)" text-anchor="end">100</text><text x="${x0 - 6}" y="68" font-size="10" style="fill:var(--muted)" text-anchor="end">50</text><text x="${x0 - 6}" y="123" font-size="10" style="fill:var(--muted)" text-anchor="end">0</text>
+    ${line('peak', 'var(--red)', true)}${line('start', 'var(--blue)')}${line('end', 'var(--teal)')}
+    ${list.map((_, i) => `<text x="${xs(i).toFixed(1)}" y="138" font-size="10" style="fill:var(--muted)" text-anchor="middle">${i + 1}</text>`).join('')}</svg>
     <div class="row small muted" aria-hidden="true"><span>— Start (blue)</span><span>- - Highest (red)</span><span>— End (green)</span></div>`;
 }
 
@@ -1139,7 +1143,7 @@ V.review = () => {
       ${pick('setChoice', 'split', 'Add an easier step first<small>A step between this one and the next</small>', d.choice === 'split')}</div></div>
     ${d.choice === 'split' ? `<div class="field"><label for="spl">New step</label><input id="spl" type="text" maxlength="120" value="${esc(d.split)}" data-bind="d.split"></div>${rate('splr', 'How hard would it be?', d.splitRating, { bind: 'd.splitRating' })}` : ''}
     ${goalStepper(d.goal, 'reviewGoal')}
-    <div class="field"><label for="nt">Note for this week</label><textarea id="nt" maxlength="500" data-bind="d.note" placeholder="e.g. Practise in the school bathroom on Tuesday and Thursday">${esc(d.note)}</textarea></div>
+    <div class="field"><label for="nt">Note for this week</label><textarea id="nt" maxlength="500" data-bind="d.note" placeholder="e.g. Practice in the school bathroom on Tuesday and Thursday">${esc(d.note)}</textarea></div>
     <details class="card"><summary style="font-weight:700;min-height:28px;cursor:pointer">Add a standard scale score (optional)</summary>
       <div class="stack" style="margin-top:10px"><div class="field"><label for="scn">Scale</label><input id="scn" type="text" maxlength="40" value="${esc(d.scaleName)}" data-bind="d.scaleName"></div>
       <div class="field"><label for="scs">Score</label><input id="scs" type="text" inputmode="decimal" maxlength="8" value="${esc(d.scaleScore)}" data-bind="d.scaleScore"></div></div></details>

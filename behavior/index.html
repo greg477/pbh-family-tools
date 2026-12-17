@@ -6,7 +6,8 @@
 <title>Behavior Card — Clinical Toolbox</title>
 <meta name="description" content="A daily behavior record and school report card for parents in parent training. Everything stays on this phone until you send it.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#E9F0F4">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#E9F0F4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Behavior Card">
@@ -14,56 +15,59 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="ios.css">
 <style>
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
 /* Pale sky paper, schoolroom blue, green for a goal met, and a gold star kept
-   for the reward the day earned. Met and missed always carry a mark, not only a colour. */
-:root{--paper:#E9F0F4;--sheet:#FFFFFF;--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--field:#AFC0CB;
+   for the reward the day earned. Met and missed always carry a mark, not only a color. */
+:root{--paper:#E9F0F4;--sheet:var(--surface);--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--field:#768893;--dash:#AFC0CB;--faint:#93A3AD;--miss-line:#E7B9AC;
   --blue:#1C5A80;--blue-soft:#DDEBF4;--met:#2C7148;--met-soft:#E0F1E6;--miss:#9B3B26;--miss-soft:#F8E6E0;--gold:#8A5A00;--gold-soft:#FFF1CC;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
+@media screen and (prefers-color-scheme:dark){:root{--paper:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--dash:#48484A;--faint:#636366;--blue:#8CC4EA;--blue-soft:#12283A;--met:#6FD49A;--met-soft:#12301F;--miss:#FF9C85;--miss-soft:#3D1C14;--miss-line:#6A3426;--gold:#F5C451;--gold-soft:#3A2C0A;--amber:#F5C86B;--amber-soft:#3A2E10;--red:#FF8A9B}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh}
 button,input,textarea,select{font:inherit;color:inherit}
+a:not(.btn){color:var(--blue)}
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
-.top .title{font-weight:700;font-size:16px;flex:1;min-width:0;margin:0}
-.top .meta{font-size:14px;color:var(--muted)}
+.top .title{font-weight:700;font-size:var(--t-cal);flex:1;min-width:0;margin:0}
+.top .meta{font-size:var(--t-sub);color:var(--muted)}
 .main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:16px}
 .foot{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 h1,h2,h3{margin:0}
-h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
-h2{font-size:19px;line-height:1.25;font-weight:700}
+h1{font-size:var(--t-t1);line-height:1.12;font-weight:800;letter-spacing:-.015em}
+h2{font-size:var(--t-t3);line-height:1.25;font-weight:700}
 p{margin:0;line-height:1.5}
 .muted{color:var(--muted)}
-.small{font-size:14px}
+.small{font-size:var(--t-sub)}
 .stack{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.note{background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
-.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.note{background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
+.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
 .warn b{color:var(--amber)}
-.btn{min-height:52px;border-radius:10px;border:none;background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn{min-height:52px;border-radius:10px;border:none;background:var(--blue);color:var(--on);font-weight:700;font-size:var(--t-cal);padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
 .btn.sec{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
 .btn.danger{background:var(--red)}
 .btn.grow{flex:1}
-.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn.small{min-height:44px;font-size:var(--t-sub);padding:0 14px}
 .iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:10px;cursor:pointer;padding:0}
-.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
+.linkbtn{background:none;border:none;color:var(--blue);font-weight:700;font-size:var(--t-sub);min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:var(--t-sub);font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
 .pick[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft)}
 .pick.chip{border-radius:999px;min-height:44px;font-weight:400;padding:8px 14px}
 .pick.chip[aria-pressed=true]{font-weight:700}
-.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:var(--t-sub);margin-top:2px}
 .seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
 .seg .pick{text-align:center;padding:10px 4px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field>label,.lbl{font-size:15px;font-weight:700}
-.hint{font-size:14px;color:var(--muted);line-height:1.4}
-input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],input[type=number],textarea,select{font-size:16px;background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
+.field>label,.lbl{font-size:var(--t-sub);font-weight:700}
+.hint{font-size:var(--t-sub);color:var(--muted);line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],input[type=number],textarea,select{font-size:max(16px,var(--t-cal));background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
 textarea{min-height:84px;resize:vertical;line-height:1.4}
-label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:var(--t-sub);line-height:1.35;cursor:pointer}
 label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
 .progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
 .progress span{height:6px;border-radius:3px;background:var(--line)}
@@ -73,24 +77,26 @@ label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--b
 
 /* The week, laid out like the card on the fridge */
 .cardwrap{overflow-x:auto;margin:0 -18px;padding:0 18px;-webkit-overflow-scrolling:touch}
+/* A week grid has fixed columns, so its text grows to at most 120%, as in Calendar. */
+table.wk{--t-c2:min(.647rem,13px);--t-c1:min(.706rem,14px);--t-fn:min(.765rem,16px);--t-sub:min(.882rem,18px);--t-cal:min(.941rem,19px);--t-body:min(1rem,20px);--t-t3:min(1.176rem,24px)}
 table.wk{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;width:100%;min-width:340px;table-layout:fixed}
 table.wk col.lab{width:33%}
-table.wk th,table.wk td{padding:0;font-size:14px}
+table.wk th,table.wk td{padding:0;font-size:var(--t-sub)}
 table.wk thead th{font-weight:700;text-align:center;vertical-align:bottom;padding-bottom:4px;line-height:1.15}
-table.wk thead th .dn{display:block;font-size:16px;font-weight:800}
-table.wk thead th .wd{display:block;font-size:13px;color:var(--muted);font-weight:400}
-table.wk thead th.today .dn{color:#fff;background:var(--blue);border-radius:6px;margin:1px 3px 0}
-table.wk tbody th{position:sticky;left:0;z-index:1;background:var(--paper);text-align:left;font-weight:400;padding-right:6px;line-height:1.2;font-size:14px;overflow-wrap:anywhere}
-table.wk tr.grp th{font-weight:700;font-size:13px;color:var(--muted);padding:10px 0 2px}
-.c{width:100%;height:34px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:15px}
-.c.e{color:#93A3AD;border:1px dashed var(--field)}
+table.wk thead th .dn{display:block;font-size:var(--t-cal);font-weight:800}
+table.wk thead th .wd{display:block;font-size:var(--t-fn);color:var(--muted);font-weight:400}
+table.wk thead th.today .dn{color:var(--on);background:var(--blue);border-radius:6px;margin:1px 3px 0}
+table.wk tbody th{position:sticky;left:0;z-index:1;background:var(--paper);text-align:left;font-weight:400;padding-right:6px;line-height:1.2;font-size:var(--t-sub);overflow-wrap:anywhere}
+table.wk tr.grp th{font-weight:700;font-size:var(--t-fn);color:var(--muted);padding:10px 0 2px}
+.c{width:100%;height:34px;border-radius:5px;display:grid;place-items:center;font-weight:700;font-size:var(--t-sub)}
+.c.e{color:var(--faint);border:1px dashed var(--dash)}
 .c.pre{background:transparent}
-.c.met{background:var(--met);color:#fff}
-.c.miss{background:var(--miss-soft);color:var(--miss);border:1px solid #E7B9AC}
+.c.met{background:var(--met);color:var(--on)}
+.c.miss{background:var(--miss-soft);color:var(--miss);border:1px solid var(--miss-line)}
 .c.val{background:var(--sheet);border:1px solid var(--line)}
-.c.off{color:var(--muted);font-weight:400;font-size:12px}
-.c.p80{background:var(--met);color:#fff}.c.p50{background:var(--met-soft);color:var(--met)}.c.p0{background:var(--miss-soft);color:var(--miss)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.c.off{color:var(--muted);font-weight:400;font-size:var(--t-c1)}
+.c.p80{background:var(--met);color:var(--on)}.c.p50{background:var(--met-soft);color:var(--met)}.c.p0{background:var(--miss-soft);color:var(--miss)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--t-fn);color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 
 /* Entering a day */
@@ -101,39 +107,39 @@ table.wk tr.grp th{font-weight:700;font-size:13px;color:var(--muted);padding:10p
 .ynrow .seg{--n:2;width:150px}
 .ynrow .seg .pick{min-height:42px}
 .stepper{display:flex;align-items:center;gap:6px}
-.stepper output{min-width:34px;text-align:center;font-weight:800;font-size:18px}
+.stepper output{min-width:34px;text-align:center;font-weight:800;font-size:var(--t-t3)}
 .stepper .btn{width:44px;padding:0}
-.drc{display:grid;gap:4px;align-items:center;font-size:14px}
-.drc .h{font-size:13px;color:var(--muted);text-align:center;font-weight:700;line-height:1.15}
+.drc{display:grid;gap:4px;align-items:center;font-size:var(--t-sub)}
+.drc .h{font-size:var(--t-fn);color:var(--muted);text-align:center;font-weight:700;line-height:1.15}
 .drc .t{font-weight:700;line-height:1.25;padding-right:4px}
 .drc .yn{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .drc .yn button{min-height:42px;border-radius:6px;border:2px solid var(--line);background:var(--sheet);font-weight:800;cursor:pointer;padding:0}
-.drc .yn button[aria-pressed=true][data-y="1"]{background:var(--met);border-color:var(--met);color:#fff}
+.drc .yn button[aria-pressed=true][data-y="1"]{background:var(--met);border-color:var(--met);color:var(--on)}
 .drc .yn button[aria-pressed=true][data-y="0"]{background:var(--miss-soft);border-color:var(--miss);color:var(--miss)}
 .reward{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border-radius:10px;padding:12px 14px}
-.reward .pct{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;min-width:72px}
+.reward .pct{font-size:var(--t-t1);font-weight:800;font-variant-numeric:tabular-nums;min-width:72px}
 .reward b{color:var(--gold)}
 .daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .daytabs .pick{flex:none;text-align:center;min-width:54px;padding:6px 8px;line-height:1.2}
 .daytabs .pick small{margin:0}
 
-.banner{background:var(--blue);color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.banner .btn{background:#fff;color:var(--blue)}
-.banner p{font-size:15px}
+.banner{background:var(--blue);color:var(--on);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn{background:var(--surface);color:var(--blue)}
+.banner p{font-size:var(--t-sub)}
 .todaybox{display:flex;align-items:center;gap:12px}
 .list-plain{margin:0;padding-left:20px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 16px;border-radius:10px;font-weight:700;font-size:var(--t-sub);max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 dialog{border:none;border-radius:12px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
 dialog::backdrop{background:rgba(24,43,54,.5)}
 dialog .stack{gap:12px}
-.pinrow input{max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+.pinrow input{max-width:220px;text-align:center;font-size:max(16px,var(--t-t1));letter-spacing:.4em;font-weight:700}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* The teacher's card: printed once a week, filled in by hand at school */
-.tcard{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px;color:#000;overflow-x:auto}
+.tcard{color-scheme:light;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:14px;color:#000;overflow-x:auto}
 .tcard table{min-width:520px}
 .tcard h2{font-size:20px}
 .tcard table{border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed}
@@ -179,7 +185,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* Lucide icons (ISC licence), inlined so the app works offline */
+/* Lucide icons (ISC license), inlined so the app works offline */
 const ICON = {
   back: '<path d="m15 18-6-6 6-6"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -396,7 +402,7 @@ function rows() {
       if (e.s.status === 'noschool') return '<span class="c off"><span aria-hidden="true">off</span><span class="vh">no school</span></span>';
       if (e.s.status === 'nocard' && S.school.nocard === 'skip') return '<span class="c off"><span aria-hidden="true">–</span><span class="vh">no card, not counted</span></span>';
       const p = schoolPct(e); if (p == null) return null;
-      return `<span class="c ${p >= (S.school.tiers[0] || { min: 80 }).min ? 'p80' : tierFor(p) ? 'p50' : 'p0'}">${e.s.status === 'nocard' ? '<span aria-hidden="true">0</span><span class="vh">no card, counted as 0%</span>' : p + '<span style="font-size:11px">%</span>'}</span>`; } });
+      return `<span class="c ${p >= (S.school.tiers[0] || { min: 80 }).min ? 'p80' : tierFor(p) ? 'p50' : 'p0'}">${e.s.status === 'nocard' ? '<span aria-hidden="true">0</span><span class="vh">no card, counted as 0%</span>' : p + '<span style="font-size:var(--t-c2)">%</span>'}</span>`; } });
   }
   if (skillsOn().length) out.push({ g: 'Your practice' });
   skillsOn().forEach(([k, l, type]) => out.push({ label: type === 'min' ? 'Special play, minutes' : l, cell: (e) => { const v = e.p[k]; if (v == null) return null;
@@ -417,7 +423,7 @@ function weekTable(start, { tap = false } = {}) {
   return `<div class="cardwrap" tabindex="0" role="region" aria-label="Behavior card, ${esc(range(start))}"><table class="wk">
     <colgroup><col class="lab">${'<col>'.repeat(7)}</colgroup><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
-const legend = () => `<div class="legend" aria-hidden="true"><span><i style="background:var(--met)"></i>goal met</span><span><i style="background:var(--miss-soft);border:1px solid #E7B9AC"></i>missed</span>${S.school.on ? `<span><i style="background:var(--met-soft)"></i>school % earned a reward</span><span>off: no school</span>` : ''}</div>`;
+const legend = () => `<div class="legend" aria-hidden="true"><span><i style="background:var(--met)"></i>goal met</span><span><i style="background:var(--miss-soft);border:1px solid var(--miss-line)"></i>missed</span>${S.school.on ? `<span><i style="background:var(--met-soft)"></i>school % earned a reward</span><span>off: no school</span>` : ''}</div>`;
 
 /* ---------- Views ---------- */
 const V = {};
@@ -446,7 +452,7 @@ V.setup = () => {
   if (p === 2) return head('Goals at home') + `
     <p class="muted">Up to 4. Describe what you’d see, and how much counts as success, so anyone would mark it the same way.</p>
     ${S.home.map((h) => `<div class="sheet listed"><span>${esc(homeLabel(h))}</span><button type="button" class="iconbtn" data-act="removeHome" data-v="${h.id}" aria-label="Remove ${esc(h.label)}" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}
-    ${S.home.length < 4 ? `<form class="sheet stack" data-form="addHome"><h2 style="font-size:17px">Add a goal</h2>
+    ${S.home.length < 4 ? `<form class="sheet stack" data-form="addHome"><h2 style="font-size:var(--t-body)">Add a goal</h2>
       <div class="field"><span class="lbl" id="kindL">How it’s marked</span><div class="seg" style="--n:2" role="group" aria-labelledby="kindL">
         ${pick('setKind', 'goal', 'Met or not<small>e.g. Ready for school by 7:45</small>', ui.kind !== 'count')}${pick('setKind', 'count', 'Count it<small>e.g. Tantrums</small>', ui.kind === 'count')}</div></div>
       <div class="field"><label for="hl">${ui.kind === 'count' ? 'What to count' : 'The goal, with how much counts'}</label><input id="hl" type="text" maxlength="60" autocomplete="off" placeholder="${ui.kind === 'count' ? 'e.g. Tantrums' : 'e.g. Did what I asked the first time, most times'}"></div>
@@ -503,11 +509,11 @@ V.home = () => {
   const filled = weekDays(start).filter((t) => S.days[dk(t)]).length;
   const elapsed = weekDays(start).filter((t) => counted(t) || S.days[dk(t)]).length;
   const pct = schoolPct(te), tier = tierFor(pct);
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">${esc(S.setup.name)}’s card</h1>
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">${esc(S.setup.name)}’s card</h1>
       ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
-      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:17px">Time to send the week</h2>
+      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:var(--t-body)">Time to send the week</h2>
         <p>The card for ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
         <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
       <section class="sheet todaybox" aria-label="Today">
@@ -570,7 +576,7 @@ V.teacher = () => {
   mon = addDays(mon, 7 * ui.tweek);
   const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i)).filter((t) => sc.days.includes(new Date(t).getDay()));
   return `${bar('Teacher’s card')}<main class="main">
-    <div class="noprint stack"><h1 tabindex="-1" style="font-size:26px">Print the teacher’s card</h1>
+    <div class="noprint stack"><h1 tabindex="-1" style="font-size:var(--t-t1)">Print the teacher’s card</h1>
       <p class="muted small">Print one each week and send it to school. The teacher circles Y or N and initials each day; your child brings it home. Your rewards aren’t printed, so the card stays about school.</p>
       <div class="seg" style="--n:2">${pick('tweek', '0', 'This school week', ui.tweek === 0)}${pick('tweek', '1', 'Next school week', ui.tweek === 1)}</div></div>
     <section class="tcard" aria-label="Teacher’s card to print">

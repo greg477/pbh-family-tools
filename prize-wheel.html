@@ -28,7 +28,7 @@
 <style>
   :root{
     /* Perspective Behavioral Health palette, as in the hub and the other apps:
-       navy ink and actions, blue accents, mint/teal highlights, cool blue-grey grounds (from the logo) */
+       navy ink and actions, blue accents, mint/teal highlights, cool blue-gray grounds (from the logo) */
     --bg1:#E4ECF7; --bg2:#F5F8FC; --bg3:#EDF2F9;
     --ink:#1E2640; --ink-soft:#4A5570; --line:#D9E2EF;
     --card:#FFFFFF; --panel:#EEF3FA;
@@ -133,7 +133,7 @@
   .spinbtn{display:block; margin:18px auto 6px; width:min(100%,320px); border:none; border-radius:24px; padding:18px 10px 16px; font-family:"Figtree"; font-weight:700; font-size:1.7rem; letter-spacing:.5px; color:#fff; background:linear-gradient(180deg,var(--navy-light),var(--navy)); box-shadow:0 6px 0 var(--navy-deep), var(--shadow); cursor:pointer;}
   .spinbtn:active:not(:disabled){transform:translateY(4px); box-shadow:0 2px 0 var(--navy-deep), var(--shadow-sm);}
   .spinbtn:disabled{filter:grayscale(.6) opacity(.65); cursor:default;}
-  /* out of spins: not broken, just waiting — calm teal, no grey-out */
+  /* out of spins: not broken, just waiting — calm teal, no gray-out */
   .spinbtn.nospins:disabled{filter:none; background:var(--teal-wash); color:var(--teal-dark); box-shadow:0 6px 0 var(--teal-light), var(--shadow-sm); font-size:1.35rem;}
   .ptrcap{text-align:center; font-weight:700; color:var(--ink); font-size:1.05rem; min-height:1.5em; margin:8px 0 -6px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -441,7 +441,7 @@ const PBHICON=(()=>{
   function svg(k,cls){ const d=P[k]; return d?`<svg class="ic${cls?" "+cls:""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`:""; }
   /* html(emoji)            the icon (or the emoji) inline, sized by the surrounding font
      html(emoji,{tile:1})   the same inside a tinted rounded square: line icons read better
-                            for young children on a coloured ground than bare strokes
+                            for young children on a colored ground than bare strokes
      html(emoji,{tile:1,tint:3})  force the tint (3 = red, for take-aways and fines) */
   function html(e,o){ const k=key(e), tile=o&&o.tile;
     if(tile) return k?`<span class="ict t${o.tint!=null?o.tint:TINT[k]}" aria-hidden="true">${svg(k)}</span>`:`<span class="ict emo" aria-hidden="true">${esc(norm(e))}</span>`;
@@ -497,7 +497,7 @@ const PBHICON=(()=>{
    - PBHUI.backupTools()     : Save / Restore backup file block for Settings.
    - Labels in .field blocks are tied to their inputs for screen readers;
      div tabs and switches get keyboard access.
-   Each app sets window.PBHUI_CFG before this runs (button classes, colours).
+   Each app sets window.PBHUI_CFG before this runs (button classes, colors).
    ===================================================================== */
 const PBHUI=(()=>{
   const C=Object.assign({primary:"btn",danger:"btn",ghost:"btn ghost",ring:"#2F5FA8",toastBg:"#1E2640",toastFg:"#fff",undoFg:"#9CC3F7"},window.PBHUI_CFG||{});
@@ -622,7 +622,7 @@ const PBHUI=(()=>{
       const {c}=buttons(sh,finish,{ok,cancel,danger},()=>true); c.setAttribute("data-autofocus","");
     }).then(v=>v===true);
   }
-  /** Text prompt with a visible label. Resolves the trimmed text, or null if cancelled. */
+  /** Text prompt with a visible label. Resolves the trimmed text, or null if canceled. */
   function askText({title,body="",label,value="",placeholder="",ok,cancel="Cancel",maxlength=40}){
     return dialog((sh,finish)=>{ head(sh,title,body);
       const f=document.createElement("div"); f.className="field pbhui-field";
@@ -725,8 +725,8 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
 function escapeHtml(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-/* Slice colours: the PBH palette (navy, blue, mint/teal, blue-grey), alternating dark and light so neighbouring
-   slices stand apart. Parents can still pick any colour per prize. */
+/* Slice colors: the PBH palette (navy, blue, mint/teal, blue-gray), alternating dark and light so neighboring
+   slices stand apart. Parents can still pick any color per prize. */
 const PALETTE=["#1E2640","#AEE1D2","#2F5FA8","#C3D4EE","#3AA7A3","#7DB4F5","#4A5570","#D7EFE8","#226B69","#9FC2EE","#2A3556","#E4ECF7"];
 const WHEEL_DOTS=["#3AA7A3","#2F5FA8","#1E2640","#7DB4F5","#226B69","#4A5570"];
 
@@ -835,7 +835,7 @@ function drawWheel(){
     if(span>=7){
       es=Math.max(13,Math.min(30,R*0.86*rad*0.8));
       const ik=PBHICON.key(s.emoji||"🎁"); let e;
-      if(ik){   // line icon in the slice's text colour, so it holds contrast on dark and light slices alike
+      if(ik){   // line icon in the slice's text color, so it holds contrast on dark and light slices alike
         const sz=es*0.92; e=el("g",{class:"emo slice-emo"},lg);
         const ig=el("g",{transform:`translate(${(-sz/2).toFixed(2)} ${(-R*0.83-sz/2).toFixed(2)}) scale(${(sz/24).toFixed(4)})`},e);
         el("path",{d:PBHICON.d(ik),fill:"none",stroke:tc,"stroke-width":2.1,"stroke-linecap":"round","stroke-linejoin":"round"},ig);
@@ -893,7 +893,7 @@ function segAt(rot){
 }
 
 /* ================= sound =================
-   Everything is synthesised with Web Audio (no audio files, nothing downloaded).
+   Everything is synthesized with Web Audio (no audio files, nothing downloaded).
    These are original game-show-style and slot-machine-style effects, not
    recordings or music from any TV show or real machine.
    Nothing plays when Sounds is off. */
@@ -1328,7 +1328,7 @@ function renderSlicesTab(){
         <input type="text" class="nm" value="${escapeHtml(s.name)}" placeholder="Reward name" aria-label="Reward name" maxlength="60"/>
         <button class="del" type="button" aria-label="Remove ${escapeHtml(s.name||"this prize")}">✕</button></div>
       <div class="bot">
-        <label class="colorwrap" style="background:${s.color}"><input type="color" value="${s.color}" aria-label="Slice colour"/></label>
+        <label class="colorwrap" style="background:${s.color}"><input type="color" value="${s.color}" aria-label="Slice color"/></label>
         <div class="stepper"><button class="mn" aria-label="Less likely">−</button><input type="number" class="wt" min="0" max="1000" step="1" inputmode="decimal" value="${s.weight}" aria-label="Chance weight"/><button class="pl" aria-label="More likely">+</button></div>
         <div class="chance"></div></div>`;
     const nm=r.querySelector(".nm"), wt=r.querySelector(".wt"), col=r.querySelector("input[type=color]");

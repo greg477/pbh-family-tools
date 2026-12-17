@@ -1,6 +1,6 @@
 # Behavior Card (behavior/): evidence basis and design decisions
 
-For clinicians reviewing the app. Each claim is labelled: **Established** (published finding),
+For clinicians reviewing the app. Each claim is labeled: **Established** (published finding),
 **Inference** (reasoned from findings, not tested directly), or **Practice choice** (ours, open to change).
 
 ## What it is
@@ -8,7 +8,7 @@ For clinicians reviewing the app. Each claim is labelled: **Established** (publi
 Two records in one app, both kept by the parent:
 
 1. **Home goals and parent practice.** Up to 4 home goals, each yes/no or a count with a maximum, plus the
-   parenting skills practised that day. The skill labels follow *Helping the Noncompliant Child*
+   parenting skills practiced that day. The skill labels follow *Helping the Noncompliant Child*
    (McMahon & Forehand, 2003): special play (minutes), attending and praise, ignoring, clear instructions,
    time-out (count), standing rules. The labels are **ours**; the skills are from the program.
 2. **School daily report card (DRC), optional.** Up to 5 targets, rated Y/N for each part of the school day by
