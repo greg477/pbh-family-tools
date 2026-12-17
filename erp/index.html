@@ -247,51 +247,69 @@ const PARENT_KINDS = [
    ritual type lists the response-prevention moves that make sense for it
    (rp), so "spoil it" never lands on counting or mental review.
    {T} is the trigger. verb is what the ritual is called in short text.
-   Examples are written for the children and teens this app serves. */
+   Examples are written for the children and teens this app serves.
+   A template can offer trigger ideas, each with its own wording for the
+   four contact levels; a trigger the clinician types uses the template's
+   general wording. safety is shown to the clinician while choosing. */
 const GT = {
-  washing: { name: 'Washing or cleaning', sub: 'Germs, dirt, getting sick', trigger: 'the school bathroom door handle', fear: 'I’ll get sick', verb: 'wash',
+  washing: { name: 'Washing or cleaning', sub: 'Germs, dirt, getting sick', triggers: ['the school bathroom door handle'], fear: 'I’ll get sick', verb: 'wash',
     steps: ['Wash hands for 2 minutes', 'Scrub between each finger', 'Turn the tap off with a paper towel'],
     contact: ['Stand next to {T}', 'Touch {T} with a fingertip', 'Hold {T} with your whole hand', 'Touch {T}, then your face'],
-    dur: 'for 2 min', reps: '3 times', spoil: 'touch it again after washing', wrong: 'wash in the wrong order',
+    shorten: 'Wash once for 20 seconds, then stop', dur: 'for 2 min', reps: '3 times', spoil: 'touch it again after washing', wrong: 'wash in the wrong order',
     rp: ['delay', 'shorten', 'wrong', 'spoil'] },
-  checking: { name: 'Checking', sub: 'Locks, switches, mistakes', trigger: 'the front door lock', fear: 'someone will break in', verb: 'check',
+  checking: { name: 'Checking', sub: 'Locks, switches, mistakes', triggers: ['the front door lock'], fear: 'someone will break in', verb: 'check',
     steps: ['Look at the lock', 'Pull the handle', 'Go back and look again'],
     contact: ['Glance at {T} as you leave', 'Look once at {T}, then leave', 'Lock {T} once, then walk away', 'Leave without looking at {T}'],
-    dur: 'stay away 1 hour', reps: '3 times this week', spoil: 'say “maybe it’s open” after checking', wrong: 'check with your eyes half closed',
+    shorten: 'Check once, then walk away', dur: 'stay away 1 hour', reps: '3 times this week', spoil: 'say “maybe it’s open” after checking', wrong: 'check with your eyes half closed',
     rp: ['delay', 'shorten', 'wrong', 'spoil'] },
-  symmetry: { name: 'Evening up or ordering', sub: 'Even, lined up, “just right”', trigger: 'your desk', fear: 'something bad will happen if it’s uneven', verb: 'fix it',
+  symmetry: { name: 'Evening up or ordering', sub: 'Even, lined up, “just right”', triggers: ['your desk'], fear: 'something bad will happen if it’s uneven', verb: 'fix it',
     steps: ['Line everything up', 'Make both sides match', 'Check it again from the door'],
     contact: ['Look at {T} with one thing out of place', 'Move one thing on {T} out of place', 'Mix up the things on {T}', 'Mix up {T} and leave it a day'],
-    dur: 'stay in the room 10 min', reps: '3 times', spoil: 'move one thing again after fixing', wrong: 'fix it but leave one thing off',
+    shorten: 'Fix it once, then leave it', dur: 'stay in the room 10 min', reps: '3 times', spoil: 'move one thing again after fixing', wrong: 'fix it but leave one thing off',
     rp: ['delay', 'shorten', 'wrong', 'spoil'] },
-  counting: { name: 'Counting', sub: 'Numbers, even or odd, starting over', trigger: 'the stairs at school', fear: 'if I lose count something bad will happen', verb: 'count',
+  counting: { name: 'Counting', sub: 'Numbers, even or odd, starting over', triggers: ['the stairs at school'], fear: 'if I lose count something bad will happen', verb: 'count',
     steps: ['Count each stair', 'Start over if interrupted', 'End on an even number'],
     contact: ['Walk past {T}', 'Climb half of {T}', 'Climb all of {T}', 'Climb {T} twice'],
-    dur: 'slowly', reps: '3 times a day', wrong: 'end on an odd number',
+    shorten: 'Count once, no starting over', dur: 'slowly', reps: '3 times a day', wrong: 'end on an odd number',
     rp: ['delay', 'shorten', 'wrong'] },
-  mental: { name: 'Thinking a ritual', sub: 'Replaying, checking in your head', trigger: 'something you said today', fear: 'I said something that hurt someone', verb: 'go over it',
+  mental: { name: 'Thinking a ritual', sub: 'Replaying, checking in your head', triggers: ['something you said today'], fear: 'I said something that hurt someone', verb: 'go over it',
     steps: ['Replay what I said', 'Look for what I got wrong', 'Decide it was OK'],
     contact: ['Think briefly about {T}', 'Write one line about {T}', 'Write a paragraph about {T}', 'Read aloud what you wrote about {T}'],
-    dur: 'stay with it 5 min', reps: '3 times', wrong: 'stop the replay halfway',
+    shorten: 'Go over it once, then stop', dur: 'stay with it 5 min', reps: '3 times', wrong: 'stop the replay halfway',
     rp: ['delay', 'shorten', 'wrong'] },
-  reassure: { name: 'Asking “are you sure?”', sub: 'Asking, looking it up, confessing', trigger: 'a stomach ache', fear: 'something is really wrong with me', verb: 'ask',
+  animals: { name: 'Animals and outdoors', sub: 'Diseases from animals, nature, outside dirt', triggers: ['your family dog'], fear: 'I’ll catch rabies or hantavirus', verb: 'wash, search online or check the dog',
+    steps: ['Wash hands and arms for a long time', 'Look up symptoms online', 'Check the dog for signs of being sick'],
+    contact: ['Stand near {T}', 'Touch {T} with one hand', 'Touch {T} with both hands', 'Touch {T}, then your face'],
+    shorten: 'Wash once for 20 seconds, no searching or checking', dur: 'for 2 min', reps: '3 times', spoil: 'touch it again after washing', wrong: 'wash in the wrong order',
+    rp: ['delay', 'shorten', 'wrong', 'spoil'],
+    ideas: [
+      ['your family dog', ['Sit near your family dog', 'Pet your family dog once', 'Pet your family dog with both hands', 'Pet your family dog, then touch your face']],
+      ['the dog’s leash, bowl and toys', ['Look at the dog’s leash, bowl and toys', 'Touch the dog’s leash', 'Hold the dog’s toys and bowl', 'Hold the dog’s toys, then touch your face']],
+      ['the grass in your yard', ['Stand on the grass in your yard', 'Touch the grass in your yard', 'Sit on the grass in your yard', 'Sit on the grass, then touch your face']],
+      ['a park or trail', ['Walk on a park trail', 'Touch a park bench', 'Sit on a park bench', 'Touch a bench or trail sign, then your face']],
+      ['a neighbour’s dog', ['Watch a neighbour’s dog from the sidewalk', 'Let a neighbour’s dog sniff your hand', 'Pet a neighbour’s dog', 'Pet a neighbour’s dog, then touch your face']],
+      ['the garage or shed', ['Stand in the garage doorway', 'Walk into the garage', 'Touch a box or tool in the garage', 'Touch a box in the garage, then your face']],
+      ['pictures of wild animals', ['Look at a picture of a raccoon', 'Look at pictures of mice and bats', 'Watch a video of bats', 'Watch a video about rabies'], ['spoil']]
+    ],
+    safety: 'Keep practices to things most people do without worry: the family dog (with its rabies shots up to date), pets, yards, parks. Never wild or stray animals, bats, or rodent droppings or nests. Fears about those go in scripts only.' },
+  reassure: { name: 'Asking “are you sure?”', sub: 'Asking, looking it up, confessing', triggers: ['a stomach ache'], fear: 'something is really wrong with me', verb: 'ask',
     steps: ['Ask a parent if I’m OK', 'Look it up online', 'Ask again later'],
     contact: ['Notice {T}', 'Write down your worry about {T}', 'Mention {T} without asking if you’re OK', 'Read about {T} without asking anyone'],
-    dur: 'stay with the worry 5 min', reps: '3 times this week', spoil: 'add “but maybe it’s serious”',
+    shorten: 'Ask once, then don’t ask again', dur: 'stay with the worry 5 min', reps: '3 times this week', spoil: 'add “but maybe it’s serious”',
     rp: ['delay', 'shorten', 'spoil'] }
 };
 // Ritual picked earlier in the ladder setup -> the template to start from
 const GT_FROM_RITUAL = { wash: 'washing', check: 'checking', repeat: 'symmetry', order: 'symmetry', count: 'counting', mental: 'mental', reassure: 'reassure', confess: 'reassure' };
 const GD = {
   exp: ['Exposure', [['c0', 'Lowest contact'], ['c1', 'Light contact'], ['c2', 'Full contact'], ['c3', 'Most contact'], ['dur', 'Longer'], ['reps', 'Repeated']]],
-  rp: ['Response prevention', [['d5', 'Delay 5 min'], ['d30', 'Delay 30 min'], ['dEve', 'Delay to evening'], ['shorten', 'Shorten'], ['wrong', 'Do it “wrong”'], ['spoil', 'Spoil it'], ['none', 'No ritual']]],
+  rp: ['Response prevention', [['d5', 'Delay 5 min'], ['d30', 'Delay 30 min'], ['dEve', 'Delay to evening'], ['shorten', 'Shorten'], ['skip', 'Skip one step'], ['wrong', 'Do it “wrong”'], ['spoil', 'Spoil it'], ['none', 'No ritual']]],
   ctx: ['Context', [['home', 'At home'], ['out', 'Out in public'], ['obs', 'Someone watching'], ['alone', 'Alone'], ['nosafe', 'No safety behaviours']]],
   fmt: ['Format', [['vivo', 'Do it'], ['imag', 'Script'], ['both', 'Script, then do it']]]
 };
-const RP_KIND = { d5: 'delay', d30: 'delay', dEve: 'delay', shorten: 'shorten', wrong: 'wrong', spoil: 'spoil', none: 'none' };
+const RP_KIND = { d5: 'delay', d30: 'delay', dEve: 'delay', shorten: 'shorten', skip: 'shorten', wrong: 'wrong', spoil: 'spoil', none: 'none' };
 // A rough difficulty guess per choice, used only to spread the default pick
 // across easy and hard items. The client's answers set the real order.
-const GW = { c0: 0, c1: 1.1, c2: 2.2, c3: 3.3, d5: .2, d30: .6, dEve: 1.1, shorten: .5, wrong: .8, spoil: 1.6, none: 2, home: 0, out: .5, obs: .6, alone: .3, nosafe: .9, '': 0, vivo: 0, imag: -.4, both: .6 };
+const GW = { c0: 0, c1: 1.1, c2: 2.2, c3: 3.3, d5: .2, d30: .6, dEve: 1.1, shorten: .5, skip: .4, wrong: .8, spoil: 1.6, none: 2, home: 0, out: .5, obs: .6, alone: .3, nosafe: .9, '': 0, vivo: 0, imag: -.4, both: .6 };
 const CHECK_EVERY = 7;      // after 6 sorting questions, 1 check: about 10 checks for 20 items
 const FAST_MS = 800;        // answers quicker than this probably weren't read. Placeholder, not a norm.
 const CHECK_OK = 0.75;      // flag when fewer checks than this match. Placeholder, not a norm.
@@ -318,7 +336,7 @@ function cleanGen(g) {
   if (!g || typeof g !== 'object' || !GT[g.tpl]) return null;
   const T = 9e15, sa = (a, max, n) => (Array.isArray(a) ? a : []).slice(0, n).map((v) => str(v, max));
   const on = {}; Object.keys(GD).forEach((k) => { const ok = GD[k][1].map((o) => o[0]); on[k] = (g.on && Array.isArray(g.on[k]) ? g.on[k] : []).filter((v) => ok.includes(v)); });
-  const out = { tpl: g.tpl, trigger: str(g.trigger, 40), fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
+  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7), fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
     picked: sa(g.picked, 40, 500).filter((k) => /^[a-z0-9-]{3,40}$/i.test(k)),
     items: (Array.isArray(g.items) ? g.items : []).filter((o) => o && ID.test(o.id)).slice(0, 40)
       .map((o) => ({ id: o.id, a: str(o.a, 110), r: str(o.r, 70), ctx: str(o.ctx, 30), fmt: str(o.fmt, 30) })),
@@ -435,13 +453,13 @@ const hiddenLogCount = () => S.logs.filter((l) => !canSee(l)).length;
 /* ---------- Step builder: engine 1, the generator ---------- */
 function genNew() {
   const tpl = GT_FROM_RITUAL[S.rituals.find((r) => GT_FROM_RITUAL[r])] || 'washing';
-  const g = { tpl, trigger: '', fear: '', steps: [], picked: [], items: [], rank: null, anchors: {},
+  const g = { tpl, triggers: [], fear: '', steps: [], picked: [], items: [], rank: null, anchors: {},
     on: { exp: ['c1', 'c2', 'c3', 'dur'], rp: ['d30', 'dEve', 'shorten', 'spoil', 'none'], ctx: ['home', 'out', 'nosafe'], fmt: ['vivo', 'imag'] } };
   genSetTpl(g, tpl);
   return g;
 }
 function genSetTpl(g, k) {
-  const t = GT[k]; g.tpl = k; g.trigger = t.trigger; g.fear = t.fear; g.steps = t.steps.slice();
+  const t = GT[k]; g.tpl = k; g.triggers = t.triggers.slice(); g.fear = t.fear; g.steps = t.steps.slice();
   g.on.rp = g.on.rp.filter((rp) => genFits(g, rp));
   g.picked = genAutoPick(genItems(g));
 }
@@ -449,7 +467,7 @@ const genFits = (g, rp) => rp === 'none' || GT[g.tpl].rp.includes(RP_KIND[rp]);
 function genRp(g, rp) {
   const t = GT[g.tpl], v = t.verb, first = (g.steps.find((x) => x.trim()) || '').trim();
   return { d5: 'Wait 5 min before you ' + v, d30: 'Wait 30 min before you ' + v, dEve: 'Wait until evening to ' + v,
-    shorten: first ? 'Only “' + first + '”, nothing more' : 'Do only the first part of the ritual', wrong: 'Then ' + (t.wrong || v + ' differently'),
+    shorten: t.shorten || (first ? 'Only “' + first + '”, nothing more' : 'Do only the first part of the ritual'), wrong: 'Then ' + (t.wrong || v + ' differently'),
     spoil: 'Then ' + (t.spoil || ''), none: 'Don’t ' + v + ' at all' }[rp];
 }
 /* Every combination of the ticked choices. Each item is two short lines
@@ -457,25 +475,36 @@ function genRp(g, rp) {
    quickly in a "which is harder?" pair and fits a ladder step. The key is
    built from the choices, so a pick survives edits to the wording. */
 function genItems(g) {
-  const t = GT[g.tpl], out = [], trig = g.trigger.trim() || 'it';
+  const t = GT[g.tpl], out = [], trigs = g.triggers.map((x) => x.trim()).filter(Boolean);
   const contacts = g.on.exp.filter((e) => /^c\d$/.test(e)), dur = g.on.exp.includes('dur'), reps = g.on.exp.includes('reps');
   const rps = g.on.rp.filter((rp) => genFits(g, rp)), ctxs = g.on.ctx.length ? g.on.ctx : [''];
   const ctxName = Object.fromEntries(GD.ctx[1]);
-  for (const c of contacts) for (const rp of rps) for (const ctx of ctxs) for (const fmt of g.on.fmt) {
+  trigs.forEach((trig, ti) => {
+  const idea = (t.ideas || []).find((x) => x[0] === trig), words = idea ? idea[1] : t.contact.map((w) => w.replace('{T}', trig));
+  const skip = (idea && idea[2]) || [];   // moves that make no sense for this trigger, e.g. spoiling a picture
+  // "Skip one step" becomes one move per ritual step: skip1, skip2...
+  const steps = g.steps.map((x) => x.trim()).filter(Boolean);
+  const moves = rps.filter((x) => !skip.includes(x)).flatMap((rp) => rp === 'skip' ? steps.map((_, si) => 'skip' + (si + 1)) : [rp]);
+  for (const c of contacts) for (const rp of moves) for (const ctx of ctxs) for (const fmt of g.on.fmt) {
     const ci = +c[1];
-    let a = t.contact[ci].replace('{T}', trig);
+    let a = words[ci];
     const extra = [dur && ci >= 1 ? t.dur : '', reps && ci >= 1 ? t.reps : ''].filter(Boolean).join(', ');
     if (extra) a += ', ' + extra;
-    out.push({ key: [c, rp, ctx || 'any', fmt].join('-'), a, r: genRp(g, rp), ctx: ctx ? ctxName[ctx] : '',
-      fmt: { vivo: '', imag: 'Script', both: 'Script, then do it' }[fmt], w: GW[c] + GW[rp] + GW[ctx] + GW[fmt] });
+    out.push({ key: ['t' + ti, c, rp, ctx || 'any', fmt].join('-'), ti, a, r: /^skip\d/.test(rp) ? 'Skip “' + steps[+rp.slice(4) - 1] + '”' : genRp(g, rp), ctx: ctx ? ctxName[ctx] : '',
+      fmt: { vivo: '', imag: 'Script', both: 'Script, then do it' }[fmt], w: GW[c] + GW[rp.replace(/\d+$/, '')] + GW[ctx] + GW[fmt] });
   }
+  });
   return out;
 }
 // Spread the default pick across the rough difficulty range, so the client
 // isn't ranking near-twins. The clinician edits the pick.
 function genAutoPick(items, k = 20) {
-  const s = [...items].sort((x, y) => x.w - y.w), m = Math.min(k, s.length), out = [];
-  for (let i = 0; i < m; i++) { const it = s[Math.round(i * (s.length - 1) / Math.max(1, m - 1))]; if (!out.includes(it.key)) out.push(it.key); }
+  const groups = [...new Set(items.map((x) => x.ti))], out = [];
+  groups.forEach((ti, gi) => {
+    const s = items.filter((x) => x.ti === ti).sort((x, y) => x.w - y.w);
+    const m = Math.min(s.length, Math.floor(k / groups.length) + (gi < k % groups.length ? 1 : 0));
+    for (let i = 0; i < m; i++) { const it = s[Math.round(i * (s.length - 1) / Math.max(1, m - 1))]; if (!out.includes(it.key)) out.push(it.key); }
+  });
   return out;
 }
 const genText = (it) => (it.fmt ? it.fmt + ': ' : '') + it.a + '. ' + it.r + (it.ctx ? ' (' + it.ctx.toLowerCase() + ')' : '') + '.';
@@ -789,13 +818,19 @@ V.gen = () => {
     <p class="muted">Pick the closest. It fills in an example to change, and turns off moves that don’t fit.</p>
     <div class="stack">${Object.entries(GT).map(([k, v]) => pick('genTpl', k, `${esc(v.name)}<small>${esc(v.sub)}</small>`, g.tpl === k)).join('')}</div>` + foot('Next', 'genNext');
   if (p === 1) return head('Trigger, fear and ritual', { meta: 'Part 2 of 4' }) + `${progress(4, 1)}
-    <div class="field"><label for="gtr">What sets it off?</label><input id="gtr" type="text" maxlength="40" autocomplete="off" value="${esc(g.trigger)}" data-bind="g.trigger"><p class="hint">Keep it short: it appears in every step.</p></div>
+    ${t.safety ? `<p class="warn small">${esc(t.safety)}</p>` : ''}
+    <div class="field"><span class="lbl">What sets it off?</span>
+      ${t.ideas ? `<p class="hint">Tap to add or remove. Each one gets its own steps.</p><div class="row">${t.ideas.map(([x]) => pick('genIdea', x, esc(x), g.triggers.includes(x), '', 'chip')).join('')}</div>` : ''}
+      <div class="stack" style="gap:6px">${g.triggers.map((x, i) => `<div style="display:flex;gap:6px;align-items:center"><input type="text" maxlength="40" autocomplete="off" aria-label="Trigger ${i + 1}" value="${esc(x)}" data-bind="g.triggers.${i}" style="flex:1;min-width:0">
+        ${g.triggers.length > 1 ? `<button type="button" class="iconbtn" data-act="genDelTrig" data-v="${i}" aria-label="Remove trigger ${i + 1}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')}</div>
+      ${g.triggers.length < 7 ? `<button type="button" class="linkbtn" data-act="genAddTrig" style="align-self:flex-start">${ic('plus', 16)} Add your own trigger</button>` : ''}
+      <p class="hint">Keep each one short: it appears in every step made from it.</p></div>
     <div class="field"><label for="gfe">What does ${name} fear will happen?</label><input id="gfe" type="text" maxlength="80" autocomplete="off" value="${esc(g.fear)}" data-bind="g.fear"><p class="hint">In ${name}’s own words. It’s used in the “how likely” question.</p></div>
     <div class="field"><span class="lbl">The ritual, step by step</span>
       <div class="stack" style="gap:6px">${g.steps.map((x, i) => `<div style="display:flex;gap:6px;align-items:center"><input type="text" maxlength="60" autocomplete="off" aria-label="Ritual step ${i + 1}" value="${esc(x)}" data-bind="g.steps.${i}" style="flex:1;min-width:0">
         ${g.steps.length > 1 ? `<button type="button" class="iconbtn" data-act="genDelStep" data-v="${i}" aria-label="Remove ritual step ${i + 1}" style="color:var(--red)">${ic('x', 20)}</button>` : ''}</div>`).join('')}</div>
       ${g.steps.length < 8 ? `<button type="button" class="linkbtn" data-act="genAddStep" style="align-self:flex-start">${ic('plus', 16)} Add a step</button>` : ''}
-      <p class="hint">“Shorten” items use the first step.</p></div>` + foot('Next', 'genNext');
+      <p class="hint">With “Skip one step” ticked on the next screen, each ritual step gets its own practices that leave just that step out.</p></div>` + foot('Next', 'genNext');
   if (p === 2) {
     const n = genItems(g).length;
     return head('Mix and match', { meta: 'Part 3 of 4' }) + `${progress(4, 2)}
@@ -809,11 +844,13 @@ V.gen = () => {
   }
   if (p === 3) {
     const all = genItems(g), on = new Set(g.picked.filter((k) => all.some((x) => x.key === k)));
+    const trigs = g.triggers.filter((x) => x.trim()), fl = ui.gfilter >= 0 && ui.gfilter < trigs.length ? ui.gfilter : -1;
     return head('Pick the steps to rank', { meta: 'Part 4 of 4' }) + `${progress(4, 3)}
     <p class="muted">15 to 20 is a good number. ${name} will compare them two at a time.</p>
     <div class="row" style="justify-content:space-between"><b id="gCount" aria-live="polite">${on.size} of ${all.length} picked</b><button type="button" class="btn sec small" data-act="genAuto">Pick 20 spread out</button></div>
     <p class="warn small" id="gWarn"${on.size > 25 ? '' : ' hidden'}>More than 25 makes the ranking long.</p>
-    <div class="stack" style="gap:8px">${all.map((it) => `<label class="check gpick"><input type="checkbox" data-act="genPick" data-v="${it.key}" ${on.has(it.key) ? 'checked' : ''}>${gItemHtml(it)}</label>`).join('')}</div>`
+    ${trigs.length > 1 ? `<div class="row" role="group" aria-label="Show steps for">${pick('genFilter', -1, 'All', fl === -1, '', 'chip')}${trigs.map((x, i) => pick('genFilter', i, esc(x), fl === i, '', 'chip')).join('')}</div>` : ''}
+    <div class="stack" style="gap:8px">${all.filter((it) => fl === -1 || it.ti === fl).map((it) => `<label class="check gpick"><input type="checkbox" data-act="genPick" data-v="${it.key}" ${on.has(it.key) ? 'checked' : ''}>${gItemHtml(it)}</label>`).join('')}</div>`
       + foot(`Use these steps`, 'genUse', on.size < 3);
   }
   const R = g.rank;
@@ -1290,6 +1327,10 @@ async function act(a, v, el) {
     case 'genTpl': genSetTpl(S.gen, v); save(); return render();
     case 'genAddStep': S.gen.steps.push(''); save(); render(); { const ins = app.querySelectorAll('input[data-bind^="g.steps."]'); if (ins.length) ins[ins.length - 1].focus(); } return;
     case 'genDelStep': S.gen.steps.splice(+v, 1); save(); return render();
+    case 'genIdea': { const tr = S.gen.triggers; S.gen.triggers = tr.includes(v) ? tr.filter((x) => x !== v) : [...tr.filter((x) => x.trim()), v].slice(0, 7); if (!S.gen.triggers.length) S.gen.triggers = ['']; save(); return render(); }
+    case 'genAddTrig': S.gen.triggers.push(''); save(); render(); { const ins = app.querySelectorAll('input[data-bind^="g.triggers."]'); if (ins.length) ins[ins.length - 1].focus(); } return;
+    case 'genDelTrig': S.gen.triggers.splice(+v, 1); save(); return render();
+    case 'genFilter': ui.gfilter = +v; return render();
     case 'genDim': {
       const [k, x] = v.split(':'), on = S.gen.on[k];
       S.gen.on[k] = on.includes(x) ? on.filter((y) => y !== x) : [...on, x];
@@ -1308,9 +1349,12 @@ async function act(a, v, el) {
     case 'genNext': {
       const g = S.gen;
       if (ui.part === 1) {
-        g.trigger = g.trigger.trim(); g.fear = g.fear.trim(); g.steps = g.steps.map((x) => x.trim()).filter(Boolean);
+        g.triggers = [...new Set(g.triggers.map((x) => x.trim()).filter(Boolean))]; g.fear = g.fear.trim(); g.steps = g.steps.map((x) => x.trim()).filter(Boolean);
+        const ok = g.triggers.length && g.fear && g.steps.length;
+        if (!g.triggers.length) g.triggers = [''];
         if (!g.steps.length) g.steps = [''];
-        if (!g.trigger || !g.fear || !g.steps[0]) { toast('Fill in the trigger, the fear and at least one ritual step.'); render(); return; }
+        if (!ok) { toast('Fill in at least one trigger, the fear and at least one ritual step.'); render(); return; }
+        ui.gfilter = -1;
         g.picked = genAutoPick(genItems(g));
       }
       if (ui.part === 2 && genItems(g).length < 3) return;
