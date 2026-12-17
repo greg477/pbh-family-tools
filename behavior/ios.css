@@ -1,0 +1,45 @@
+/* Shared base for the four therapy apps: ERP Practice, Diary Card, Sleep Diary, Behavior Card.
+   Each app folder holds an identical copy, so each app still opens offline on its own.
+   The Pages workflow refuses to deploy if the copies differ: edit all four together
+   (cp erp/ios.css dbt/ && cp erp/ios.css sleep/ && cp erp/ios.css behavior/).
+   Fixed per Apple HIG: text follows the phone's text size, and color comes in light and dark.
+   Audit by HIG Compliance Auditor (Omraj Kumar). */
+
+/* Text size. 17px is iOS body text. On iPhone and iPad, -apple-system-body swaps in the size
+   chosen in Settings > Display & Brightness > Text Size (Dynamic Type). Elsewhere, 106.25% of
+   the browser's own text size gives 17px by default and follows that browser's setting. */
+html{font-size:106.25%}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+
+/* The type scale: the iOS text styles, in rem so every size follows the setting above.
+   Each has a ceiling: body text may grow to twice its size, titles less, so the largest
+   accessibility sizes stay usable on a phone instead of pushing a heading off the screen.
+   Text boxes never go below 16px, or iPhone zooms the page when one is tapped. */
+:root{
+  color-scheme:light dark;
+  --t-c2:min(.647rem,22px);   /* 11, caption 2 */
+  --t-c1:min(.706rem,24px);   /* 12, caption 1 */
+  --t-fn:min(.765rem,26px);   /* 13, footnote */
+  --t-sub:min(.882rem,30px);  /* 15, subheadline */
+  --t-cal:min(.941rem,32px);  /* 16, callout */
+  --t-body:min(1rem,34px);    /* 17, body */
+  --t-t3:min(1.176rem,32px);  /* 20, title 3 */
+  --t-t2:min(1.294rem,35px);  /* 22, title 2 */
+  --t-t1:min(1.647rem,40px);  /* 28, title 1 */
+  --t-xl:min(3.294rem,72px);  /* 56, one big number */
+  /* Neutral roles every app shares. Each app adds its own colors, light and dark, after this file. */
+  --surface:#FFFFFF;          /* cards, text boxes, sheets */
+  --on:#FFFFFF;               /* text on an app's colored buttons and banners */
+}
+/* Screen only: printed cards and summaries stay black on white. */
+@media screen and (prefers-color-scheme:dark){
+  :root{--surface:#1C1C1E;--on:#141414}
+}
+dialog{background:var(--surface)}
+
+/* Headings get focus after each screen change so VoiceOver reads them; they are not
+   controls, so they show no focus ring. Buttons keep theirs. */
+[tabindex="-1"]:focus{outline:none}
+
+/* Holding a finger on a button should not select its words or open the copy menu. */
+button,.btn,.pick,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

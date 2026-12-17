@@ -3,10 +3,11 @@
    It never stores or sends any family's data: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in behavior/ changes. */
-const VERSION = 'behavior-v1';
+const VERSION = 'behavior-v2';
 const ASSETS = [
   './',
   './index.html',
+  './ios.css',
   './guide.html',
   './manifest.webmanifest',
   './icon-192.png',

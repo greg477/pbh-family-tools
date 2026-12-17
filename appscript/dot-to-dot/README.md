@@ -25,7 +25,7 @@ never sent to the script, saved, or logged: `Code.gs` only serves the page.
 1. Go to script.google.com and choose **New project**. Name it "Dot-to-Dot Reward Chart".
 2. Replace the contents of `Code.gs` with this folder's `Code.gs`.
 3. Choose **+** > **HTML**, name it `Index` (no `.html`), and paste in the repository's `dot-to-dot.html`.
-4. Optional: **Project Settings** > tick **Show "appsscript.json"**, then paste in this folder's manifest.
+4. Optional: **Project Settings** > check **Show "appsscript.json"**, then paste in this folder's manifest.
 5. **Deploy** > **New deployment** > type **Web app**.
    - **Execute as:** Me.
    - **Who has access:** choose one:

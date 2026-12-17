@@ -1,6 +1,6 @@
 # Diary Card (dbt/): evidence basis and design decisions
 
-For clinicians reviewing the mockup. Each claim is labelled: **Established** (published finding),
+For clinicians reviewing the mockup. Each claim is labeled: **Established** (published finding),
 **Inference** (reasoned from findings, not tested directly), or **Practice choice** (ours, open to change).
 
 ## What the paper card is

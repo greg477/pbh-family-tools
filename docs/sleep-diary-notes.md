@@ -1,6 +1,6 @@
 # Sleep Diary (sleep/): evidence basis and design decisions
 
-For clinicians reviewing the app. Each claim is labelled: **Established** (published finding),
+For clinicians reviewing the app. Each claim is labeled: **Established** (published finding),
 **Inference** (reasoned from findings, not tested directly), or **Practice choice** (ours, open to change).
 
 ## What the app is based on

@@ -6,7 +6,8 @@
 <title>Sleep Diary — Clinical Toolbox</title>
 <meta name="description" content="A sleep diary for your phone, based on the Consensus Sleep Diary. Everything stays on this phone until you send it.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#E6E9F0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#E6E9F0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sleep Diary">
@@ -14,57 +15,60 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="ios.css">
 <style>
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
-/* Blue-grey night paper, indigo for sleep, a pale hatch for time in bed awake,
+/* Blue-gray night paper, indigo for sleep, a pale hatch for time in bed awake,
    and one dawn amber for the sleep window your clinician sets. */
-:root{--paper:#E6E9F0;--sheet:#FFFFFF;--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--field:#B5BCCB;
+:root{--paper:#E6E9F0;--sheet:var(--surface);--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--field:#7A8296;--dash:#B5BCCB;--hatch:#EEF0F7;--grid:#D5DAE5;
   --indigo:#2E3A78;--indigo-soft:#E4E7F5;--dusk:#A9B1D6;--dawn:#9A5512;--dawn-soft:#FCEFDF;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
+@media screen and (prefers-color-scheme:dark){:root{--paper:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--dash:#48484A;--indigo:#A9B4F5;--indigo-soft:#1C2246;--dusk:#5C6491;--dawn:#F0A35E;--dawn-soft:#3A2614;--amber:#F5C86B;--amber-soft:#3A2E10;--red:#FF8A9B;--hatch:#262A3D;--grid:#2C2C2E}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Atkinson,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh}
 button,input,textarea,select{font:inherit;color:inherit}
+a:not(.btn){color:var(--indigo)}
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
-.top .title{font-weight:700;font-size:16px;flex:1;min-width:0;margin:0}
-.top .meta{font-size:14px;color:var(--muted)}
+.top .title{font-weight:700;font-size:var(--t-cal);flex:1;min-width:0;margin:0}
+.top .meta{font-size:var(--t-sub);color:var(--muted)}
 .main{flex:1;padding:6px 18px 28px;display:flex;flex-direction:column;gap:16px}
 .foot{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:10px}
 h1,h2,h3{margin:0}
-h1{font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.015em}
-h2{font-size:19px;line-height:1.25;font-weight:700}
+h1{font-size:var(--t-t1);line-height:1.12;font-weight:800;letter-spacing:-.015em}
+h2{font-size:var(--t-t3);line-height:1.25;font-weight:700}
 p{margin:0;line-height:1.5}
 .muted{color:var(--muted)}
-.small{font-size:14px}
+.small{font-size:var(--t-sub)}
 .stack{display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.note{background:var(--indigo-soft);color:var(--indigo);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
-.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.45}
+.note{background:var(--indigo-soft);color:var(--indigo);border-radius:10px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
+.warn{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:var(--t-sub);line-height:1.45}
 .warn b{color:var(--amber)}
-.btn{min-height:52px;border-radius:10px;border:none;background:var(--indigo);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn{min-height:52px;border-radius:10px;border:none;background:var(--indigo);color:var(--on);font-weight:700;font-size:var(--t-cal);padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
 .btn.sec{background:var(--sheet);color:var(--ink);border:2px solid var(--line)}
 .btn.danger{background:var(--red)}
 .btn.grow{flex:1}
-.btn.small{min-height:44px;font-size:15px;padding:0 14px}
+.btn.small{min-height:44px;font-size:var(--t-sub);padding:0 14px}
 .iconbtn{width:44px;height:44px;flex:none;border:none;background:none;color:var(--ink);display:grid;place-items:center;border-radius:10px;cursor:pointer;padding:0}
-.linkbtn{background:none;border:none;color:var(--indigo);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:15px;font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
+.linkbtn{background:none;border:none;color:var(--indigo);font-weight:700;font-size:var(--t-sub);min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{min-height:48px;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-size:var(--t-sub);font-weight:700;text-align:left;cursor:pointer;line-height:1.3}
 .pick[aria-pressed=true]{border-color:var(--indigo);background:var(--indigo-soft)}
 .pick.chip{border-radius:999px;min-height:44px;font-weight:400;padding:8px 14px}
 .pick.chip[aria-pressed=true]{font-weight:700}
-.pick small{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:2px}
+.pick small{display:block;font-weight:400;color:var(--muted);font-size:var(--t-sub);margin-top:2px}
 .seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
 .seg .pick{text-align:center;padding:10px 4px}
 .field{display:flex;flex-direction:column;gap:6px}
-.field>label,.lbl{font-size:15px;font-weight:700}
-.hint{font-size:14px;color:var(--muted);line-height:1.4}
-input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],textarea,select{font-size:16px;background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
-input[type=time]{font-weight:700;font-size:18px}
+.field>label,.lbl{font-size:var(--t-sub);font-weight:700}
+.hint{font-size:var(--t-sub);color:var(--muted);line-height:1.4}
+input[type=text],input[type=email],input[type=tel],input[type=password],input[type=time],textarea,select{font-size:max(16px,var(--t-cal));background:var(--sheet);border:1px solid var(--field);border-radius:8px;padding:12px;min-height:48px;width:100%}
+input[type=time]{font-weight:700;font-size:max(16px,var(--t-t3))}
 textarea{min-height:84px;resize:vertical;line-height:1.4}
-label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+label.check{display:flex;gap:12px;align-items:flex-start;min-height:48px;padding:12px 14px;background:var(--sheet);border:1px solid var(--line);border-radius:8px;font-size:var(--t-sub);line-height:1.35;cursor:pointer}
 label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--indigo)}
 .progress{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
 .progress span{height:6px;border-radius:3px;background:var(--line)}
@@ -75,16 +79,16 @@ label.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--i
 .graph .day{font-size:12px;fill:var(--ink);font-weight:700}
 .graph .tick{font-size:11px;fill:var(--muted)}
 .graph .stat{font-size:11px;fill:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--t-fn);color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:0;margin-right:5px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.stats b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.stats span{font-size:13px;color:var(--muted)}
-table.nt{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.stats b{display:block;font-size:var(--t-t2);font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:var(--t-fn);color:var(--muted)}
+table.nt{border-collapse:collapse;width:100%;font-size:var(--t-sub);font-variant-numeric:tabular-nums}
 table.nt th,table.nt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 table.nt th:first-child,table.nt td:first-child{text-align:left}
-table.nt thead th{font-size:13px;color:var(--muted);font-weight:700;vertical-align:bottom}
+table.nt thead th{font-size:var(--t-fn);color:var(--muted);font-weight:700;vertical-align:bottom}
 table.nt td.late{text-decoration:underline dotted 2px;text-underline-offset:3px}
 
 /* Entering a night */
@@ -93,29 +97,29 @@ table.nt td.late{text-decoration:underline dotted 2px;text-underline-offset:3px}
 .entry>h2:first-child{border-top:none;padding-top:0}
 .q{display:flex;flex-direction:column;gap:6px}
 .q .lbl{display:flex;gap:10px;align-items:baseline}
-.q .lbl b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--indigo-soft);color:var(--indigo);display:grid;place-items:center;font-size:13px}
+.q .lbl b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--indigo-soft);color:var(--indigo);display:grid;place-items:center;font-size:var(--t-fn)}
 .stepper{display:flex;align-items:center;gap:8px}
-.stepper output{min-width:76px;text-align:center;font-weight:800;font-size:19px}
+.stepper output{min-width:76px;text-align:center;font-weight:800;font-size:var(--t-t3)}
 .stepper .btn{width:48px;padding:0}
 .quick{display:flex;flex-wrap:wrap;gap:6px}
 .quick .pick{min-height:40px;padding:6px 12px;font-weight:400;border-radius:999px}
 .daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .daytabs .pick{flex:none;text-align:center;min-width:54px;padding:6px 8px;line-height:1.2}
 .daytabs .pick small{margin:0}
-.calc{background:var(--indigo-soft);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.5;color:var(--indigo)}
+.calc{background:var(--indigo-soft);border-radius:10px;padding:12px 14px;font-size:var(--t-sub);line-height:1.5;color:var(--indigo)}
 .calc.bad{background:var(--amber-soft);color:var(--ink)}
 
-.banner{background:var(--indigo);color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.banner .btn{background:#fff;color:var(--indigo)}
-.banner p{font-size:15px}
+.banner{background:var(--indigo);color:var(--on);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.banner .btn{background:var(--surface);color:var(--indigo)}
+.banner p{font-size:var(--t-sub)}
 .todaybox{display:flex;align-items:center;gap:12px}
 .list-plain{margin:0;padding-left:20px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700;font-size:15px;max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 16px;border-radius:10px;font-weight:700;font-size:var(--t-sub);max-width:calc(100% - 36px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 dialog{border:none;border-radius:12px;padding:20px;max-width:min(420px,calc(100% - 32px));color:var(--ink)}
 dialog::backdrop{background:rgba(26,34,51,.5)}
 dialog .stack{gap:12px}
-.pinrow input{max-width:220px;text-align:center;font-size:28px;letter-spacing:.4em;font-weight:700}
+.pinrow input{max-width:220px;text-align:center;font-size:max(16px,var(--t-t1));letter-spacing:.4em;font-weight:700}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -152,7 +156,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* Lucide icons (ISC licence), inlined so the app works offline */
+/* Lucide icons (ISC license), inlined so the app works offline */
 const ICON = {
   back: '<path d="m15 18-6-6 6-6"/>',
   pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
@@ -364,27 +368,27 @@ function graph(start, { label = true } = {}) {
   const days = weekDays(start), W = win();
   const L = 46, R = 352, top = 22, rowH = 30, H = top + rowH * 7 + 6;
   const x = (m) => L + (clamp(m, X0, X1) - X0) / (X1 - X0) * (R - L);
-  const ticks = [-360, -180, 0, 180, 360, 540, 720].map((m) => `<line x1="${x(m)}" x2="${x(m)}" y1="${top - 4}" y2="${H - 4}" stroke="#D5DAE5" stroke-width="1"/><text class="tick" x="${x(m)}" y="13" text-anchor="middle">${['6p', '9p', '12a', '3a', '6a', '9a', '12p'][[-360, -180, 0, 180, 360, 540, 720].indexOf(m)]}</text>`).join('');
-  const win_ = W ? `<rect x="${x(W.bed)}" y="${top - 4}" width="${x(W.out) - x(W.bed)}" height="${H - top}" fill="#FCEFDF" opacity=".7"/>
-    <line x1="${x(W.bed)}" x2="${x(W.bed)}" y1="${top - 4}" y2="${H - 4}" stroke="#9A5512" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <line x1="${x(W.out)}" x2="${x(W.out)}" y1="${top - 4}" y2="${H - 4}" stroke="#9A5512" stroke-width="1.5" stroke-dasharray="4 3"/>` : '';
+  const ticks = [-360, -180, 0, 180, 360, 540, 720].map((m) => `<line x1="${x(m)}" x2="${x(m)}" y1="${top - 4}" y2="${H - 4}" style="stroke:var(--grid)" stroke-width="1"/><text class="tick" x="${x(m)}" y="13" text-anchor="middle">${['6p', '9p', '12a', '3a', '6a', '9a', '12p'][[-360, -180, 0, 180, 360, 540, 720].indexOf(m)]}</text>`).join('');
+  const win_ = W ? `<rect x="${x(W.bed)}" y="${top - 4}" width="${x(W.out) - x(W.bed)}" height="${H - top}" style="fill:var(--dawn-soft)" opacity=".7"/>
+    <line x1="${x(W.bed)}" x2="${x(W.bed)}" y1="${top - 4}" y2="${H - 4}" style="stroke:var(--dawn)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="${x(W.out)}" x2="${x(W.out)}" y1="${top - 4}" y2="${H - 4}" style="stroke:var(--dawn)" stroke-width="1.5" stroke-dasharray="4 3"/>` : '';
   const rowsSvg = days.map((t, i) => {
     const k = dk(t), e = S.nights[k], c = calc(e), y = top + i * rowH, pre = t < setupDay() && !e, future = t > Date.now();
     const name = `<text class="day" x="2" y="${y + 18}">${esc(wd2(t))} ${new Date(t).getDate()}</text>`;
     if (!c || !c.ok) {
       const msg = pre || future ? '' : e ? 'times don’t add up' : 'not filled in';
-      return name + (msg ? `<line x1="${L}" x2="${R}" y1="${y + 14}" y2="${y + 14}" stroke="#B5BCCB" stroke-dasharray="2 4"/><text class="stat" x="${(L + R) / 2}" y="${y + 18}" text-anchor="middle" style="paint-order:stroke;stroke:#E6E9F0;stroke-width:4px">${msg}</text>` : '');
+      return name + (msg ? `<line x1="${L}" x2="${R}" y1="${y + 14}" y2="${y + 14}" style="stroke:var(--dash)" stroke-dasharray="2 4"/><text class="stat" x="${(L + R) / 2}" y="${y + 18}" text-anchor="middle" style="paint-order:stroke;stroke:var(--paper);stroke-width:4px">${msg}</text>` : '');
     }
-    return `${name}<rect x="${x(c.bed)}" y="${y + 6}" width="${Math.max(2, x(c.out) - x(c.bed))}" height="16" rx="3" fill="url(#hatch)" stroke="#A9B1D6"/>
-      <rect x="${x(c.onset)}" y="${y + 6}" width="${Math.max(2, x(c.final) - x(c.onset))}" height="16" rx="3" fill="#2E3A78"/>
-      ${c.waso ? `<text x="${(x(c.onset) + x(c.final)) / 2}" y="${y + 18}" text-anchor="middle" fill="#fff" style="font-size:10px;font-weight:700">${e.wakes || ''}${e.wakes ? '×' : ''}</text>` : ''}
+    return `${name}<rect x="${x(c.bed)}" y="${y + 6}" width="${Math.max(2, x(c.out) - x(c.bed))}" height="16" rx="3" fill="url(#hatch)" style="stroke:var(--dusk)"/>
+      <rect x="${x(c.onset)}" y="${y + 6}" width="${Math.max(2, x(c.final) - x(c.onset))}" height="16" rx="3" style="fill:var(--indigo)"/>
+      ${c.waso ? `<text x="${(x(c.onset) + x(c.final)) / 2}" y="${y + 18}" text-anchor="middle" style="fill:var(--on);font-size:10px;font-weight:700">${e.wakes || ''}${e.wakes ? '×' : ''}</text>` : ''}
       ${isLate(k, e) ? `<text class="stat" x="${x(c.out) + 4}" y="${y + 18}">* later</text>` : ''}`;
   }).join('');
   const desc = days.map((t) => { const e = S.nights[dk(t)], c = calc(e); return c && c.ok ? `${fmtDay(t)}: in bed ${clock(c.bed)} to ${clock(c.out)}, asleep ${dur(c.tst)}` : ''; }).filter(Boolean).join('; ');
   return `<figure class="graph" style="margin:0"><svg viewBox="0 0 360 ${H}" role="img" aria-label="${esc('Sleep graph, ' + range(start) + (desc ? '. ' + desc : '. No nights yet.'))}">
-    <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EEF0F7"/><line x1="0" y1="0" x2="0" y2="5" stroke="#A9B1D6" stroke-width="2"/></pattern></defs>
+    <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--hatch)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--dusk)" stroke-width="2"/></pattern></defs>
     ${win_}${ticks}${rowsSvg}</svg></figure>
-    ${label ? `<div class="legend" aria-hidden="true"><span><i style="background:#2E3A78"></i>asleep</span><span><i style="background:repeating-linear-gradient(45deg,#EEF0F7 0 2px,#A9B1D6 2px 4px);border:1px solid #A9B1D6"></i>in bed, awake</span>${W ? '<span><i style="background:#FCEFDF;border-left:2px dashed #9A5512;border-right:2px dashed #9A5512"></i>your sleep window</span>' : ''}<span>2× woke twice</span></div>` : ''}`;
+    ${label ? `<div class="legend" aria-hidden="true"><span><i style="background:var(--indigo)"></i>asleep</span><span><i style="background:repeating-linear-gradient(45deg,var(--hatch) 0 2px,var(--dusk) 2px 4px);border:1px solid var(--dusk)"></i>in bed, awake</span>${W ? '<span><i style="background:var(--dawn-soft);border-left:2px dashed var(--dawn);border-right:2px dashed var(--dawn)"></i>your sleep window</span>' : ''}<span>2× woke twice</span></div>` : ''}`;
 }
 function statsBox(f) {
   return `<div class="stats"><div><b>${f.tst == null ? '–' : durS(f.tst)}</b><span>asleep a night</span></div>
@@ -466,11 +470,11 @@ V.home = () => {
   const now = Date.now(), start = weekStart(now), tk = dk(now), te = S.nights[tk];
   const due = dueWeek(now), f = weekFacts(start);
   const yk = dk(addDays(midnight(now), -1));
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:17px;letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
       ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
-      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:17px">Time to send your sleep diary</h2>
+      ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:var(--t-body)">Time to send your sleep diary</h2>
         <p>The week of ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
         <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
       <section class="sheet todaybox" aria-label="Last night">
@@ -516,7 +520,7 @@ V.night = () => {
   const parent = S.setup.who === 'parent';
   return `${bar(fmtDay(t), { meta: S.nights[k] ? 'Editing' : '' })}<main class="main">
     <nav class="daytabs" aria-label="Pick a morning">${tabs.map((x) => pick('switchNight', dk(x), `${new Date(x).toLocaleDateString(undefined, { weekday: 'short' })}<small>${new Date(x).getDate()}</small>`, dk(x) === k, '', S.nights[dk(x)] ? '' : ' style="border-style:dashed"')).join('')}</nav>
-    <h1 tabindex="-1" style="font-size:24px">${esc(nightName(k))}</h1>
+    <h1 tabindex="-1" style="font-size:var(--t-t1)">${esc(nightName(k))}</h1>
     <p class="hint">Your best estimate is fine. Don’t watch the clock at night to get these exact.</p>
     ${late ? '<div class="warn small"><b>Filling in an earlier night.</b> That’s fine. The week will show it was filled in later, so your clinician knows it’s from memory.</div>' : ''}
     <div class="entry">
@@ -533,9 +537,9 @@ V.night = () => {
       ${calcBox(d)}
       <h2 id="qH">How it felt</h2>
       <div class="q"><span class="lbl" id="qq"><b>8</b><span>How would you rate the quality of ${parent ? 'their' : 'your'} sleep?</span></span>
-        <div class="seg" style="--n:5" role="group" aria-labelledby="qq">${QUALITY.map((l, i) => pick('setQ', 'quality:' + i, `<span style="font-size:13px">${esc(l)}</span>`, d.quality === i)).join('')}</div></div>
+        <div class="seg" style="--n:5" role="group" aria-labelledby="qq">${QUALITY.map((l, i) => pick('setQ', 'quality:' + i, `<span style="font-size:var(--t-fn)">${esc(l)}</span>`, d.quality === i)).join('')}</div></div>
       <div class="q"><span class="lbl" id="qr"><b>9</b><span>How rested or refreshed ${parent ? 'did they seem' : 'did you feel'} on waking up for the day?</span></span>
-        <div class="seg" style="--n:5" role="group" aria-labelledby="qr">${RESTED.map((l, i) => pick('setQ', 'rested:' + i, `<span style="font-size:13px">${esc(l)}</span>`, d.rested === i)).join('')}</div></div>
+        <div class="seg" style="--n:5" role="group" aria-labelledby="qr">${RESTED.map((l, i) => pick('setQ', 'rested:' + i, `<span style="font-size:var(--t-fn)">${esc(l)}</span>`, d.rested === i)).join('')}</div></div>
       ${S.evening ? eveningItems(d, t) : ''}
       <div class="field"><label for="dn">Anything unusual? (optional)</label><textarea id="dn" maxlength="400" data-bind="d.note" placeholder="e.g. Sick, noise, travel, a late game">${esc(d.note)}</textarea></div>
     </div>
