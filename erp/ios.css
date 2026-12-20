@@ -9,7 +9,8 @@
    chosen in Settings > Display & Brightness > Text Size (Dynamic Type). Elsewhere, 106.25% of
    the browser's own text size gives 17px by default and follows that browser's setting. */
 html{font-size:106.25%}
-@supports (font:-apple-system-body){html{font:-apple-system-body}}
+/* Touch screens only: on a Mac, Safari's system body size is 13px, which would shrink every page. */
+@media (pointer:coarse){@supports (font:-apple-system-body){html{font:-apple-system-body}}}
 
 /* The type scale: the iOS text styles, in rem so every size follows the setting above.
    Each has a ceiling: body text may grow to twice its size, titles less, so the largest
