@@ -1,6 +1,6 @@
 # The ERP Practice app is published on GitHub Pages only, not on Vercel.
 erp
-# Diary Card (dbt/) is not published yet: see docs/dbt-diary-card-notes.md.
+# Diary Card (dbt/) is published on GitHub Pages only.
 dbt
 # Sleep Diary and Behavior Card are published on GitHub Pages only.
 sleep
@@ -8,3 +8,5 @@ behavior
 docs
 # The Apps Script copy of Dot-to-Dot; the website serves dot-to-dot.html instead.
 appscript
+# Browser tests, not part of the site.
+tests

@@ -3,7 +3,7 @@
    It never stores or sends anyone's diary: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in sleep/ changes. */
-const VERSION = 'sleep-v4';
+const VERSION = 'sleep-v5';
 const ASSETS = [
   './',
   './index.html',

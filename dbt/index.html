@@ -314,6 +314,10 @@ function save() {
   catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
 }
 const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+// A save still waiting when the app is put away is written now, so the last few keystrokes aren't lost.
+const flushSave = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; save(); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+window.addEventListener('pagehide', flushSave);
 
 const ui = { view: 'home', part: 0, draft: null, editing: false, locked: !!S.pin, hiddenAt: 0, card: null, day: null, planFrom: null, refocus: null };
 
