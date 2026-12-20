@@ -22,7 +22,7 @@
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
 /* Blue-gray night paper, indigo for sleep, a pale hatch for time in bed awake,
    and one dawn amber for the sleep window your clinician sets. */
-:root{--paper:#E6E9F0;--sheet:var(--surface);--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--field:#7A8296;--dash:#B5BCCB;--hatch:#EEF0F7;--grid:#D5DAE5;
+:root{--accent:var(--indigo);--paper:#E6E9F0;--sheet:var(--surface);--ink:#1A2233;--muted:#4C5568;--line:#CDD2DE;--field:#7A8296;--dash:#B5BCCB;--hatch:#EEF0F7;--grid:#D5DAE5;
   --indigo:#2E3A78;--indigo-soft:#E4E7F5;--dusk:#A9B1D6;--dawn:#9A5512;--dawn-soft:#FCEFDF;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
 @media screen and (prefers-color-scheme:dark){:root{--paper:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--dash:#48484A;--indigo:#A9B4F5;--indigo-soft:#1C2246;--dusk:#5C6491;--dawn:#F0A35E;--dawn-soft:#3A2614;--amber:#F5C86B;--amber-soft:#3A2E10;--red:#FF8A9B;--hatch:#262A3D;--grid:#2C2C2E}}
 *{box-sizing:border-box}
@@ -135,6 +135,7 @@ dialog .stack{gap:12px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<link rel="stylesheet" href="ios-ui.css">
 </head>
 <body>
 <div id="app"></div>
@@ -432,7 +433,7 @@ V.setup = () => {
       <p class="hint">Each week starts on your session day. You’ll be asked to send it the evening before the next one.</p></div>` + foot('Next');
   if (p === 2) return head('What the diary asks') + `
     <p class="muted">Every morning it asks the standard sleep diary questions: times, minutes, how many times you woke, sleep quality and how rested you feel. Pick with your clinician whether to add these:</p>
-    <label class="check"><input type="checkbox" data-act="toggleEvening" ${S.evening ? 'checked' : ''}><span><b>Yesterday’s naps, caffeine, alcohol and sleep medicine</b><br><span class="hint">Asked in the same morning entry. Useful early in treatment, or when one of these may be part of the problem.</span></span></label>
+    <label class="check sw"><input type="checkbox" role="switch" data-act="toggleEvening" ${S.evening ? 'checked' : ''}><span><b>Yesterday’s naps, caffeine, alcohol and sleep medicine</b><br><span class="hint">Asked in the same morning entry. Useful early in treatment, or when one of these may be part of the problem.</span></span></label>
     <section class="stack" aria-labelledby="swH"><h2 id="swH">Sleep window</h2>
       <p class="hint">If your clinician has set times to go to bed and get up, enter them. They show on your graph. Leave blank if you haven’t set one.</p>
       <div class="row"><div class="field" style="flex:1;min-width:130px"><label for="wb">Into bed at</label><input id="wb" type="time" value="${esc(S.window.bed)}" data-bind="s.window.bed"></div>
@@ -470,10 +471,11 @@ V.home = () => {
   const now = Date.now(), start = weekStart(now), tk = dk(now), te = S.nights[tk];
   const due = dueWeek(now), f = weekFacts(start);
   const yk = dk(addDays(midnight(now), -1));
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+  return `<header class="top"><span style="width:8px"></span><span style="flex:1"></span>
       ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
+      <div><p class="ldate">${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h1 class="ltitle" tabindex="-1">Sleep Diary</h1></div>
       ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:var(--t-body)">Time to send your sleep diary</h2>
         <p>The week of ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
         <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}

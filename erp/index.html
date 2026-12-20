@@ -20,7 +20,7 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');font-weight:700 800;font-display:swap}
-:root{--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--field:#7D8BA3;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--red:#A8324B;--red-soft:#FBE1E5;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8;--purple:#5443A0;--purple-soft:#E8E2F7;--done-bg:#F7FBFA;--teal-line:#9FD9D6;--teal-mid:#D3EEE6;--blue-mid:#DCE8F8}
+:root{--accent:var(--blue);--bg:#F4F7FB;--ink:#1E2640;--muted:#4A5570;--line:#D9E2EF;--field:#7D8BA3;--blue:#2F5FA8;--blue-soft:#EAF1FB;--teal:#1F6461;--teal-soft:#E4F3F2;--red:#A8324B;--red-soft:#FBE1E5;--amber:#6B4600;--amber-soft:#FFF8E6;--amber-line:#F0DDA8;--purple:#5443A0;--purple-soft:#E8E2F7;--done-bg:#F7FBFA;--teal-line:#9FD9D6;--teal-mid:#D3EEE6;--blue-mid:#DCE8F8}
 @media screen and (prefers-color-scheme:dark){:root{--bg:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--blue:#8DB4F0;--blue-soft:#16243A;--teal:#6FD1C9;--teal-soft:#102E2C;--red:#FF8FA3;--red-soft:#44161F;--amber:#F5C86B;--amber-soft:#3A2E10;--amber-line:#6B5420;--purple:#B9AEF5;--purple-soft:#2A2448;--done-bg:#0F2422;--teal-line:#2F6E69;--teal-mid:#154039;--blue-mid:#1C3255}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
@@ -160,6 +160,7 @@ details.clin summary{font-weight:700;color:var(--purple);cursor:pointer;min-heig
   .card,.stat,.entry{break-inside:avoid}
 }
 </style>
+<link rel="stylesheet" href="ios-ui.css">
 </head>
 <body>
 <div id="app" aria-live="off"></div>
@@ -686,7 +687,7 @@ V.setup = () => {
     <p class="muted">Build a ladder of things OCD makes hard, practice one step at a time, and track what you learn. Set it up together in a session with your clinician.</p>
     <div class="card stack"><h2 class="h3" style="display:flex;gap:8px;align-items:center;color:var(--teal)">${ic('shield', 20)} Everything stays on this phone</h2>
     <p class="small muted">Nothing is sent unless you send it. Share progress by showing this phone in session, printing a summary, or sending the short weekly log to your clinician yourself. If the phone is lost or its browser data is cleared, the logs are gone, so download a backup now and then.</p></div>
-    <a class="btn sec" href="guide.html">${ic('book', 18)} How ERP Practice works</a>
+    <a class="btn sec" href="guide.html">How ERP Practice works</a>
   </main><footer class="foot"><button class="btn grow" data-act="setupNext">Start setup</button></footer>`;
   if (p === 1) return `${bar('Setup', { back: 'setupBack', meta: 'Part 1 of 3' })}<main class="main">${progress(3, 0)}
     <h1 tabindex="-1">Who is practicing?</h1>
@@ -908,10 +909,11 @@ V.home = () => {
   const checkDue = S.logs.length > 0 && Date.now() - lastCheck > 6 * DAY;
   const recent = visibleLogs().slice(-3).reverse();
   const hidden = hiddenLogCount();
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+  return `<header class="top"><span style="width:8px"></span><span style="flex:1"></span>
       ${hasPin() ? `<button class="iconbtn" data-act="${ui.unlocked ? 'lockNow' : 'unlock'}" aria-label="${ui.unlocked ? 'Lock private section' : 'Open private section'}" style="color:var(--purple)">${ic(ui.unlocked ? 'unlock' : 'lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
+      <div><p class="ldate">${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h1 class="ltitle" tabindex="-1">ERP Practice</h1></div>
       ${genBusy() ? `<section class="card stack" style="border:2px solid var(--purple-soft)"><h2 class="h3">${S.gen.rank.done ? 'Your new steps are ranked' : 'Finish ranking your new steps'}</h2>
         <p class="small muted">${S.gen.rank.done ? 'Rate three of them and add them to your ladder.' : S.gen.rank.asked.length + ' of about ' + rankEstimate(S.gen.items.length) + ' questions answered.'}</p>
         <button class="btn blue" data-act="genOpen">Continue</button></section>` : ''}
@@ -939,7 +941,7 @@ V.home = () => {
       <section class="stack" aria-labelledby="recH"><h2 class="h3" id="recH">Recent practices</h2>
         ${recent.length ? recent.map(entryCard).join('') : '<p class="muted small">Nothing logged yet. Your first practice will show here.</p>'}
         ${hidden ? `<p class="hint">${hidden} private practice${hidden > 1 ? 's' : ''} hidden.</p>` : ''}</section>
-      <p class="small" style="text-align:center"><a href="guide.html">How ERP Practice works</a> · <span class="muted">Clinical Toolbox</span></p>
+      <p class="small" style="text-align:center"><a href="guide.html">How ERP Practice works</a></p>
     </main>`;
 };
 // Practice days count every log, private or not: a day practiced is not private detail.
@@ -962,7 +964,7 @@ V.log = () => {
     <div class="field"><label for="pred">What do you think will happen?</label><textarea id="pred" maxlength="300" data-bind="d.prediction" placeholder="e.g. I’ll get sick and miss the field trip">${esc(d.prediction)}</textarea></div>
     ${rate('bel', 'How sure are you it will happen?', d.belief, { lo: '% not at all', hi: '% certain', bind: 'd.belief' })}
     ${rate('st', 'How scared are you right now?', d.start, { bind: 'd.start' })}
-    ${hasPin() ? `<label class="check"><input type="checkbox" data-bind="d.private" ${d.private ? 'checked' : ''}><span>Keep this practice private<br><em>Hidden until you enter your PIN</em></span></label>` : ''}
+    ${hasPin() ? `<label class="check sw"><input type="checkbox" role="switch" data-bind="d.private" ${d.private ? 'checked' : ''}><span>Keep this practice private<br><em>Hidden until you enter your PIN</em></span></label>` : ''}
   </main><footer class="foot"><button class="btn grow" data-act="logStart">${ic('play', 18)} Start practice</button></footer>`;
   if (ph === 'during') {
     const last = d.ratings.length ? d.ratings[d.ratings.length - 1] : null;
@@ -1204,7 +1206,7 @@ V.settings = () => `${bar('Settings')}<main class="main"><h1 tabindex="-1">Setti
     <div class="row"><button class="btn sec grow" data-act="backup">${ic('download', 18)} Download backup</button><label class="btn sec grow" for="restoreIn" style="cursor:pointer">${ic('upload', 18)} Restore</label>
     <input id="restoreIn" type="file" accept="application/json,.json" class="vh" data-act="restore"></div>
     <p class="small muted" id="persistNote">${persistText()}</p></section>
-  <a class="btn sec" href="guide.html">${ic('book', 18)} How ERP Practice works</a>
+  <a class="btn sec" href="guide.html">How ERP Practice works</a>
   <button class="btn danger" data-act="wipe">${ic('trash', 18)} Delete all ERP data on this phone</button>
   <p class="hint">ERP Practice is part of the Clinical Toolbox from Perspective Behavioral Health. It keeps no account, and the app itself sends nothing over the internet: the weekly log goes only when you send it. Fonts and code are stored on the phone so it works offline.</p>
 </main>`;

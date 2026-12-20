@@ -22,7 +22,7 @@
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
 /* Pale sky paper, schoolroom blue, green for a goal met, and a gold star kept
    for the reward the day earned. Met and missed always carry a mark, not only a color. */
-:root{--paper:#E9F0F4;--sheet:var(--surface);--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--field:#768893;--dash:#AFC0CB;--faint:#93A3AD;--miss-line:#E7B9AC;
+:root{--accent:var(--blue);--paper:#E9F0F4;--sheet:var(--surface);--ink:#182B36;--muted:#4A5B66;--line:#CCD9E1;--field:#768893;--dash:#AFC0CB;--faint:#93A3AD;--miss-line:#E7B9AC;
   --blue:#1C5A80;--blue-soft:#DDEBF4;--met:#2C7148;--met-soft:#E0F1E6;--miss:#9B3B26;--miss-soft:#F8E6E0;--gold:#8A5A00;--gold-soft:#FFF1CC;--amber:#6B4A00;--amber-soft:#FFF6DD;--red:#A3213A}
 @media screen and (prefers-color-scheme:dark){:root{--paper:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--dash:#48484A;--faint:#636366;--blue:#8CC4EA;--blue-soft:#12283A;--met:#6FD49A;--met-soft:#12301F;--miss:#FF9C85;--miss-soft:#3D1C14;--miss-line:#6A3426;--gold:#F5C451;--gold-soft:#3A2C0A;--amber:#F5C86B;--amber-soft:#3A2E10;--red:#FF8A9B}}
 *{box-sizing:border-box}
@@ -164,6 +164,7 @@ dialog .stack{gap:12px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<link rel="stylesheet" href="ios-ui.css">
 </head>
 <body>
 <div id="app"></div>
@@ -462,7 +463,7 @@ V.setup = () => {
     <p class="muted">Turn on each skill once it’s been taught. You’ll mark it each evening.</p>
     <div class="stack">${PSK.map(([k, l, , h]) => `<label class="check"><input type="checkbox" data-act="toggleSkill" data-v="${k}" ${S.skills.includes(k) ? 'checked' : ''}><span><b>${esc(l)}</b><br><span class="hint">${esc(h)}</span></span></label>`).join('')}</div>` + foot('Next');
   if (p === 4) return head('School report card') + `
-    <label class="check"><input type="checkbox" data-act="toggleSchool" ${sc.on ? 'checked' : ''}><span><b>Use a daily report card with the teacher</b><br><span class="hint">The teacher marks yes or no for each goal, each part of the day, on a printed card. You enter it each evening, and the day’s score sets the reward at home.</span></span></label>
+    <label class="check sw"><input type="checkbox" role="switch" data-act="toggleSchool" ${sc.on ? 'checked' : ''}><span><b>Use a daily report card with the teacher</b><br><span class="hint">The teacher marks yes or no for each goal, each part of the day, on a printed card. You enter it each evening, and the day’s score sets the reward at home.</span></span></label>
     ${sc.on ? `<div class="field"><label for="tn">Teacher’s name (printed on the card)</label><input id="tn" type="text" maxlength="60" value="${esc(sc.teacher)}" data-bind="s.school.teacher"></div>
     <section class="stack" aria-labelledby="stH"><h2 id="stH">Goals at school</h2><p class="hint">Up to 5, each with how much counts: “Follows class rules with 3 or fewer reminders”.</p>
       ${sc.targets.map((t) => `<div class="sheet listed"><span>${esc(t.label)}</span><button type="button" class="iconbtn" data-act="removeTarget" data-v="${t.id}" aria-label="Remove ${esc(t.label)}" style="color:var(--red)">${ic('x', 20)}</button></div>`).join('')}
@@ -509,10 +510,11 @@ V.home = () => {
   const filled = weekDays(start).filter((t) => S.days[dk(t)]).length;
   const elapsed = weekDays(start).filter((t) => counted(t) || S.days[dk(t)]).length;
   const pct = schoolPct(te), tier = tierFor(pct);
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">${esc(S.setup.name)}’s card</h1>
+  return `<header class="top"><span style="width:8px"></span><span style="flex:1"></span>
       ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
+      <div><p class="ldate">${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h1 class="ltitle" tabindex="-1">${esc(S.setup.name)}’s card</h1></div>
       ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:var(--t-body)">Time to send the week</h2>
         <p>The card for ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}.</p>
         <button class="btn" data-act="openWeek" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}

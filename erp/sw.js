@@ -3,11 +3,12 @@
    It never stores or sends any family data: that lives only in the
    phone's localStorage, which this file does not touch.
    Bump VERSION whenever a file in erp/ changes. */
-const VERSION = 'erp-v8';
+const VERSION = 'erp-v9';
 const ASSETS = [
   './',
   './index.html',
   './ios.css',
+  './ios-ui.css',
   './guide.html',
   './manifest.webmanifest',
   './icon-192.png',

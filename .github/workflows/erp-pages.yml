@@ -36,7 +36,7 @@ jobs:
       - name: Put ERP Practice at the root and the other tools in their folders
         run: |
           # The four apps share one stylesheet, kept as identical copies so each works offline.
-          for d in dbt sleep behavior; do cmp erp/ios.css "$d/ios.css" || { echo "$d/ios.css differs from erp/ios.css"; exit 1; }; done
+          for d in dbt sleep behavior; do for f in ios.css ios-ui.css; do cmp "erp/$f" "$d/$f" || { echo "$d/$f differs from erp/$f"; exit 1; }; done; done
           mkdir _site
           cp -R erp/. _site/
           test ! -e _site/dbt
