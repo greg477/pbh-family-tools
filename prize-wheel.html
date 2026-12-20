@@ -1128,7 +1128,7 @@ function landWheel(w,idx,endRot){
    row ever lines up. Every pull wins: there are no losing pulls. */
 let slotGrid=null, slotRow=-1, cellH=80;
 function randSym(act){ return act[Math.floor(rand()*act.length)]; }
-function fillRow(act){ let r; do{ r=[randSym(act),randSym(act),randSym(act)]; }while(r[0]===r[1]&&r[1]===r[2]); return r; }
+function fillRow(act){ let r; do{ r=[randSym(act),randSym(act),randSym(act)]; }while(act.length>1&&r[0]===r[1]&&r[1]===r[2]); return r; }   // one prize: three alike is the only row there is
 function makeGrid(act,winner){
   const row=winner?Math.floor(rand()*3):-1;
   const rows=[0,1,2].map(i=>i===row?[winner,winner,winner]:fillRow(act));

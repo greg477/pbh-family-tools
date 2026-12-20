@@ -341,7 +341,8 @@ function cleanGen(g) {
   if (!g || typeof g !== 'object' || !GT[g.tpl]) return null;
   const T = 9e15, sa = (a, max, n) => (Array.isArray(a) ? a : []).slice(0, n).map((v) => str(v, max));
   const on = {}; Object.keys(GD).forEach((k) => { const ok = GD[k][1].map((o) => o[0]); on[k] = (g.on && Array.isArray(g.on[k]) ? g.on[k] : []).filter((v) => ok.includes(v)); });
-  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7).map((t) => t === 'a neighbour’s dog' ? 'a neighbor’s dog' : t),   // idea renamed to US spelling (Dec 2026) fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
+  const out = { tpl: g.tpl, triggers: sa(Array.isArray(g.triggers) ? g.triggers : [g.trigger], 40, 7).map((t) => t === 'a neighbour’s dog' ? 'a neighbor’s dog' : t),   /* idea renamed to US spelling (Dec 2026) */
+    fear: str(g.fear, 80), steps: sa(g.steps, 60, 8), on,
     picked: sa(g.picked, 40, 500).filter((k) => /^[a-z0-9-]{3,40}$/i.test(k)),
     items: (Array.isArray(g.items) ? g.items : []).filter((o) => o && ID.test(o.id)).slice(0, 40)
       .map((o) => ({ id: o.id, a: str(o.a, 110), r: str(o.r, 70), ctx: str(o.ctx, 30), fmt: str(o.fmt, 30) })),
@@ -411,6 +412,10 @@ function save() {
   catch (e) { toast('This phone is out of storage space. Download a backup in Settings.'); }
 }
 const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+// A save still waiting when the app is put away is written now, so the last few keystrokes aren't lost.
+const flushSave = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; save(); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSave(); });
+window.addEventListener('pagehide', flushSave);
 
 const ui = { view: S.setup ? 'home' : 'setup', part: 0, draft: null, unlocked: false, unlockedAt: 0, after: null, reviewSaved: false };
 
@@ -1075,7 +1080,7 @@ function weeklyText() {
     onCur.length > 1 ? `Fear start/high/end, first to latest: ${f3(onCur[0])} to ${f3(onCur[onCur.length - 1])}` : '',
     chk ? `Weekly check: step fear ${chk.stepFear}, fear ran the week ${chk.weekFear}/10` : 'Weekly check: not done',
     S.setup.parentLogs ? `Parent log: supportive line ${pc('supportive')}, reassured ${pc('reassured')}, joined a ritual ${pc('joined')}, waited ${pc('waited')}, changed plans ${pc('changed')}` : '',
-    'Sent from the family’s phone (Clinical Toolbox).'
+    'Sent from the family’s phone (Clinical Toolbox, ERP Practice).'
   ];
   return lines.filter(Boolean).join('\n');
 }

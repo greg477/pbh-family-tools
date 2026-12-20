@@ -997,7 +997,7 @@ const store = (() => {
   };
   try {
     const t="__t"; localStorage.setItem(t,"1"); localStorage.removeItem(t);
-    return { async get(){ const s=localStorage.getItem(KEY); return s?JSON.parse(s):null; },
+    return { async get(){ try{ const s=localStorage.getItem(KEY); return s?JSON.parse(s):null; }catch(e){ return null; } },
              async set(v){ localStorage.setItem(KEY, JSON.stringify(v)); } };
   } catch(e){ let mem=null; return { async get(){return mem;}, async set(v){mem=v;} }; }
 })();
