@@ -1,0 +1,79 @@
+/* Shared iOS-style components for the four therapy apps (erp, dbt, sleep, behavior).
+   Loaded after each app's own <style>, so these rules win over the app's defaults.
+   Edit all four copies together: the Pages workflow refuses to publish if they differ.
+   Each app sets --accent (its one app color) in its :root.
+   Fixed per Apple HIG: inset grouped lists, segmented controls, switches, checkmarks,
+   one accent color, list rows at body size.
+   Audit by HIG Compliance Auditor (Omraj Kumar) */
+
+:root{--fill:rgba(118,118,128,.12);--fill-on:#FFFFFF;--switch-on:#34C759;--sep:var(--line);--group-r:12px}
+@media screen and (prefers-color-scheme:dark){:root{--fill:rgba(118,118,128,.24);--fill-on:#636366;--switch-on:#30D158}}
+
+/* Large title: names the place, as in Settings, Health or Notes */
+.ltitle{font-size:min(2rem,48px);line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
+.ldate{font-size:var(--t-sub);color:var(--muted);font-weight:600;margin:0}
+
+/* Surfaces: no outlines; the tinted page shows each group's shape */
+.sheet,.card,details.mod{border:none;border-radius:var(--group-r)}
+
+/* Buttons: one accent for actions; secondary is a gray fill with accent text */
+.btn{border-radius:var(--group-r);background:var(--accent)}
+.btn.sec{background:var(--fill);color:var(--accent);border:none}
+.btn.sec:active,.btn:active{filter:brightness(.92)}
+.btn.small{border-radius:10px}
+
+/* Inset grouped rows: adjacent rows join into one rounded block with thin dividers */
+label.check,.stack>.pick:not(.chip){border:none;border-radius:0;background-color:var(--surface);font-size:var(--t-body);font-weight:400;min-height:48px}
+label.check.gpick{border-radius:var(--group-r);font-size:var(--t-sub)}
+label.check:not(.gpick)+label.check:not(.gpick),.stack>.pick:not(.chip)+.pick:not(.chip){margin-top:-8px;background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 16px) 1px;background-position:right top;background-repeat:no-repeat}
+.sub>label.check:not(.gpick)+label.check:not(.gpick){margin-top:-6px}
+label.check:not(.gpick):not(label.check:not(.gpick)+label.check),.stack>.pick:not(.chip):not(.pick:not(.chip)+.pick){border-top-left-radius:var(--group-r);border-top-right-radius:var(--group-r)}
+label.check:not(.gpick):not(:has(+label.check:not(.gpick))),.stack>.pick:not(.chip):not(:has(+.pick:not(.chip))){border-bottom-left-radius:var(--group-r);border-bottom-right-radius:var(--group-r)}
+label.check:active,.stack>.pick:not(.chip):active{background-color:var(--fill)}
+
+/* A chosen list row gets a trailing checkmark in the accent color */
+.stack>.pick:not(.chip){position:relative;padding-right:46px}
+.stack>.pick:not(.chip)[aria-pressed=true]{background-color:var(--surface);font-weight:600}
+.stack>.pick:not(.chip)[aria-pressed=true]::after{content:"";position:absolute;right:18px;top:50%;width:13px;height:7px;border:solid var(--accent);border-width:0 0 2.5px 2.5px;transform:translateY(-75%) rotate(-45deg)}
+
+/* Checkboxes in lists: the round check used by Reminders */
+label.check input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--field);background:transparent center/14px no-repeat;margin:0;flex:none;cursor:pointer}
+label.check input[type=checkbox]:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+@media screen and (prefers-color-scheme:dark){label.check input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23141414' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}}
+
+/* A single on/off setting is a switch, at the trailing edge */
+label.check.sw{align-items:center}
+label.check.sw input[type=checkbox]{order:2;margin-left:auto;width:51px;height:31px;border-radius:16px;border:none;background:var(--fill) none;position:relative;transition:background-color .2s}
+label.check.sw input[type=checkbox]::before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+label.check.sw input[type=checkbox]:checked{background-color:var(--switch-on);background-image:none}
+label.check.sw input[type=checkbox]:checked::before{transform:translateX(20px)}
+
+/* Two or three choices: a segmented control */
+.seg{gap:2px;background:var(--fill);padding:2px;border-radius:10px}
+.seg .pick{border:none;background:transparent;border-radius:8px;min-height:44px;font-weight:600;color:var(--ink)}
+.seg .pick[aria-pressed=true]{background:var(--fill-on);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.05);font-weight:700}
+
+/* Chips and the day picker: a chosen one is filled with the accent */
+.pick.chip,.daytabs .pick{border:none;background:var(--fill)}
+.pick.chip[aria-pressed=true],.daytabs .pick[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.daytabs .pick[aria-pressed=true] small{color:var(--on)}
+
+/* Callouts read at callout size, not as fine print */
+.note,.warn{font-size:var(--t-cal);border-radius:var(--group-r)}
+
+/* Confirmations: a small capsule at the top, clear of the content and the bottom buttons */
+.toast{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;border-radius:999px;padding:10px 18px;box-shadow:0 4px 16px rgba(0,0,0,.18);transform:translate(-50%,-8px);transition:opacity .2s,transform .2s}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast,.toast.show{transform:translateX(-50%)}}
+
+/* Week strip: seven day buttons, each at least 44pt, like Fitness and Calendar */
+.wstrip{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:2px;--t-sub:min(.882rem,18px);--t-fn:min(.765rem,16px)}   /* fixed columns: text grows to about 120% */
+.wstrip button{min-height:60px;border:none;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);cursor:pointer;font:inherit}
+.wstrip .wd{font-size:var(--t-fn);color:var(--muted);font-weight:600}
+.wstrip .ring{font-size:var(--t-sub);width:max(36px,2.3em);height:max(36px,2.3em);border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--dash,var(--line))}
+.wstrip .done .ring{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.wstrip .today .ring{border-color:var(--accent)}
+.wstrip .today .wd{color:var(--accent)}
+.wstrip [disabled]{cursor:default;opacity:.5}
+
+@media print{.ltitle{font-size:20pt}.wstrip{display:none}.toast{display:none}}

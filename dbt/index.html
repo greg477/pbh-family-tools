@@ -22,7 +22,7 @@
 @font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
 /* Sage paper, plum ink, sea-glass for skills that helped, carmine only for safety rows.
    The plum ramp is the 0-5 scale, so a week reads at a glance the way a penciled card does. */
-:root{--paper:#EDF0EB;--sheet:var(--surface);--ink:#1F2A27;--muted:#4D5A55;--line:#D2D9D0;--field:#7D8B80;--dash:#BCC6BA;--faint:#9AA69F;
+:root{--accent:var(--plum);--paper:#EDF0EB;--sheet:var(--surface);--ink:#1F2A27;--muted:#4D5A55;--line:#D2D9D0;--field:#7D8B80;--dash:#BCC6BA;--faint:#9AA69F;
   --plum:#5A2D5E;--plum-soft:#F1E8F1;--glass:#2B6E61;--glass-soft:#E0F0EB;--carmine:#A3213A;--carmine-soft:#FBE3E7;--amber:#6B4A00;--amber-soft:#FFF6DD;
   --r1:#F1E8F1;--r2:#DCC4DD;--r3:#BF97C1;--r4:#8F5A92;--r5:#5A2D5E}
 @media screen and (prefers-color-scheme:dark){:root{--paper:#000000;--ink:#F2F2F7;--muted:#A1A1A8;--line:#38383A;--field:#7C7C83;--dash:#48484A;--faint:#636366;--plum:#D7A6DB;--plum-soft:#3A2540;--glass:#6FD1BC;--glass-soft:#12312B;--carmine:#FF8A9B;--carmine-soft:#43161F;--amber:#F5C86B;--amber-soft:#3A2E10;--r1:#2E2231;--r2:#4A3150;--r3:#6E4A74;--r4:#B88ABD;--r5:#E3C4E6}}
@@ -168,6 +168,7 @@ dialog .stack{gap:12px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+<link rel="stylesheet" href="ios-ui.css">
 </head>
 <body>
 <div id="app"></div>
@@ -441,6 +442,9 @@ function cardTable(start, { tap = false } = {}) {
   return `<div class="cardwrap" tabindex="0" role="region" aria-label="Diary card, ${esc(range(start))}"><table class="dc">
     <colgroup><col class="lab">${'<col>'.repeat(7)}</colgroup><thead><tr><td></td>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
+const weekStrip = (start) => `<nav class="wstrip" aria-label="Pick a day to fill in">${cardDays(start).map((t) => { const k = dk(t), e = S.days[k], fut = t > Date.now(), pre = t < setupDay() && !e;
+  const lab = `${fmtDay(t)}, ${e ? 'filled in' : fut ? 'not yet' : 'not filled in'}`;
+  return `<button type="button" class="${e ? 'done' : ''} ${k === dk(Date.now()) ? 'today' : ''}" ${fut || pre ? 'disabled' : `data-act="openDay" data-v="${k}"`} aria-label="${esc(lab)}"><span class="wd" aria-hidden="true">${new Date(t).toLocaleDateString(undefined, { weekday: 'narrow' })}</span><span class="ring" aria-hidden="true">${new Date(t).getDate()}</span></button>`; }).join('')}</nav>`;
 const legend = () => `<div class="legend" aria-hidden="true"><span><i style="background:var(--r1)"></i><i style="background:var(--r3)"></i><i style="background:var(--r5)"></i>0 to 5</span>
   <span><i style="background:var(--glass)"></i>skills helped</span><span><i style="box-shadow:inset 0 0 0 3px var(--carmine)"></i>at or above your plan’s level</span>
   <span><u style="text-decoration:underline dotted 2px">Mo</u> filled in later</span></div>`;
@@ -532,10 +536,11 @@ V.home = () => {
   const yk = dk(addDays(midnight(now), -1)), ye = S.days[yk];
   const filled = cardDays(start).filter((t) => S.days[dk(t)]).length;
   const elapsed = cardDays(start).filter((t) => counted(t) || S.days[dk(t)]).length;
-  return `<header class="top"><span style="width:8px"></span><h1 class="title" style="font-size:var(--t-body);letter-spacing:0">Hi, ${esc(S.setup.name)}</h1>
+  return `<header class="top"><span style="width:8px"></span><span style="flex:1"></span>
       ${S.pin ? `<button class="iconbtn" data-act="lockNow" aria-label="Lock the app">${ic('lock')}</button>` : ''}
       <button class="iconbtn" data-act="go" data-to="settings" aria-label="Settings">${ic('gear')}</button></header>
     <main class="main">
+      <div><p class="ldate">${esc(new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }))}</p><h1 class="ltitle" tabindex="-1">Diary Card</h1></div>
       ${due != null ? `<section class="banner" aria-labelledby="dueH"><h2 id="dueH" style="font-size:var(--t-body)">Time to send your card</h2>
         <p>The card for ${esc(range(due))} is ready for ${esc(S.setup.clinician || 'your clinician')}. Two quick questions, then send.</p>
         <button class="btn" data-act="openCard" data-v="${dk(due)}">${ic('send', 18)} Review and send</button></section>` : ''}
@@ -545,8 +550,9 @@ V.home = () => {
         <button class="btn ${te ? 'sec small' : ''}" data-act="openDay" data-v="${tk}">${te ? ic('pencil', 18) + ' Edit' : 'Fill in'}</button></section>
       <section class="stack" aria-labelledby="cH">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 id="cH">This week’s card</h2><span class="small muted">${filled} of ${elapsed} day${elapsed === 1 ? '' : 's'} filled in</span></div>
-        <p class="small muted">${esc(range(start))}. Tap a day to fill it in.</p>
-        ${cardTable(start, { tap: true })}${legend()}
+        ${weekStrip(start)}
+        <p class="small muted">${esc(range(start))}. Tap a day above to fill it in or change it.</p>
+        ${cardTable(start)}${legend()}
       </section>
       <div class="row">
         <button class="btn sec grow" data-act="go" data-to="plan">${ic('life', 20)} High urges plan</button>
@@ -889,7 +895,7 @@ function daySave() {
   const e = S.days[k], th = S.plan.threshold;
   const high = URGES.some(([kk, , safety]) => safety && e.u[kk] != null && e.u[kk] >= th) || e.a.selfharm === true;
   if (high && k === dk(now)) { ui.planFrom = 'save'; toast('Saved'); return go('plan'); }
-  toast(fmtDay(fromDk(k)) + ' saved'); go('home');
+  go('home');   // the week strip and Today box show it saved; no pop-up over them
 }
 
 /* ---------- Sending ---------- */
