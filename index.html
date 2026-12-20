@@ -8,9 +8,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#F5F8FC" />
+<meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121829" media="(prefers-color-scheme: dark)" />
 <title>Clinical Toolbox — Perspective Behavioral Health</title>
-<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+<style>
+/* Follow the iPhone's Text Size setting. Touch screens only: on a Mac the system body size is 13px.
+   Fixed per Apple HIG: Dynamic Type. Audit by HIG Compliance Auditor (Omraj Kumar) */
+@media (pointer:coarse){@supports (font:-apple-system-body){html{font:-apple-system-body}}}
+/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
 @font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");}
 @font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
 @font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");}
@@ -49,7 +54,7 @@
 
   /* hero */
   .hero{margin-bottom:44px; max-width:680px;}
-  .eyebrow{font-weight:700; font-size:.8rem; letter-spacing:.12em; color:var(--accent); margin-bottom:12px;}
+  .eyebrow{font-weight:600; font-size:.95rem; color:var(--accent); margin-bottom:12px;}
   h1{font-family:"Figtree"; font-weight:700; font-size:2.9rem; line-height:1.08; margin:0 0 16px; letter-spacing:-.5px; text-wrap:balance;}
   h1 .script{font-weight:700; font-size:1.18em; color:var(--accent); letter-spacing:0;}
   .hero p{font-size:1.18rem; color:var(--ink-soft); margin:0;}
@@ -62,7 +67,7 @@
   .copt{display:flex; flex-direction:column; justify-content:center; min-height:64px; padding:10px 14px; border-radius:14px; background:#fff;
     border:1px solid var(--accent-soft); box-shadow:var(--shadow-sm); color:var(--ink); text-decoration:none; line-height:1.25;}
   .copt:hover{border-color:var(--accent);}
-  .copt .ca{font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent);}
+  .copt .ca{font-size:.875rem; font-weight:700; color:var(--accent);}
   .copt .cn{font-weight:700; font-size:.98rem;}
   .hero .installnote{margin:14px 0 0; font-size:.92rem;} .installnote{margin:14px 0 0; font-size:.92rem; color:var(--ink-soft);}
   .installnote a{color:var(--accent); font-weight:700;}
@@ -70,7 +75,7 @@
   @media (max-width:620px){ .chooser .copts{grid-template-columns:1fr 1fr;} .chooser .copt:last-child{grid-column:span 2;} }
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
 
-  .progress-note{font-family:"Caveat","Figtree",cursive; font-size:1.9rem; line-height:1; color:var(--accent); font-weight:700; margin:0 0 16px; display:flex; align-items:center; gap:10px;}
+  .progress-note{font-family:"Figtree",system-ui,sans-serif; font-size:1.29rem; line-height:1; color:var(--accent); font-weight:700; margin:0 0 16px; display:flex; align-items:center; gap:10px; letter-spacing:-.01em;}
   .progress-note::after{content:""; flex:1; height:1px; background:var(--line);}
 
   /* tool cards */
@@ -79,7 +84,7 @@
   .tool .motif{position:relative; display:grid; place-items:center; padding:22px;}
   .tool.t-jar .motif{background:var(--jar-bg);} .tool.t-game .motif{background:var(--game-bg);} .tool.t-allow .motif{background:var(--allow-bg);} .tool.t-wheel .motif{background:var(--wheel-bg);}
   .tool .body{padding:22px 24px 22px 4px;}
-  .tool .age{font-size:.76rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:6px;}
+  .tool .age{font-size:.875rem; font-weight:700; margin-bottom:6px;}
   .t-jar .age{color:var(--jar-ink);} .t-game .age{color:var(--game-ink);} .t-allow .age{color:var(--allow-ink);} .t-wheel .age{color:var(--wheel-ink);}
   .tool h2,.tool h3{font-family:"Figtree"; font-weight:700; font-size:1.45rem; margin:0 0 6px;}
   .tool .desc{color:var(--ink-soft); font-size:.98rem; margin:0 0 10px;}
@@ -123,7 +128,7 @@
 
   /* how-to */
   .howto{background:var(--paper2); border:1px solid var(--line); border-radius:22px; padding:26px 26px 22px; box-shadow:var(--shadow-sm); margin-bottom:40px;}
-  .howto .ht{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:2rem; line-height:1; color:var(--accent); margin:0 0 6px;}
+  .howto .ht{font-family:"Figtree",system-ui,sans-serif; font-weight:700; font-size:1.36rem; line-height:1; color:var(--accent); margin:0 0 6px; letter-spacing:-.01em;}
   .howto .hsub{color:var(--ink-soft); font-size:.95rem; margin:0 0 18px;}
   .steps{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
   .steps h3{margin:0 0 8px; font-size:1rem;}
@@ -147,7 +152,7 @@
   .doors{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px;}
   .door{display:flex; flex-direction:column; gap:4px; padding:18px 20px; border-radius:18px; background:#fff; border:2px solid var(--accent-soft); box-shadow:var(--shadow-sm); color:var(--ink); text-decoration:none; line-height:1.4;}
   .door:hover{border-color:var(--accent);}
-  .door .dk{font-size:.76rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--accent);}
+  .door .dk{font-size:.875rem; font-weight:700; color:var(--accent);}
   .door .dt{font-weight:700; font-size:1.25rem;}
   .door .dd{font-size:.94rem; color:var(--ink-soft);}
   .door.th{border-color:#B9DEDB;} .door.th:hover{border-color:var(--th);} .door.th .dk{color:var(--th);}
@@ -157,9 +162,9 @@
   .differ{background:var(--paper2); border:1px solid var(--line); border-radius:22px; padding:26px; box-shadow:var(--shadow-sm); margin-bottom:48px; scroll-margin-top:16px;}
   .differ h2{font-size:1.5rem; margin:0 0 6px; line-height:1.25;}
   .differ .dsub{color:var(--ink-soft); margin:0 0 18px; font-size:.98rem;}
-  .cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:.94rem; line-height:1.45;}
+  .cmp{width:100%; border-collapse:separate; border-spacing:0; font-size:.94rem; line-height:1.45; table-layout:fixed; overflow-wrap:break-word; hyphens:auto;}
   .cmp th,.cmp td{text-align:left; vertical-align:top; padding:12px 12px; border-top:1px solid var(--line);}
-  .cmp thead th{border-top:none; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; padding-bottom:8px;}
+  .cmp thead th{border-top:none; font-size:.875rem; padding-bottom:8px;}
   .cmp thead .cf{color:var(--accent);} .cmp thead .ct{color:var(--th);}
   .cmp tbody th{font-weight:700; width:24%; color:var(--ink);}
   .cmp td.tcol{background:var(--th-bg);}
@@ -170,7 +175,7 @@
 
   .kind{scroll-margin-top:16px; margin-bottom:48px;}
   .kindhead{margin-bottom:22px; max-width:720px;}
-  .kindhead .kk{font-weight:700; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px;}
+  .kindhead .kk{font-weight:700; font-size:.875rem; color:var(--accent); margin-bottom:6px;}
   .kindhead h2{font-size:2rem; line-height:1.15; margin:0 0 10px; letter-spacing:-.3px;}
   .kindhead p{color:var(--ink-soft); margin:0;}
   .kind.therapy .kindhead .kk{color:var(--th);}
@@ -231,12 +236,37 @@
 .pbhic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin:6px 0 14px;}
 .pbhic-o{height:50px;border-radius:14px;border:2px solid transparent;background:transparent;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;padding:0;color:inherit;}
 .pbhic-o[aria-pressed="true"]{border-color:currentColor;}
-.pbhic-own label{display:block;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;opacity:.8;}
+.pbhic-own label{display:block;font-size:.875rem;font-weight:700;margin-bottom:6px;opacity:.8;}
 .pbhic-ownrow{display:flex;gap:8px;} .pbhic-ownrow input{flex:1;min-width:0;font-size:1.3rem;} .pbhic-ownrow .btn{flex:0 0 auto;padding:12px 18px;}
 .pbhic-act{display:flex;gap:10px;margin-top:14px;}
 .pbhic-scrim{z-index:300;}
 .pbh-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 /*/PBHICON-CSS*/</style>
+<style>
+/* Dark appearance, in the same navy as Game Time and Allowance.
+   Fixed per Apple HIG: Dark Mode. Audit by HIG Compliance Auditor (Omraj Kumar) */
+:root{color-scheme:light dark}
+@media screen and (prefers-color-scheme:dark){
+  :root{--paper:#121829; --paper2:#1F2843; --ink:#EEF2FA; --ink-soft:#9FB0C8; --line:#2F3A5C;
+    --action:#7DB4F5; --action-deep:#5A97E0; --accent:#7DB4F5; --accent-soft:#2F4470; --wash:#18203A;
+    --shadow:0 10px 34px rgba(0,0,0,.35); --shadow-sm:0 4px 14px rgba(0,0,0,.3);
+    --jar-bg:#2C2616; --jar-ink:#7DB4F5; --game-bg:#1A2744; --game-ink:#7DB4F5; --allow-bg:#18203A; --allow-ink:#7DB4F5;
+    --th:#6FD1C9; --th-bg:#12302E; --wheel-bg:#14302A; --wheel-ink:#6FD1C9}
+  body{background-image:none}
+  .btn.go{color:#121829} .btn.go:hover{background:#A9CCF8}
+  .copt,.door{background:var(--paper2)}
+  .tool.t-dot .motif{background:#2E1A26} .t-dot .age{color:#F2A7CB}
+  .tool.t-dbt .motif{background:#2A1E2E} .t-dbt .age{color:#D7A6DB} .t-dbt .btn.go{background:#D7A6DB} .t-dbt .btn.go:hover{background:#E6C2E9}
+  .tool.t-sleep .motif{background:#1A1F3A} .t-sleep .age{color:#A9B4F5} .t-sleep .btn.go{background:#A9B4F5} .t-sleep .btn.go:hover{background:#C2CAF8}
+  .tool.t-behavior .motif{background:#14283A} .t-behavior .age{color:#8CC4EA} .t-behavior .btn.go{background:#8CC4EA} .t-behavior .btn.go:hover{background:#A9D4F0}
+  .t-erp .btn.go{background:#6FD1C9} .t-erp .btn.go:hover{background:#8EDDD6}
+  .door.th,.thnote{border-color:#2E5E5A}
+  .warn{background:#2C2616; border-color:#6B5320} .warn b{color:#F5C86B}
+  .m-dbt,.m-dbt i,.m-dot b{background:#1F2843}
+  .ict.t0{background:#1E2F4E;color:#9CC3F7} .ict.t1{background:#143430;color:#7FD6C6} .ict.t2{background:#33290F;color:#F5C86B}
+  .ict.t3{background:#3A1A22;color:#FF9CAD} .ict.t4{background:#28223F;color:#BDB2F5} .ict.t5{background:#1C3318;color:#9BD889}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -251,7 +281,7 @@
 
   <main>
   <section class="hero">
-    <div class="eyebrow">FREE · PRIVATE · RUNS ON YOUR PHONE</div>
+    <div class="eyebrow">Free and private. It runs on your phone.</div>
     <h1>Tools for <span class="script">home</span>, and tools for <span class="script">therapy</span>.</h1>
     <p>Two kinds of phone tools from Perspective Behavioral Health, kept apart on purpose. <b>Family tools</b> are for any parent to use on their own. <b>Therapy tools</b> are part of treatment, and you set them up with your clinician.</p>
     <nav class="doors" aria-label="Choose a kind of tool">

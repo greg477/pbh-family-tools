@@ -14,11 +14,16 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Prize Wheel" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="theme-color" content="#E4ECF7" />
+<meta name="theme-color" content="#E4ECF7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121829" media="(prefers-color-scheme: dark)" />
 <meta name="author" content="Greg Snyder, Ph.D.">
 <meta name="copyright" content="© 2026 Greg Snyder, Ph.D. — Perspective Behavioral Health. All rights reserved.">
 <title>Prize Wheel</title>
-<style>/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
+<style>
+/* Follow the iPhone's Text Size setting. Touch screens only: on a Mac the system body size is 13px.
+   Fixed per Apple HIG: Dynamic Type. Audit by HIG Compliance Auditor (Omraj Kumar) */
+@media (pointer:coarse){@supports (font:-apple-system-body){html{font:-apple-system-body}}}
+/* fonts bundled with the site (SIL OFL, see fonts/): no requests to Google */
 @font-face{font-family:"Caveat";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");}
 @font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");}
 @font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2");}
@@ -53,7 +58,7 @@
 
   .topbar{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
   .title{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:2rem; line-height:1; color:var(--accent); display:flex; align-items:center; gap:8px; min-width:0;}
-  .title span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 .2em .08em 0;}
+  .title span{overflow-wrap:anywhere; padding:0 .2em .08em 0;}   /* wraps at large text sizes instead of cutting the name off */
   .gear{background:var(--card); border:2px solid var(--line); color:var(--ink-soft); width:46px; height:46px; border-radius:16px; font-size:1.25rem; flex:0 0 auto; display:grid; place-items:center; cursor:pointer; box-shadow:var(--shadow-sm);}
   .gear:active{transform:scale(.92) rotate(-18deg);}
 
@@ -121,7 +126,7 @@
   .lever .hint{position:absolute; right:2px; top:calc(16% - 52px); font-family:"Figtree"; font-weight:700; font-size:.75rem; color:var(--navy); letter-spacing:.5px;}
 
   .viz{margin-top:auto; padding-top:22px; display:flex; flex-direction:column; align-items:center; gap:7px;}
-  .viz .vl{font-size:.75rem; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); font-weight:700;}
+  .viz .vl{font-size:.875rem; color:var(--ink-soft); font-weight:700;}
   .viz .seg{width:min(100%,300px); margin:0; box-shadow:var(--shadow-sm);}
   .viz .seg button{padding:8px 6px; font-size:.92rem;}
   .viz .seg button:disabled{opacity:.5; cursor:default;}
@@ -161,7 +166,7 @@
   .sheet{width:100%; max-width:520px; background:var(--bg2); border-radius:28px 28px 0 0; padding:22px 18px calc(20px + env(safe-area-inset-bottom)); max-height:90dvh; overflow-y:auto; animation:rise .24s ease-out; box-shadow:0 -10px 40px rgba(30,38,64,.2);}
   .scrim.center .sheet{border-radius:28px; width:calc(100% - 32px); max-width:420px; text-align:center;}
   @keyframes rise{from{transform:translateY(32px); opacity:.5} to{transform:none; opacity:1}}
-  .sheet h2{font-family:"Caveat","Figtree",cursive; margin:2px 0 4px; font-size:2.1rem; line-height:1; font-weight:700; color:var(--accent);}
+  .sheet h2{font-family:"Figtree",system-ui,sans-serif; margin:2px 0 4px; font-size:1.43rem; line-height:1; font-weight:700; color:var(--accent); letter-spacing:-.01em;}
   /* settings header stays put while the tab scrolls, so Done is always in reach */
   .sethead{position:sticky; top:-22px; z-index:3; background:var(--bg2); margin:-22px -18px 0; padding:22px 18px 2px;}
   .sethead-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
@@ -180,15 +185,15 @@
 
   .win-emoji{font-size:4.6rem; line-height:1; margin:6px 0 8px; animation:pop .5s cubic-bezier(.2,1.5,.4,1);}
   @keyframes pop{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-  .win-cap{font-family:"Figtree"; font-weight:600; color:var(--ink-soft); font-size:1rem; letter-spacing:1px; text-transform:uppercase;}
-  .win-name{font-family:"Caveat","Figtree",cursive; font-weight:700; font-size:2.6rem; line-height:1.05; margin:2px 0 18px; color:var(--accent);}
+  .win-cap{font-family:"Figtree"; font-weight:600; color:var(--ink-soft); font-size:1rem;}
+  .win-name{font-family:"Figtree",system-ui,sans-serif; font-weight:700; font-size:1.77rem; line-height:1.05; margin:2px 0 18px; color:var(--accent); letter-spacing:-.01em;}
 
   .tabbar{display:flex; gap:5px; margin:2px 0 16px; background:var(--card); padding:5px; border-radius:15px; border:2px solid var(--line);}
   .tab{flex:1; text-align:center; padding:9px 4px; border-radius:11px; font-family:"Figtree"; font-weight:700; font-size:.9rem; color:var(--ink-soft); cursor:pointer; border:none; background:none;}
   .tab.active{background:var(--navy); color:#fff;}
-  .lab-h{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin:10px 4px 8px; font-weight:700;}
+  .lab-h{display:block; font-size:.875rem; color:var(--ink-soft); margin:10px 4px 8px; font-weight:700;}
   .field{margin-bottom:14px;}
-  .field label{display:block; font-size:.76rem; letter-spacing:.5px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; font-weight:700;}
+  .field label{display:block; font-size:.875rem; color:var(--ink-soft); margin-bottom:6px; font-weight:700;}
   input[type=text],input[type=number],input[type=password]{width:100%; background:var(--card); border:2px solid var(--line); color:var(--ink); font-family:inherit; font-weight:700; font-size:1rem; padding:11px 12px; border-radius:13px;}
   input:focus{border-color:var(--teal);}
   .note{font-size:.84rem; color:var(--ink-soft); font-weight:600; margin:0 4px 12px; line-height:1.45;}
@@ -258,12 +263,66 @@
 .pbhic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin:6px 0 14px;}
 .pbhic-o{height:50px;border-radius:14px;border:2px solid transparent;background:transparent;font-size:1.25rem;display:grid;place-items:center;cursor:pointer;padding:0;color:inherit;}
 .pbhic-o[aria-pressed="true"]{border-color:currentColor;}
-.pbhic-own label{display:block;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;opacity:.8;}
+.pbhic-own label{display:block;font-size:.875rem;font-weight:700;margin-bottom:6px;opacity:.8;}
 .pbhic-ownrow{display:flex;gap:8px;} .pbhic-ownrow input{flex:1;min-width:0;font-size:1.3rem;} .pbhic-ownrow .btn{flex:0 0 auto;padding:12px 18px;}
 .pbhic-act{display:flex;gap:10px;margin-top:14px;}
 .pbhic-scrim{z-index:300;}
 .pbh-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 /*/PBHICON-CSS*/</style>
+<style>
+/* Dark appearance, in the same navy as Game Time and Allowance. The wheel and slot machine keep their colors.
+   Fixed per Apple HIG: Dark Mode. Audit by HIG Compliance Auditor (Omraj Kumar) */
+:root{color-scheme:light dark}
+@media screen and (prefers-color-scheme:dark){
+  :root{--bg1:#121829; --bg2:#121829; --bg3:#18203A; --ink:#EEF2FA; --ink-soft:#9FB0C8; --line:#2F3A5C;
+    --card:#1F2843; --panel:#18203A; --slate:#9FB0C8; --accent:#7DB4F5; --accent-soft:#2F4470;
+    --teal-wash:#12302E; --shadow:0 12px 30px rgba(0,0,0,.4); --shadow-sm:0 5px 14px rgba(0,0,0,.3)}
+  body{background-color:#121829; background-image:none}
+  .btn.primary,.seg button.on,.tab.active{background:#2F5FA8; box-shadow:0 4px 0 #24497F; color:#fff}
+  .seg button.on,.tab.active{box-shadow:none}
+  .chip.active{border-color:#7DB4F5}
+  .lever .hint{color:#9FB0C8}
+  .toast,.praise .ubar{background:#2A3556; color:#EEF2FA}
+  .cell .cn{color:#1E2640}
+  .about{background:var(--card)}
+  .btn.danger{color:#FF9CAD; border-color:#6B2C38}
+  .sw{background:#3A4668}
+  .spinbtn.nospins:disabled{color:#AEE1D2; box-shadow:0 6px 0 #2E5E5A, var(--shadow-sm)}
+  .givebtn{color:#AEE1D2}
+  .spinbtn{background:linear-gradient(180deg,#3A6FC0,#2F5FA8); box-shadow:0 6px 0 #24497F, var(--shadow-sm)}
+  .pbh-credit{display:flex;align-items:center;justify-content:center;gap:11px;margin:18px 4px 2px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);}
+  .pbh-name{font-weight:700;font-size:.84rem;color:#EEF6F3;letter-spacing:.2px;}
+  .pbh-cc{font-size:.75rem;color:#9FB0C8;}
+  .pbh-about{text-align:center;margin:16px 0 4px;padding:18px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);}
+  .pbh-about-mark{width:48px;height:auto;margin-bottom:8px;}
+  .pbh-about-name{font-weight:700;font-size:1.02rem;color:#EEF6F3;letter-spacing:.2px;}
+  .pbh-about-by{font-size:.92rem;color:#9FB0C8;margin-top:3px;}
+  .pbh-about-cc{font-size:.76rem;color:#9FB0C8;margin-top:7px;}
+  .pbhs-pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.2px;padding:5px 10px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;white-space:nowrap;margin-left:auto;margin-right:8px;}
+  .pbhs-pill[hidden],.pbhs-err[hidden]{display:none!important;}
+  .pbhs-pill .d,.pbhs-status .d{width:8px;height:8px;border-radius:50%;background:#9FB0C8;flex:0 0 auto;}
+  .pbhs-pill.live .d,.pbhs-status.live .d{background:#AEE1D2;box-shadow:0 0 6px #AEE1D2;}
+  .pbhs-pill.offline .d,.pbhs-status.offline .d{background:#FBBF24;}
+  .pbhs-pill.error .d,.pbhs-status.error .d{background:#F43F5E;}
+  .pbhs-pill.connecting .d,.pbhs-status.connecting .d{background:#FBBF24;animation:pbhsPulse 1s infinite;}
+  .pbhs-title{font-weight:700;font-size:1.08rem;color:#EEF6F3;margin:2px 2px 8px;display:flex;align-items:center;gap:8px;}
+  .pbhs-tag{font-size:.875rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#1F2843;border:1px solid rgba(255,255,255,.08);color:#9FB0C8;}
+  .pbhs-note{font-size:.84rem;line-height:1.45;color:#9FB0C8;margin:0 2px 14px;}
+  .pbhs-lab{display:block;font-size:.875rem;color:#9FB0C8;margin:4px 2px 8px;font-weight:700;}
+  .pbhs-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.3rem;font-weight:700;letter-spacing:2px;text-align:center;padding:14px 10px;border-radius:13px;background:#1F2843;border:1px dashed rgba(255,255,255,.22);color:#EEF6F3;margin:0 0 12px;-webkit-user-select:all;user-select:all;}
+  .pbhs-status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:#EEF6F3;margin:0 2px 14px;}
+  .pbhs-when{font-weight:500;color:#9FB0C8;}
+  .pbhs-err{background:rgba(244,63,94,.14);color:#F43F5E;border-radius:12px;padding:10px 12px;font-size:.86rem;font-weight:600;line-height:1.4;margin:0 0 12px;}
+  .pbhs-or{text-align:center;color:#9FB0C8;font-size:.8rem;margin:12px 0;}
+  .pbhs-full{width:100%;display:block;}
+  .pbhs-row{margin-bottom:10px;}
+  .pbhs-cmp{display:flex;gap:10px;margin:4px 0 16px;}
+  .pbhs-cmp>div{flex:1;background:#1F2843;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;text-align:center;}
+  .pbhs-cmp b{display:block;font-size:.875rem;color:#9FB0C8;margin-bottom:4px;}
+  .pbhs-cmp span{font-weight:700;color:#EEF6F3;font-size:.92rem;}
+  .ict.t0{background:rgba(125,180,245,.17);color:#A9CBF6;}.ict.t1{background:rgba(58,167,163,.2);color:#86D9D2;}.ict.t2{background:rgba(255,196,77,.17);color:#FFD584;}.ict.t3{background:rgba(255,120,140,.17);color:#FFA6B5;}.ict.t4{background:rgba(170,150,255,.18);color:#C9BDFF;}.ict.t5{background:rgba(140,220,110,.17);color:#AEE696;}
+}
+</style>
 </head>
 <body>
 <div class="app" role="main">
@@ -314,7 +373,7 @@
   <div class="spinsleft" id="spinsLeft"></div>
   <div class="last" id="lastResult" aria-live="polite"></div>
   <div class="give" id="giveBox">
-    <button class="givebtn" id="giveBtn" type="button"><span class="gf"></span><span class="gt" id="giveTxt">Grown-ups: hold to give a spin <svg class="ic gold" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg></span></button>
+    <span id="giveHow" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Press and hold. With VoiceOver on, double-tap and hold.</span><button class="givebtn" id="giveBtn" type="button" aria-describedby="giveHow"><span class="gf"></span><span class="gt" id="giveTxt">Grown-ups: hold to give a spin <svg class="ic gold" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg></span></button>
     <div class="praise" id="praise" aria-live="polite"></div>
   </div>
 
@@ -1228,7 +1287,7 @@ function renderControls(){
   lever.classList.toggle("off",btn.disabled);
   $("#giveBox").style.display=w.useSpins?"":"none";
   $("#giveBtn").disabled=spinning;
-  $("#giveTxt").innerHTML=(state.pin?"Grown-ups: give a spin ":"Grown-ups: hold to give a spin ")+PBHICON.svg("star","gold");
+  $("#giveTxt").innerHTML=(state.pin?"Grown-ups: give a spin ":"Grown-ups: hold to give a spin ")+PBHICON.svg("star","gold"); $("#giveHow").textContent=state.pin?"Asks for the grown-up PIN.":"Press and hold. With VoiceOver on, double-tap and hold.";
   renderPraise();
   $("#spinsLeft").innerHTML=w.useSpins?(w.spins>0?`Spins left: <b>${w.spins}</b>`:"<span class=\"gh\">Grown-ups: give one below when it's earned.</span>"):"";
 }
